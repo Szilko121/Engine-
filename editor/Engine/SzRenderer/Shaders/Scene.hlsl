@@ -1,37 +1,7 @@
 #include "SceneMaterial.hlsli"
 #include "HillaireCommon.hlsli"
 
-// Hillaire atmospheric scattering LUTs (F0). When HillaireAtmosphere is
-// active, these replace the analytic Unreal-derived sky path.
-cbuffer HillaireParams : register(b2)
-{
-    float3 solar_irradiance;
-    float  sun_angular_radius;
-
-    float3 rayleigh_scattering;
-    float  pad0;
-
-    float3 mie_scattering;
-    float  bottom_radius;
-
-    float3 mie_extinction;
-    float  top_radius;
-
-    float3 absorption_extinction;
-    float  mie_phase_function_g;
-    float  pad1;
-
-    int TRANSMITTANCE_TEXTURE_WIDTH;
-    int TRANSMITTANCE_TEXTURE_HEIGHT;
-    int SCATTERING_TEXTURE_R_SIZE;
-    int SCATTERING_TEXTURE_MU_SIZE;
-    int SCATTERING_TEXTURE_MU_S_SIZE;
-    int SCATTERING_TEXTURE_NU_SIZE;
-};
-
-Texture2D<float4> HillaireTransmittanceLUT : register(t7);
-Texture2D<float4> HillaireIrradianceLUT     : register(t8);
-Texture2D<float4> HillaireScatteringLUT     : register(t9);
+#include "AtmosphereV2.hlsli"
 
 // ============================ HANGOLHATÓ ÁLLANDÓK ============================
 // Fotóhoz igazításkor ezeket állítsd (a fotó és a render mért foltjai alapján).
@@ -659,54 +629,6 @@ float3 DaylightIrradiance(float3 normal, uint baseByte, bool sunset)
     return result * EnvironmentControls.y;
 }
 
-// Hillaire LUT-based sky radiance. Replaces the analytic Unreal atmosphere
-// path with precomputed transmittance, irradiance and scattering LUTs.
-float3 HillaireSkyRadiance(float3 ray, float3 sunDir, float3 sunColor, float altitudeKm, float skyStyle)
-{
-    float3 up = float3(0, 1, 0);
-    float r = bottom_radius + altitudeKm;
-    float mu = dot(ray, up);
-    float mu_s = dot(sunDir, up);
-    float nu = dot(ray, sunDir);
-
-    // Transmittance from observer to sun
-    float3 tToSun = GetTransmittanceToSun(
-        HillaireTransmittanceLUT,
-        bottom_radius, top_radius,
-        TRANSMITTANCE_TEXTURE_WIDTH, TRANSMITTANCE_TEXTURE_HEIGHT,
-        r, mu_s, sun_angular_radius);
-
-    // Sample single scattering LUT: layout is (nu*mu_s) x r stored as 2D
-    // uv.x = combined nu/mu_s index, uv.y = r index
-    int nuSize = SCATTERING_TEXTURE_NU_SIZE;
-    int muSSize = SCATTERING_TEXTURE_MU_S_SIZE;
-    int rSize = SCATTERING_TEXTURE_R_SIZE;
-
-    uint nuIdx = (uint)saturate((nu + 1.0f) * 0.5f * float(nuSize - 1));
-    uint muSIdx = (uint)saturate((mu_s + 1.0f) * 0.5f * float(muSSize - 1));
-    // Map altitude to r index (rho/H mapping like transmittance)
-    float H = sqrt(top_radius * top_radius - bottom_radius * bottom_radius);
-    float rho = sqrt(max(0.0f, r * r - bottom_radius * bottom_radius));
-    float xR = rho / H;
-    uint rIdx = (uint)saturate(xR * float(rSize - 1));
-
-    uint combined = muSIdx * uint(nuSize) + nuIdx;
-    float2 scatterUV = float2(
-        (float(combined) + 0.5f) / float(nuSize * muSSize),
-        (float(rIdx) + 0.5f) / float(rSize));
-    float3 scatter = HillaireScatteringLUT.SampleLevel(sampler_linear_clamp, scatterUV, 0).rgb;
-
-    // Apply phase functions at render time for angular precision
-    float rayleighPhase = RayleighPhaseFunction(nu);
-    float miePhase = MiePhaseFunction(mie_phase_function_g, nu);
-
-    // Combine: scattering * phase * transmittance_to_sun * solar_irradiance
-    float3 sky = scatter * rayleighPhase * tToSun * solar_irradiance;
-
-    // Tone down based on skyStyle (0=analytic fallback, 1=hillaire)
-    return sky;
-}
-
 struct SkyVertex { float4 position : SV_Position; float2 clip : TEXCOORD0; };
 SkyVertex SkyVS(uint id : SV_VertexID)
 {
@@ -722,7 +644,18 @@ float4 SkyPS(SkyVertex i) : SV_Target
     float4 b = mul(float4(i.clip,0.9,1), InverseViewProjection);
     float3 ray = normalize(b.xyz/b.w-a.xyz/a.w);
     float3 color;
-    if (SkyObserver.z > 0) {
+    if (SkyEnvironment.z > 0.5f) {
+        float3 solar=SrgbToLinear(saturate(SkyColor.rgb))*max(SkyColor.w,0.0f);
+        color=SzAtmoSky(ray)*solar;
+        float r=SZ_R+SkyObserver.x;
+        float radius=max(SkySun.w,0.0001f),angle=length(ray-SkySun.xyz);
+        float edge=max(fwidth(angle),0.00002f);
+        float disk=1.0f-smoothstep(max(radius-edge,0.0f),radius+edge,angle);
+        if(SkySun.w>0.0f && disk>0 && SzAtmoGround(r,ray.y)>=SzAtmoTop(r,ray.y)) {
+            float solidAngle=2.0f*SZ_PI*(radius*radius/(1.0f+sqrt(saturate(1.0f-radius*radius))));
+            color+=disk*SzAtmoSunT(r,ray.y)*solar/max(solidAngle,1e-8f);
+        }
+    } else if (SkyObserver.z > 0) {
         float cloud;
         float c=cos(SkyEnvironment.y),s=sin(SkyEnvironment.y);
         float3 environmentRay=float3(c*ray.x-s*ray.z,ray.y,s*ray.x+c*ray.z);
@@ -737,20 +670,9 @@ float4 SkyPS(SkyVertex i) : SV_Target
             color += disk * transmission * SrgbToLinear(SkyColor.rgb) * SkyColor.w *
                 exp(-8*cloud) / (Pi*radius*radius);
         }
-    } else if (SkyObserver.y >= 0.0f) {
-        color = HillaireSkyRadiance(ray, SkySun.xyz, SrgbToLinear(SkyColor.rgb) * SkyColor.w,
-            SkyObserver.x, SkyObserver.y);
-        float radius = max(0.0001f, SkySun.w);
-        float angle = length(ray - SkySun.xyz);
-        float edge = max(0.0001f, fwidth(angle));
-        float disk = 1.0f - smoothstep(radius - edge, radius + edge, angle);
-        if (SkySun.w > 0.0f && disk > 0.0f && SkySun.y > -radius) {
-            float3 transmission = SunTransmittance(ObserverInAtmosphere(SkyObserver.x), SkySun.xyz);
-            color += disk * transmission * SrgbToLinear(SkyColor.rgb) * SkyColor.w / (Pi * radius * radius);
-        }
     } else {
         color = SkyRadiance(ray, SkySun.xyz, SrgbToLinear(SkyColor.rgb) * SkyColor.w,
-            SkySun.w, 0.0f, SkyObserver.x, -SkyObserver.y - 1.0f, SkyOptions);
+            SkySun.w, 0.0f, SkyObserver.x, SkyObserver.y, SkyOptions);
     }
     // The warm sunset grade lives inside WeatherEnvironment so the sky and the
     // reflections the car shows from the same panorama match exactly.
@@ -1621,7 +1543,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 radiance = SrgbToLinear(saturate(LightColor.rgb)) * LightColor.a;
     float altitudeKm = Material.z + input.WorldPos.y * 0.001f;
     const bool studio = EnvironmentControls.w > 0.5f;
-    float3 sunlight = studio ? 1.0f.xxx : SunTransmittance(ObserverInAtmosphere(altitudeKm), l);
+    const bool physicalAtmosphere=AtmosphereControls.x>0.5f;
+    float3 sunlight = studio ? 1.0f.xxx : physicalAtmosphere ?
+        SzAtmoSunT(SZ_R+altitudeKm,l.y) : SunTransmittance(ObserverInAtmosphere(altitudeKm), l);
     // Keep golden-hour low-elevation sunbeams rich and luminous instead of crushing
     // blue/green channels at grazing horizon angles.
     if (Corrosion.y > 0.5f && EnvironmentControls.w < 0.0f)
@@ -1673,8 +1597,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     const float3 skyScale = saturate(radiance) * TwilightWeight(l.y);
     const uint panorama = (uint)ShadowCameraForward.w;
     const float3 reflection = FilamentReflectedVector(n,v,roughness);
-    float3 reflectedSky = panorama
-        ? DaylightEnvironment(reflection, roughness, panorama)
+    float3 reflectedSky = physicalAtmosphere ? SzAtmoSpec(reflection,roughness)*radiance*EnvironmentControls.y :
+        panorama ? DaylightEnvironment(reflection, roughness, panorama)
         : SkyRadiance(reflection, l, radiance, 0, roughness, altitudeKm, Material.w, RenderOptions);
     if (panorama && softParkingLight && EnvironmentControls.w < 0.0f && (Finish.y > 0 || metallic > 0.5f))
         reflectedSky = ParkingReflection(input.WorldPos, reflection, roughness, panorama, l, radiance, reflectedSky);
@@ -1687,7 +1611,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float cone=Finish.y>0.1f ? Finish.z*Finish.z : roughness*roughness;
         cone=clamp(cone,0.004f,0.18f);
         int taps=RenderOptions.y<0.5f ? 1 : RenderOptions.y<1.5f ? 4 : 8;
-        float3 fill=panorama ? DaylightIrradiance(n,panorama,Corrosion.y>0.5f) : sky*skyScale;
+        float3 fill=physicalAtmosphere ? SzAtmoDiffuse(n)*radiance*EnvironmentControls.y :
+            panorama ? DaylightIrradiance(n,panorama,Corrosion.y>0.5f) : sky*skyScale;
         [loop] for(int tap=0;tap<taps;tap++) {
             float angle=tap*2.399963f;
             float radius=taps==1 ? 0 : cone*sqrt((tap+0.5f)/taps);
@@ -1711,7 +1636,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 environmentFresnel = lerp(f0, grazing, pow(1.0f - nDotV, 5.0f));
     diffuseFill *= 1.0f - environmentFresnel;
     float3 specularFill = lerp(reflectedSky,skyTint,roughness*roughness) * environmentFresnel;
-    if (panorama) {
+    if (physicalAtmosphere) {
+        diffuseFill=baseColor*(1.0f-metallic)*(1.0f-environmentFresnel)
+            *SzAtmoDiffuse(n)*radiance*EnvironmentControls.y;
+        specularFill=reflectedSky*FilamentEnvironmentWeight(f0,roughness,nDotV);
+    } else if (panorama) {
         diffuseFill = baseColor * (1.0f - metallic) * (1.0f - environmentFresnel)
             * DaylightIrradiance(n, panorama, Corrosion.y>0.5f) * kSkyDiffuseScale;
         // Split-sum environment BRDF approximation for GGX (Lazarov).
@@ -1756,11 +1685,12 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     }
     float3 transmitted = Foliage.y * baseColor * directLight * transmission;
     if (thinLeaf) {
-        float3 oppositeSky = panorama ? DaylightIrradiance(-n, panorama, Corrosion.y>0.5f) * kSkyDiffuseScale
+        float3 oppositeSky = physicalAtmosphere ? SzAtmoDiffuse(-n)*radiance*EnvironmentControls.y :
+            panorama ? DaylightIrradiance(-n, panorama, Corrosion.y>0.5f) * kSkyDiffuseScale
                                       : max(GetSkySHDiffuse(-n.xzy), 0.0f) * skyScale;
         transmitted += Foliage.y * baseColor * packedPbr.r * oppositeSky;
     }
-    if (((uint)MaterialFlags.x & 16u) != 0) diffuseFill = max(diffuseFill, baseColor * float3(.25,.27,.30));
+    if (!physicalAtmosphere && ((uint)MaterialFlags.x & 16u) != 0) diffuseFill = max(diffuseFill, baseColor * float3(.25,.27,.30));
     float3 linearColor = direct + transmitted + packedPbr.r * diffuseFill
         + specularFill * FilamentSpecularAO(nDotV, packedPbr.r, roughness);
     if (coatStrength > 0.0f) {
@@ -1769,7 +1699,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float coatNoV = max(saturate(dot(coatNormal,v)),0.0001);
         float coatFresnel = F_Schlick(0.04f.xxx, coatNoV).r;
         float3 coatReflection = reflect(-v,coatNormal);
-        float3 coatEnvironment = panorama ? DaylightEnvironment(coatReflection,coatRoughness,panorama) :
+        float3 coatEnvironment = physicalAtmosphere ? SzAtmoSpec(coatReflection,coatRoughness)*radiance*EnvironmentControls.y :
+            panorama ? DaylightEnvironment(coatReflection,coatRoughness,panorama) :
             SkyRadiance(coatReflection,l,radiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions);
         if (panorama && softParkingLight && EnvironmentControls.w < 0.0f) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
         // Base-layer local DXR samples are not valid for a different coat normal.
@@ -1788,7 +1719,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             + waterSky * waterFresnel, puddleReflection * skyVis);
     }
     // Golden-hour atmospheric aerial perspective for distant skyline and coastal geometry.
-    if (Corrosion.y > 0.5f && CameraPosition.w > 0.5f) {
+    if (!physicalAtmosphere && Corrosion.y > 0.5f && CameraPosition.w > 0.5f) {
         float viewDist = length(CameraPosition.xyz - input.WorldPos);
         float aerial = (1.0f - exp(-max(0.0f, viewDist - 14.0f) * 0.011f)) * 0.72f;
         float3 horizonHaze = panorama ? DaylightEnvironment(normalize(input.WorldPos - CameraPosition.xyz), 0.25f, panorama)
@@ -1804,6 +1735,15 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         linearColor = (reflectedSky * fresnel + baseColor * diffuseFill * opacity) / max(coverage,0.001f);
     }
     linearColor += emission;
+    if(physicalAtmosphere) {
+        float3 delta=input.WorldPos-ShadowCameraPosition.xyz;
+        float distance=length(delta);
+        if(distance>0.01f){
+            float3 inscatter,transmittance;
+            SzAtmoAerial(delta/distance,distance*0.001f,inscatter,transmittance);
+            linearColor=linearColor*transmittance+inscatter*radiance;
+        }
+    }
     if (Color.a < 1.0f && RenderOptions.w <= 1.0f) {
         // Ordered coverage for alpha-tested glass when MSAA is disabled.
         uint2 pixel = uint2(input.Position.xy);
