@@ -4,7 +4,7 @@ $root=Split-Path $PSScriptRoot
 Set-Location $root
 New-Item -ItemType Directory -Path Reports -Force | Out-Null
 # The editor shader copies must not silently diverge from the native renderer.
-foreach($shader in 'Scene.hlsl','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMaterial.hlsli','HillaireCommon.hlsli'){
+foreach($shader in 'Scene.hlsl','AgXToneMap.hlsli','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMaterial.hlsli','HillaireCommon.hlsli'){
  if ((Get-FileHash "shaders/$shader").Hash -ne (Get-FileHash "editor/Engine/SzRenderer/Shaders/$shader").Hash) {
   throw "$shader copies differ"
  }
@@ -62,11 +62,16 @@ RunCapture 'Physical Lighting Test' 'play' '--play'
 # Explicitly exercise both the spatial fallback and MSAA resolve paths.
 RunCapture 'BMW 2002 - Palm Showcase' 'shadow-aa-1x' '--msaa 1 --render-size 1920 1080'
 RunCapture 'BMW 2002 - Palm Showcase' 'shadow-aa-4x' '--msaa 4 --render-size 1920 1080'
+# Identical scene and exposure; explicit view transform only.
+foreach($look in 'legacy','punchy','golden','agx'){
+ RunCapture 'BMW 2002 - Palm Showcase' "tonemap-$look" "--tonemap $look --msaa 4 --render-size 1920 1080"
+}
+RunCapture 'PBR Material Laboratory' 'tonemap-agx-lab' '--tonemap agx --msaa 4 --render-size 1920 1080'
 }
 try {
 foreach($mode in 'legacy','filament'){
  if($mode -eq 'legacy'){$env:SZENGINE_LEGACY_PBR='1'}else{Remove-Item Env:SZENGINE_LEGACY_PBR -ErrorAction SilentlyContinue}
- $arguments="--project `"$project`" --scene `"$project/Assets/Scenes/BMW 2002 - Palm Showcase.szscene`" --render-size 1920 1080 --no-debug-layer --no-vsync --frame-stats --frames 300 --capture `"$root/Reports/ab-$mode.bmp`""
+ $arguments="--project `"$project`" --scene `"$project/Assets/Scenes/BMW 2002 - Palm Showcase.szscene`" --render-size 1920 1080 --tonemap agx --no-debug-layer --no-vsync --frame-stats --frames 300 --capture `"$root/Reports/ab-$mode.bmp`""
  $capture = "Reports/ab-$mode.bmp"
  Remove-Item -LiteralPath $capture -Force -ErrorAction SilentlyContinue
  $baseline=& nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits
