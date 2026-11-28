@@ -51,6 +51,11 @@ function RunCapture($scene,$label,$extra){
  $arguments="--project `"$project`" --scene `"$project/Assets/Scenes/$scene.szscene`" --gpu-validation --frames 4 --capture `"$root/Reports/phase01-$label.bmp`" $extra"
  $process=Start-Process -FilePath $executable -WindowStyle Hidden -ArgumentList $arguments -RedirectStandardOutput "Reports/phase01-$label.log" -RedirectStandardError "Reports/phase01-$label-errors.log" -PassThru -Wait
  AssertCapture $label $process "Reports/phase01-$label.log" "Reports/phase01-$label-errors.log" $capture $true
+ if($extra -match '--atmosphere physical'){
+  if((Get-Content -LiteralPath "Reports/phase01-$label.log" -Raw) -notmatch '\[Atmosphere\] Physical sky active'){
+   throw "$label did not activate the physical atmosphere renderer"
+  }
+ }
  "$label exit=$($process.ExitCode)"
 }
 if(!$BenchmarkOnly){
