@@ -40,6 +40,7 @@ private:
     bool m_playerBuild = false;
     void ExportWindows(bool launch);
     bool m_captureFailed = false;
+    bool m_automationRun = false;
     void BuildUi();
     void AddUiTiming(const char* name, double ms);
     void RecordFrameStats(double frameMs, double uiMs, double recordMs, double presentMs, double gpuMs);
