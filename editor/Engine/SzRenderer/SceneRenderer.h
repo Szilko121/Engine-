@@ -27,6 +27,8 @@ struct RenderView {
     Mat4 view = Mat4::Identity(), proj = Mat4::Identity();
     Vec3 cameraPos{};
     bool wireframe = false;
+    bool physicalAtmosphere = true;
+    float sunElevationOverride = -999.0f;
     int toneMapping = 1;                                // 0=Legacy, 1=AgX Neutral, 2=Punchy, 3=Golden
     int msaa = 4;                                       // native viewport MSAA (1/2/4/8)
     bool shadows = true;                                // native shadow cascade pass
