@@ -104,6 +104,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
     Logger::Get().SetFile(m_logFile);
     SZ_INFO("Editor", "SzEngine Next editor (F1) starting. Log: {}", m_logFile);
     m_vsync = o.vsync;
+    m_ctx.toneMapping = o.toneMapping >= 0 ? o.toneMapping : 1;
     m_ctx.nativeMsaa = o.msaa > 0 ? o.msaa : 4;
     m_ctx.nativeShadows = o.shadows;
     wchar_t modulePath[MAX_PATH]{};
@@ -185,6 +186,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
         return;
     }
     LoadPrefs();
+    if (o.toneMapping >= 0) m_ctx.toneMapping = o.toneMapping;
     const fs::path defaultProject=fs::path(SZ_EDITOR_DEFAULT_PROJECT)/"My Project";
     fs::path proj = !o.projectPath.empty() ? o.projectPath : (m_lastProjectPath.empty() ? fs::path() : PathFromUtf8(m_lastProjectPath));
     if (o.projectPath.empty() && !proj.empty()) {
@@ -307,6 +309,7 @@ void EditorApp::Frame(const fs::path& capture) {
 
     ID3D12GraphicsCommandList* cmd = m_device->Cmd();
     for (auto& r : m_ctx.viewRequests) {
+        r.view.toneMapping = m_ctx.toneMapping;
         r.view.lines = &r.lines;
         r.view.selected = r.useSelection ? &m_ctx.selection.ids : nullptr;
         m_renderer->Render(r.scene ? *r.scene : *m_ctx.scene, r.view, *r.target);
@@ -678,6 +681,15 @@ void EditorApp::MainMenu() {
         ImGui::MenuItem("Scripts (phase F7)", nullptr, false, false);
         ImGui::EndMenu();
     }
+    if (ImGui::BeginMenu("Rendering")) {
+        if (ImGui::BeginMenu("Tone Mapping")) {
+            const char* modes[] = {"Legacy Filmic", "AgX Neutral", "AgX Punchy", "AgX Golden"};
+            for (int i=0;i<4;++i)
+                if (ImGui::MenuItem(modes[i],nullptr,c.toneMapping==i)) c.toneMapping=i;
+            ImGui::EndMenu();
+        }
+        ImGui::EndMenu();
+    }
     if (ImGui::BeginMenu("Window")) {
         if (ImGui::BeginMenu("General")) { for (auto& p : m_panels) ImGui::MenuItem(p->Title(), nullptr, &p->open); ImGui::EndMenu(); }
         ImGui::MenuItem("Rendering (phase F3+)", nullptr, false, false);
@@ -1038,9 +1050,10 @@ void EditorApp::LoadPrefs() {
     if (!j) { SZ_WARN("Editor", "editor_prefs.json is corrupt and was ignored: {}", j.error()); return; }
     m_lastProjectPath = j.value().Get("lastProject").AsString();
     if (j.value().Find("vsync")) m_vsync = j.value().Get("vsync").AsBool(true);
+    m_ctx.toneMapping = std::clamp(j.value().Get("toneMapping").AsInt(1),0,3);
 }
 void EditorApp::SavePrefs() const {
-    Json j = Json::MakeObject(); j.Set("lastProject", m_lastProjectPath); j.Set("vsync", m_vsync);
+    Json j = Json::MakeObject(); j.Set("lastProject", m_lastProjectPath); j.Set("vsync", m_vsync); j.Set("toneMapping", m_ctx.toneMapping);
     WriteTextFileAtomic(GetUserDataDir() / "editor_prefs.json", j.Dump(2));
 }
 } // namespace sz::editor
