@@ -598,17 +598,30 @@ ViewTarget& SceneRenderer::RenderMaterialSphere(const MyEngine::MaterialAsset& m
         m_materialSphereNative->SetEditorSampleCount(4);
     }
     auto& preview=*m_materialSphereNative;
-    preview.SetEditorEnvironment(true);
+    preview.SetMaterialPreviewLighting();
     auto& scene=preview.EditorScene();
     scene.GetEntities().clear();
     auto& sphere=scene.CreateEntity("Material preview");
     sphere.Geometry=MyEngine::Entity::Mesh::Sphere;
     sphere.Material=preview.TemporaryEditorMaterial(material);
     sphere.Transform.Scale=glm::vec3(2.0f);
-    auto& light=scene.CreateEntity("Preview sun");
+    // DrawScene interprets the directional transform as a ray travelling
+    // towards the surface; a negative pitch is a light above the sphere.
+    auto& light=scene.CreateEntity("Studio key");
     light.IsLight=true;
-    light.LightIntensity=3;
-    light.Transform.Rotation={35,210,0};
+    light.LightIntensity=3.5f;
+    light.Transform.Rotation={-45,140,0};
+    light.SourceAngleDegrees=5.0f;
+    const auto addStudioFill=[&](const char* name,glm::vec3 position,float intensity) {
+        auto& fill=scene.CreateEntity(name);
+        fill.IsLight=true;
+        fill.Geometry=MyEngine::Entity::Mesh::PointLight;
+        fill.Transform.Position=position;
+        fill.LightIntensity=intensity;
+        fill.LightRange=12.0f;
+    };
+    addStudioFill("Studio fill",{-3,2,3},12.0f);
+    addStudioFill("Studio rim",{3,2,-3},18.0f);
     const float radius=3.4f;
     const Vec3 position={radius*std::sin(yaw)*std::cos(pitch),radius*std::sin(pitch),-radius*std::cos(yaw)*std::cos(pitch)};
     const auto view=LookAtLH(position,{0,0,0},{0,1,0});
@@ -807,7 +820,10 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
                 }
             }
         }
-        if (!renderer->materialAsset.empty() && !m_projectRoot.empty()) {
+        // BMW meshpack materials are selected per section below. Never set a
+        // whole-mesh material override for these multi-material meshes.
+        const bool multiMaterialBMW = surface && surface->enabled && surface->mesh==NativeMesh::BMW;
+        if (!multiMaterialBMW && !renderer->materialAsset.empty() && !m_projectRoot.empty()) {
             const auto& key = renderer->materialAsset;
             auto& cached = m_projectMaterials[key];
             if (now >= cached.nextCheck) {
@@ -835,6 +851,7 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
             entity.TextureScale=surface->textureScale;
             if (surface->mesh==NativeMesh::BMW) {
                 entity.Geometry=MyEngine::Entity::Mesh::BMW2002;
+                entity.Material=-1;
                 // An explicit body material is a paint override, not a replacement
                 // for glass, rubber, chrome or the other original model slots.
                 const bool body = surface->carPart==1 || surface->carPart==0;
