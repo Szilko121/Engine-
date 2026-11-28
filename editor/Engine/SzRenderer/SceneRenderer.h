@@ -28,6 +28,7 @@ struct RenderView {
     Vec3 cameraPos{};
     bool wireframe = false;
     bool physicalAtmosphere = true;
+    float atmosphereRayleigh=1.0f, atmosphereMie=1.0f, atmosphereOzone=1.0f, atmosphereGround=0.18f;
     float sunElevationOverride = -999.0f;
     int toneMapping = 1;                                // 0=Legacy, 1=AgX Neutral, 2=Punchy, 3=Golden
     int msaa = 4;                                       // native viewport MSAA (1/2/4/8)
