@@ -18,6 +18,7 @@ static const uint SZ_S=SZ_M+SZ_MW*SZ_MH, SZ_I=SZ_S+SZ_SW*SZ_SH;
 static const uint SZ_P=SZ_I+SZ_IW*SZ_IH, SZ_A=SZ_P+SZ_PW*SZ_PH*SZ_PL;
 #ifdef SZ_ATMO_COMPUTE
 RWByteAddressBuffer SzAtmoData:register(u0);
+cbuffer AtmosphereBuild:register(b0){float4 SunAndAltitude;float4 MediumScale;}
 #else
 ByteAddressBuffer SzAtmoData:register(t10);
 #endif
@@ -48,15 +49,19 @@ float SzAtmoGround(float r,float mu)
 void SzAtmoMedium(float height,out float3 ray,out float3 mie,out float3 ext)
 {
     height=max(height,0.0f);
-    ray=SZ_RAY*exp(-height/8.0f);
-    float md=exp(-height/1.2f);
+    float3 scale=1.0f.xxx;
+#ifdef SZ_ATMO_COMPUTE
+    scale=MediumScale.xyz;
+#endif
+    ray=SZ_RAY*scale.x*exp(-height/8.0f);
+    float md=scale.y*exp(-height/1.2f);
     mie=SZ_MIE*md;
-    ext=ray+SZ_MIE_EXT*md+SZ_OZONE*max(0.0f,1.0f-abs(height-25.0f)/15.0f);
+    ext=ray+SZ_MIE_EXT*md+SZ_OZONE*scale.z*max(0.0f,1.0f-abs(height-25.0f)/15.0f);
 }
 float2 SzAtmoTransUV(float r,float mu)
 {
     float horizon=SzAtmoHorizon(r);
-    return float2(saturate((mu-horizon)/max(1.0f-horizon,1e-5f)),
+    return float2(sqrt(saturate((mu-horizon)/max(1.0f-horizon,1e-5f))),
                   sqrt(saturate((r-SZ_R)/(SZ_TOP-SZ_R))));
 }
 float3 SzAtmoSunT(float r,float mu)
@@ -69,7 +74,7 @@ float3 SzAtmoSunT(float r,float mu)
 }
 float2 SzAtmoMultiUV(float r,float mu)
 {
-    return float2(mu*0.5f+0.5f,sqrt(saturate((r-SZ_R)/(SZ_TOP-SZ_R))));
+    return float2(0.5f+0.5f*sign(mu)*sqrt(abs(mu)),sqrt(saturate((r-SZ_R)/(SZ_TOP-SZ_R))));
 }
 float2 SzAtmoDirUV(float3 dir)
 {
