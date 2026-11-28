@@ -94,6 +94,12 @@ ViewTarget& SceneRenderer::AcquireTarget(u32 id, UINT w, UINT h) {
     d.initialState = D3D12_RESOURCE_STATE_DEPTH_WRITE; d.name = L"SzViewDepth";
     t.color = m_dev.CreateTexture(c);        // previous textures are released via the deferred queue
     t.depth = m_dev.CreateTexture(d);
+    // ImGui may sample a newly allocated view before its first queued render.
+    // Initialize the entire color subresource even when D3D12MA reuses heap memory.
+    auto* cmd = m_dev.Cmd();
+    t.color->Transition(cmd, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    cmd->ClearRenderTargetView(t.color->rtv.cpu, kClear, 0, nullptr);
+    t.color->Transition(cmd, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     t.rendered = false;
     return t;
 }
