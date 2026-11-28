@@ -1006,7 +1006,9 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
                 camera->exposureCompensation,camera->whiteBalanceKelvin);
             foundPhysicalCamera=true;
         }
-    });    m_native->SetShadowPassEnabled(view.shadows);
+    });
+    m_native->SetToneMapping(view.toneMapping);
+    m_native->SetShadowPassEnabled(view.shadows);
     const auto vp=glm::make_mat4(view.proj.m)*glm::make_mat4(view.view.m)*MirrorX;
     const auto forward=NativeVector({view.view.at(2,0),view.view.at(2,1),view.view.at(2,2)});
     const float fov=glm::degrees(2.0f*std::atan(1.0f/view.proj.at(1,1)));
