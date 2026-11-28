@@ -1007,6 +1007,8 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
             foundPhysicalCamera=true;
         }
     });
+    m_native->SetPhysicalAtmosphere(view.physicalAtmosphere);
+    m_native->SetSunElevationOverride(view.sunElevationOverride);
     m_native->SetToneMapping(view.toneMapping);
     m_native->SetShadowPassEnabled(view.shadows);
     const auto vp=glm::make_mat4(view.proj.m)*glm::make_mat4(view.view.m)*MirrorX;
