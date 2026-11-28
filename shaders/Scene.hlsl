@@ -761,6 +761,7 @@ float4 ReadGeometry(int2 pixel, bool multisampled)
 float GeometryCoverage(int2 pixel, bool multisampled, float4 nearestSurface)
 {
     if (!multisampled || nearestSurface.w>=1.0f) return 1.0f;
+    if (dot(nearestSurface.xyz,nearestSurface.xyz)<0.1f) return 0.0f;
     uint w,h,samples;
     SceneGeometryMS.GetDimensions(w,h,samples);
     float3 normal = normalize(nearestSurface.xyz);
@@ -1595,7 +1596,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
 #if USE_INLINE_DXR
     // CSM owns the long-distance sun visibility. DXR adds only short contact
     // occlusion and never multiplies two full-strength sun shadow solutions.
-    if (MaterialAtlas.y && nDotL>0 && shadow>0.01f && dot(faceNormal,l)>0) {
+    if (ShadowCameraPosition.w>0.5f && MaterialAtlas.y && nDotL>0 && shadow>0.01f && dot(faceNormal,l)>0) {
         uint blocker; float distance;
         if (TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,l),l,0.60f,blocker,distance)) {
             float contact = smoothstep(0.012f,0.035f,distance) * (1.0f-smoothstep(0.12f,0.60f,distance));
@@ -1638,7 +1639,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         if(attenuation <= 0 || (!thinLeaf && dot(n,toLight)<=0)) continue;
 #if USE_INLINE_DXR
         uint blocker; float distance;
-        if(MaterialAtlas.y && TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,toLight),toLight,max(0.003f,sqrt(d2)-0.006f),blocker,distance)) continue;
+        if(ShadowCameraPosition.w>0.5f && MaterialAtlas.y && TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,toLight),toLight,max(0.003f,sqrt(d2)-0.006f),blocker,distance)) continue;
 #endif
         float3 pointRadiance = SrgbToLinear(PointColors[k].rgb)*attenuation;
         direct += LayeredDirectLight(n,coatNormal,v,toLight,baseColor*(1-metallic),f0,roughness,coatRoughness,coatStrength,0.005f)*pointRadiance;
