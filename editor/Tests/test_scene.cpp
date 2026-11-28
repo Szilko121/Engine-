@@ -221,7 +221,7 @@ SZ_TEST(Scene_PhysicalCameraLightRoundTrip) {
     light->intensity=1500; light->kelvin=3000; light->innerSpotAngle=12; light->spotAngle=28;
     auto json=SceneToJson(f.scene);
     Fixture loaded;
-    CHECK(SceneFromJson(loaded.scene,json).ok());
+    CHECK(SceneFromJson(loaded.scene,json,nullptr).ok());
     CHECK(Dump(loaded.scene)==Dump(f.scene));
     CHECK(loaded.scene.Find(object->id)->Get<Camera>()->physicalExposure);
     CHECK(loaded.scene.Find(lamp->id)->Get<Light>()->physicalUnits);

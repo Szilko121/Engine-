@@ -1380,7 +1380,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         };
 
         bool twoSidedMaterial = false;
-        constants.EnvironmentControls={float(m_FilamentSpecularOffset),1.0f,0.0f,0.0f};
+        constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,0.0f};
         constants.PointDirections=directions;
         constants.PointSpotControls=spots;
         auto surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();

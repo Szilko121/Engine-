@@ -68,6 +68,8 @@ void RegisterBuiltinComponents(ComponentRegistry& r) {
         .Prop("native","Native C++",&GameScript::native,PropType::Bool).Build());
     r.Register(ComponentBuilder<Camera>("Camera", "Rendering")
         .Prop("physicalExposure","Physical Exposure",&Camera::physicalExposure,PropType::Bool)
+        .Prop("environmentIntensity","Environment intensity",&Camera::environmentIntensity,PropType::Float).Range(0,100)
+        .Prop("environmentRotation","Environment rotation",&Camera::environmentRotation,PropType::Float).Range(-360,360)
         .Prop("iso","ISO",&Camera::iso,PropType::Float).Range(1,102400)
         .Prop("aperture","Aperture",&Camera::aperture,PropType::Float).Range(.5f,64)
         .Prop("shutterSeconds","Shutter seconds",&Camera::shutterSeconds,PropType::Float,.0001f).Range(.00001f,30)

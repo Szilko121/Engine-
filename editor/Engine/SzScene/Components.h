@@ -38,6 +38,7 @@ public:
     bool physicalExposure = false;
     float iso = 100, aperture = 8, shutterSeconds = 0.008f, exposureCompensation = 0;
     float whiteBalanceKelvin = 6500;
+    float environmentIntensity = 1, environmentRotation = 0;
 };
 enum class LightType : int { Directional = 0, Point, Spot };
 class Light : public Component {

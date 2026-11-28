@@ -99,7 +99,14 @@ void SceneViewPanel::UseBMWCamera() {
     m_cam.ortho = false;
     m_cam.pivot = Vec3{3.54f,0.94f,-4.12f}+CamForward()*m_cam.dist;
 }
-void SceneViewPanel::UsePalmShowcaseCamera() {
+void SceneViewPanel::UsePBRLaboratoryCamera() {
+    m_cam.yaw=0;
+    m_cam.pitch=25;
+    m_cam.fov=60;
+    m_cam.dist=30;
+    m_cam.ortho=false;
+    m_cam.pivot={0,1,8};
+}void SceneViewPanel::UsePalmShowcaseCamera() {
     // Reference framing: the ivory BMW fills the lower middle of the frame,
     // its nose points to the right, and the low sun remains at the far left.
     // The pivot is intentionally just right of the car so the vehicle sits a

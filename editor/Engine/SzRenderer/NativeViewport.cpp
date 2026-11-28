@@ -933,11 +933,13 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
         m_nativeMsaa = requestedMsaa;
     }
     m_native->SetPhysicalCamera(false,100,8,.008f,0,6500);
+    m_native->SetEditorIBL(1,0);
     bool foundPhysicalCamera=false;
     scene.ForEach([&](GameObject& object) {
         if (foundPhysicalCamera || !object.active) return;
-        if (auto* camera=object.Get<Camera>(); camera && camera->enabled && camera->physicalExposure) {
-            m_native->SetPhysicalCamera(true,camera->iso,camera->aperture,camera->shutterSeconds,
+        if (auto* camera=object.Get<Camera>(); camera && camera->enabled) {
+            m_native->SetEditorIBL(camera->environmentIntensity,camera->environmentRotation);
+            m_native->SetPhysicalCamera(camera->physicalExposure,camera->iso,camera->aperture,camera->shutterSeconds,
                 camera->exposureCompensation,camera->whiteBalanceKelvin);
             foundPhysicalCamera=true;
         }

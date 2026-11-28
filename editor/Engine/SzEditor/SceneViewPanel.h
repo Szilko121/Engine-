@@ -9,6 +9,7 @@ class SceneViewPanel : public Panel {
 public:
     SceneViewPanel() : Panel("Scene") {}
     void OnGui(EditorContext& c) override;
+    void UsePBRLaboratoryCamera();
     void UseBMWCamera();
     void UsePalmShowcaseCamera();
     void UseGTACamera();

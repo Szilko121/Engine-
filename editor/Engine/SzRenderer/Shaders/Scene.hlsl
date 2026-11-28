@@ -539,7 +539,11 @@ float3 WeatherEnvironment(float3 direction, float roughness, uint baseByte, floa
     return result;
 }
 
-float3 FilamentEnvironmentTexel(int2 pixel,uint width,uint height,uint start)
+float3 FilamentEnvironmentDirection(float3 direction)
+{
+    float c=cos(EnvironmentControls.z),s=sin(EnvironmentControls.z);
+    return EnvironmentDirection(float3(c*direction.x-s*direction.z,direction.y,s*direction.x+c*direction.z));
+}float3 FilamentEnvironmentTexel(int2 pixel,uint width,uint height,uint start)
 {
     uint x=(uint)pixel.x & (width-1);
     uint y=(uint)clamp(pixel.y,0,(int)height-1);
@@ -558,7 +562,7 @@ float3 FilamentEnvironmentMip(float2 uv,uint level)
 float3 DaylightEnvironment(float3 direction,float roughness,uint baseByte)
 {
     if (EnvironmentControls.x>0) {
-        float3 ray=EnvironmentDirection(direction);
+        float3 ray=FilamentEnvironmentDirection(direction);
         float2 uv=float2(atan2(ray.x,ray.z)/(2*Pi)+.5,acos(clamp(ray.y,-1,1))/Pi);
         float lod=saturate(roughness)*7;
         uint level=(uint)lod;
@@ -572,7 +576,7 @@ float3 DaylightEnvironment(float3 direction,float roughness,uint baseByte)
 
 float3 DaylightIrradiance(float3 normal, uint baseByte, bool sunset)
 {
-    float3 n = EnvironmentDirection(normal);
+    float3 n = FilamentEnvironmentDirection(normal);
     float basis[9] = {0.282095f, 0.488603f*n.y, 0.488603f*n.z, 0.488603f*n.x,
         1.092548f*n.x*n.y, 1.092548f*n.y*n.z, 0.315392f*(3*n.z*n.z-1),
         1.092548f*n.x*n.z, 0.546274f*(n.x*n.x-n.y*n.y)};
@@ -588,7 +592,7 @@ float3 DaylightIrradiance(float3 normal, uint baseByte, bool sunset)
         const float upward = 1.0f - saturate(n.y * 0.5f + 0.5f);
         result = lerp(result, warm * lerp(1.0f, 0.32f, upward), 0.38f);
     }
-    return result;
+    return result * EnvironmentControls.y;
 }
 
 // Hillaire LUT-based sky radiance. Replaces the analytic Unreal atmosphere

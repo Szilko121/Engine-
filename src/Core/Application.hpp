@@ -82,6 +82,7 @@ public:
         m_ExposureEV = showroom ? -0.4f : 0.0f;
         m_CloudCoverage = showroom ? 0.53f : 0.65f;
     }
+    void SetEditorIBL(float intensity,float rotation) { m_IBLIntensity=glm::max(intensity,0.0f); m_IBLRotation=glm::radians(rotation); }
     void SetPhysicalCamera(bool enabled,float iso,float aperture,float seconds,float compensation,float kelvin);
     int ResolveEditorMaterial(const std::filesystem::path& path, const MaterialAsset* preview = nullptr);
     struct BMWSlotInfo {
@@ -191,6 +192,7 @@ private:
     float m_PhysicalCameraEV = 0;
     float m_WhiteBalanceKelvin = 6500;
     UINT m_FilamentSpecularOffset=0;
+    float m_IBLIntensity=1, m_IBLRotation=0;
     float m_CloudCoverage = 0.65f;
     float m_FrameRate = 0;
     float m_RenderTime = 0.0f;

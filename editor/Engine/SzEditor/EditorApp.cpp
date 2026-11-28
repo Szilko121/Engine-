@@ -244,7 +244,8 @@ void EditorApp::Initialize(const EditorOptions& o) {
         m_projectPanel->FocusNextFrame();
     }
     if (m_ctx.scene && (m_ctx.scene->name=="BMW 2002 - Palm Showcase" || m_ctx.scene->name=="Cinematic Car Test"))
-        m_sceneView->UsePalmShowcaseCamera();    if (o.startPlaying) m_sceneView->StartPlay(m_ctx);
+        m_sceneView->UsePalmShowcaseCamera();    if (m_ctx.scene && m_ctx.scene->name=="PBR Material Laboratory") m_sceneView->UsePBRLaboratoryCamera();
+    if (o.startPlaying) m_sceneView->StartPlay(m_ctx);
     m_initialized = true;
 }
 
