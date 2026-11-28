@@ -48,6 +48,7 @@ struct FrameCB
     glm::vec4 EnvironmentControls{};
     std::array<glm::vec4,64> PointDirections{};
     std::array<glm::vec4,64> PointSpotControls{};
+    glm::vec4 AtmosphereControls{};
 };
 
 // Hillaire atmosphere constants (register b2) - must match cbuffer HillaireParams in Scene.hlsl
@@ -86,7 +87,7 @@ public:
                      const glm::mat4& previous, glm::vec3 effects) const;
 
     // Update Hillaire atmosphere constants (register b2)
-    void UpdateHillaireParams(const HillaireParamsCB& params);
+
 
     ID3D12RootSignature* GetRootSignature() const { return m_RootSignature.Get(); }
     ID3D12PipelineState* GetPSO() const { return m_PSO.Get(); }
