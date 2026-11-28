@@ -73,10 +73,11 @@ public:
     struct AtmosphereFrame {
         ComPtr<ID3D12Resource> buffer;
         glm::vec4 key{0};
+        glm::vec4 medium{0};
         bool initialized=false;
     };
     D3D12_GPU_VIRTUAL_ADDRESS GenerateAtmosphere(ID3D12GraphicsCommandList* cmd, ID3D12Device* device,
-        AtmosphereFrame& frame, glm::vec4 sunAndAltitude) const;
+        AtmosphereFrame& frame, glm::vec4 sunAndAltitude, glm::vec4 medium) const;
     static constexpr UINT kAtmosphereRootSlot=6;
     void DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inverseViewProjection,
                  glm::vec4 sunDirection, glm::vec4 sunColor, glm::vec4 observer, glm::vec4 renderOptions,
