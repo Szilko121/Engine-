@@ -59,6 +59,9 @@ foreach($scene in @('BMW 2002 - Palm Showcase','PBR Material Laboratory','Physic
 }
 RunCapture 'BMW 2002 - Palm Showcase' 'preview' '--preview-material "Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat"'
 RunCapture 'Physical Lighting Test' 'play' '--play'
+# Explicitly exercise both the spatial fallback and MSAA resolve paths.
+RunCapture 'BMW 2002 - Palm Showcase' 'shadow-aa-1x' '--msaa 1 --render-size 1920 1080'
+RunCapture 'BMW 2002 - Palm Showcase' 'shadow-aa-4x' '--msaa 4 --render-size 1920 1080'
 }
 try {
 foreach($mode in 'legacy','filament'){
