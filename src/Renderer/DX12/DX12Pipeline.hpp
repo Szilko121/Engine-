@@ -69,10 +69,18 @@ public:
     bool Create(ID3D12Device* device, UINT sampleCount);
     void Bind(ID3D12GraphicsCommandList* cmdList) const;
     void BindTwoSided(ID3D12GraphicsCommandList* cmdList) const;
+    struct AtmosphereFrame {
+        ComPtr<ID3D12Resource> buffer;
+        glm::vec4 key{0};
+        bool initialized=false;
+    };
+    D3D12_GPU_VIRTUAL_ADDRESS GenerateAtmosphere(ID3D12GraphicsCommandList* cmd, ID3D12Device* device,
+        AtmosphereFrame& frame, glm::vec4 sunAndAltitude) const;
+    static constexpr UINT kAtmosphereRootSlot=6;
     void DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inverseViewProjection,
                  glm::vec4 sunDirection, glm::vec4 sunColor, glm::vec4 observer, glm::vec4 renderOptions,
                  D3D12_GPU_VIRTUAL_ADDRESS materialTexels, glm::vec4 environmentSettings,
-                 const HillaireAtmosphere* hillaire = nullptr) const;
+                 D3D12_GPU_VIRTUAL_ADDRESS atmosphere) const;
     void DrawToneMap(ID3D12GraphicsCommandList* cmd, ID3D12Device* device, ID3D12DescriptorHeap* scene,
                      const glm::mat4& viewProjection, glm::vec4 viewport, glm::vec4 options, glm::vec4 camera,
                      const glm::mat4& previous, glm::vec3 effects) const;
@@ -91,6 +99,8 @@ private:
     ComPtr<ID3D12RootSignature> m_RootSignature;
     ComPtr<ID3D12RootSignature> m_SkyRootSignature;
     ComPtr<ID3D12RootSignature> m_PostRootSignature;
+    ComPtr<ID3D12RootSignature> m_AtmosphereComputeRoot;
+    std::array<ComPtr<ID3D12PipelineState>,6> m_AtmosphereComputePSO;
     UINT m_SceneGeometryRegister = 3;
     ComPtr<ID3D12PipelineState> m_PSO;
     ComPtr<ID3D12PipelineState> m_TwoSidedPSO;
