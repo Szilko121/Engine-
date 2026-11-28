@@ -59,6 +59,19 @@ struct Entity
     float       TextureScale = 1.0f;
     int         Material = -1;
     std::vector<int> MaterialSlots;
+    // Explicit slot assignments take precedence over whole-object fallback.
+    // A missing slot must preserve the source material, not paint every submesh.
+    int ResolveMaterialSlot(size_t slot, int source, size_t materialCount) const {
+        const auto valid = [materialCount](int index) {
+            return index >= 0 && static_cast<size_t>(index) < materialCount;
+        };
+        if (!MaterialSlots.empty()) {
+            if (slot < MaterialSlots.size() && valid(MaterialSlots[slot]))
+                return MaterialSlots[slot];
+            return source;
+        }
+        return valid(Material) ? Material : source;
+    }
     unsigned HiddenCarParts = 0;
     float       LightIntensity = 3.5f;
     float       LightRange = 0.0f;
