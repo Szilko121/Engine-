@@ -1318,6 +1318,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         ? static_cast<float>(m_DaylightSkyOffset) : 0.0f;
     const float observerAltitude=glm::clamp(atmosphereAltitude+cameraPosition.y*0.001f,0.002f,99.9f);
     auto& atmosphereFrame=m_atmosphereFrames[viewId][m_DX12->GetFrameIndex()];
+    if(physicalSky && !atmosphereFrame.initialized) std::cout << "[Atmosphere] Physical sky active\n";
     const auto atmosphere=m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,
         physicalSky ? glm::vec4(-lightDir,observerAltitude) : glm::vec4(0,1,0,0.002f),
         physicalSky ? m_AtmosphereMedium : glm::vec4(1,1,1,0.18f));
@@ -2084,7 +2085,13 @@ void Application::DrawUI(float deltaTime)
                 ImGui::EndMenu();
             }
             if (ImGui::BeginMenu("Environment")) {
-                ImGui::Combo("Sky", &m_SkyMode, "Atmosphere\0Volumetric clouds\0Dense volumetric clouds\0HDR panorama\0");
+                ImGui::Checkbox("Hillaire Physical Sky",&m_PhysicalAtmosphere);
+                if(m_PhysicalAtmosphere) {
+                    ImGui::SliderFloat("Rayleigh",&m_AtmosphereMedium.x,0.0f,4.0f);
+                    ImGui::SliderFloat("Mie / aerosols",&m_AtmosphereMedium.y,0.0f,8.0f);
+                    ImGui::SliderFloat("Ozone",&m_AtmosphereMedium.z,0.0f,4.0f);
+                    ImGui::SliderFloat("Ground albedo",&m_AtmosphereMedium.w,0.0f,0.9f);
+                } else ImGui::Combo("Legacy Sky", &m_SkyMode, "Atmosphere\0Volumetric clouds\0Dense volumetric clouds\0HDR panorama\0");
                 if (ImGui::MenuItem("BMW daylight lighting")) ApplyReferenceLighting();
                 ImGui::SliderFloat("Cloud Coverage", &m_CloudCoverage, 0.0f, 1.0f);
                 int preset = m_TimePreset;
