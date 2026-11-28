@@ -178,7 +178,9 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     // depth bias prevents those duplicate surfaces from z-fighting into the
     // visible diagonal line pattern, without changing the actual silhouette.
     psoDesc.RasterizerState.DepthBias = 16;
-    psoDesc.RasterizerState.DepthBiasClamp = 0.0f;
+    // Preserve the existing shell workaround, but prevent unbounded depth
+    // shifts at grazing angles across all visible scene geometry.
+    psoDesc.RasterizerState.DepthBiasClamp = 0.00005f;
     psoDesc.RasterizerState.SlopeScaledDepthBias = 2.5f;
     psoDesc.DepthStencilState.DepthEnable = TRUE;
     psoDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
