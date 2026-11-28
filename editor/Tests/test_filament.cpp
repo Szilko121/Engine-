@@ -16,6 +16,7 @@ SZ_TEST(Filament_PhysicalExposureStops) {
 SZ_TEST(Filament_MaterialExtensionRoundTrip) {
     MyEngine::MaterialAsset a;
     a.File=std::filesystem::current_path()/"filament-material-test.mat";
+    a.Color={.85f,.12f,.33f};
     a.Reflectance=.7f; a.AmbientOcclusion=.4f; a.EmissiveIntensity=12;
     a.Anisotropy=-.65f; a.AnisotropyRotation=1.4f;
     a.DetailScale=8; a.DetailAlbedoStrength=.3f; a.DetailNormalStrength=.7f;
@@ -24,6 +25,9 @@ SZ_TEST(Filament_MaterialExtensionRoundTrip) {
     MyEngine::SaveMaterialAsset(a);
     MyEngine::MaterialAsset b; b.File=a.File;
     CHECK(MyEngine::ReadMaterialAsset(b));
+    CHECK(std::abs(b.Color.x-a.Color.x)<.00001f);
+    CHECK(std::abs(b.Color.y-a.Color.y)<.00001f);
+    CHECK(std::abs(b.Color.z-a.Color.z)<.00001f);
     CHECK(std::abs(b.Reflectance-a.Reflectance)<.00001f);
     CHECK(std::abs(b.Anisotropy-a.Anisotropy)<.00001f);
     CHECK(b.coatNormalTexture==a.coatNormalTexture);
