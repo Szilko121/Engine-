@@ -106,12 +106,6 @@ void Application::Init(ID3D12Device* editorDevice)
     if (!m_Shadows.Create(m_DX12->GetDevice()))
         throw std::runtime_error("Shadows failed");
 
-    // Initialize Hillaire atmospheric scattering LUTs
-    // Hillaire atmosphere temporarily disabled - PSO creation crashes
-    // m_Hillaire = std::make_unique<HillaireAtmosphere>();
-    // if (!m_Hillaire->Init(m_DX12->GetDevice(), m_DX12->GetCommandQueue()))
-    //     throw std::runtime_error("Hillaire atmosphere initialization failed");
-
     m_CubeMesh = CreateCubeMeshDX12(m_DX12->GetDevice(), nullptr);
     m_SphereMesh = CreateSphereMeshDX12(m_DX12->GetDevice());
 
@@ -345,14 +339,6 @@ void Application::Init(ID3D12Device* editorDevice)
         else
             std::cout << "[GTA] TerrainRenderer OK (1024×1024 Perlin FBM heightmap)" << std::endl;
 
-        // Initialize Hillaire atmospheric scattering LUTs (uses swap-chain queue or offscreen uploadQueue)
-        if (auto* hillaireQueue = m_DX12->GetCommandQueue() ? m_DX12->GetCommandQueue() : uploadQueue.Get()) {
-            m_Hillaire = std::make_unique<HillaireAtmosphere>();
-            if (!m_Hillaire->Init(device, hillaireQueue)) {
-                std::cout << "[Hillaire] Atmosphere LUT init failed (using analytic fallback)" << std::endl;
-                m_Hillaire.reset();
-            }
-        }
         // Particle
         if (!m_ParticleRenderer.Init(device, sc))
             std::cout << "[GTA] ParticleRenderer init failed (nem végzetes)" << std::endl;
@@ -423,6 +409,7 @@ void Application::Shutdown()
 {
     if (m_DX12) m_DX12->WaitForGpu();
     m_viewConstants.clear();
+    m_atmosphereFrames.clear();
     m_ImGui.reset();
     // GTA VI renderelők leállítása
     m_OceanRenderer.Shutdown();
@@ -1319,31 +1306,21 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const auto cameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * m_Camera.GetViewMatrix();
     const auto viewProj = glm::transpose(cameraClip);
     const float atmosphereAltitude = m_Scene.GetAtmosphereAltitudeKm();
-    const float environment = m_SkyMode == 3
+    const bool physicalSky=m_PhysicalAtmosphere && !m_MaterialPreviewLighting && !m_LegacyPBR;
+    const float environment = !physicalSky && m_SkyMode == 3
         ? static_cast<float>(m_DaylightSkyOffset) : 0.0f;
+    const float observerAltitude=glm::clamp(atmosphereAltitude+cameraPosition.y*0.001f,0.002f,99.9f);
+    auto& atmosphereFrame=m_atmosphereFrames[viewId][m_DX12->GetFrameIndex()];
+    const auto atmosphere=m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,glm::vec4(-lightDir,observerAltitude));
     auto skyOptions = renderOptions;
     skyOptions.w = m_GraphicsDemo ? 1.0f : 0.0f;
 
-    constexpr float kBottomRadius = 6360.0f;
-    constexpr float kTopRadius = 6420.0f;
-    constexpr float kSunAngularRadius = 0.00935f;
-
-    // Set Hillaire atmosphere constants (register b2)
-    HillaireParamsCB hillaireCB{};
-    hillaireCB.solar_irradiance_sunAngular = glm::vec4(1.78f, 1.78f, 1.78f, kSunAngularRadius);
-    hillaireCB.rayleigh_scattering_pad0 = glm::vec4(5.8e-6f, 13.5e-6f, 33.1e-6f, 0.0f);
-    hillaireCB.mie_scattering_bottom_radius = glm::vec4(3.996e-3f, 3.996e-3f, 3.996e-3f, kBottomRadius);
-    hillaireCB.mie_extinction_top_radius = glm::vec4(4.40e-3f, 4.40e-3f, 4.40e-3f, kTopRadius);
-    hillaireCB.absorption_phase_g = glm::vec4(0.0f, 0.0f, 0.0f, 0.8f);
-    hillaireCB.pad1_dims = glm::vec4(0.0f, 256.0f, 64.0f, 32.0f);
-    hillaireCB.scatter_dims_pad = glm::vec4(256.0f, 8.0f, 32.0f, 0.0f);
-    m_Pipeline.UpdateHillaireParams(hillaireCB);
-
     m_Pipeline.DrawSky(cmd, glm::inverse(viewProj), glm::vec4(-lightDir, sunSinHalfAngle),
-        lightColor, {atmosphereAltitude + m_Camera.GetPosition().y * 0.001f, skyStyle, environment, m_PalmShowcaseMode ? 1.0f : 0.0f},
-        skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,0,0}, m_Hillaire.get());
+        lightColor, {observerAltitude, skyStyle, environment, m_PalmShowcaseMode ? 1.0f : 0.0f},
+        skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,physicalSky ? 1.0f : 0.0f,0}, atmosphere);
     m_DX12->BindSceneRenderTargets();
     m_Pipeline.Bind(cmd);
+    cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kAtmosphereRootSlot,atmosphere);
 
     ID3D12DescriptorHeap* heaps[] = {m_Shadows.GetSrvHeap()};
     cmd->SetDescriptorHeaps(1, heaps);
@@ -1380,6 +1357,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
 
         bool twoSidedMaterial = false;
         constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_MaterialPreviewLighting ? 1.0f : (m_LegacyPBR ? -1.0f : 0.0f)};
+        constants.AtmosphereControls={physicalSky ? 1.0f : 0.0f,atmosphereAltitude,observerAltitude,0.0f};
         constants.PointDirections=directions;
         constants.PointSpotControls=spots;
         auto surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();
