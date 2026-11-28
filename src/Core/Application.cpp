@@ -1538,7 +1538,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         {viewport.TopLeftX, viewport.TopLeftY, width, height},
         {m_PhysicalCamera ? m_PhysicalCameraEV : m_ExposureEV,
             static_cast<float>(m_GraphicsProfile) + m_WhiteBalanceKelvin/100000.0f, 0.40f,
-            m_PalmShowcaseMode ? 3.0f : (m_GraphicsDemo ? 2.0f : 1.0f)},
+            (m_PalmShowcaseMode ? 3.0f : (m_GraphicsDemo ? 2.0f : 1.0f)) + 4.0f*float(m_ToneMapping)},
         glm::vec4(cameraPosition, m_Camera.IsOrthographic() ? 0.0f : 1.0f),
         m_ViewHistory ? m_PreviousViewProj : viewProj,
         {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_MotionBlur ? 0.5f : 0.0f,
@@ -2071,6 +2071,7 @@ void Application::DrawUI(float deltaTime)
         if (ImGui::BeginMenu("View")) {
             ImGui::SliderFloat("Exposure (EV)", &m_ExposureEV, -6.0f, 6.0f, "%.2f");
             ImGui::Combo("Graphics Profile", &m_GraphicsProfile, "Performance\0High\0Ultra\0");
+                ImGui::Combo("Tone Mapping", &m_ToneMapping, "Legacy Filmic\0AgX Neutral\0AgX Punchy\0AgX Golden\0");
             if (ImGui::BeginMenu("Anti-Aliasing")) {
                 const UINT samples = m_DX12->GetSceneSampleCount();
                 for (UINT requested : {1u, 2u, 4u, 8u}) {
