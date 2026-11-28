@@ -102,11 +102,16 @@ void SzAtmoAerial(float3 dir,float km,out float3 L,out float3 T)
     // angular-distance volume, distance spacing quadratic, exact identity at 0
     float z=sqrt(saturate(km/100.0f))*float(SZ_AD-1u);
     uint i=(uint)z,j=min(i+1u,SZ_AD-1u);
+    // Interpolate in physical distance, not sqrt(slice), to avoid exaggerating
+    // the haze in the first (near-camera) interval.
+    float lo=100.0f*pow(float(i)/float(SZ_AD-1u),2.0f);
+    float hi=100.0f*pow(float(j)/float(SZ_AD-1u),2.0f);
+    float w=saturate((km-lo)/max(hi-lo,1e-5f));
     float2 uv=SzAtmoDirUV(dir);
     uint stride=SZ_AW*SZ_AH;
     L=lerp(SzAtmoBilinear(SZ_A+2u*i*stride,SZ_AW,SZ_AH,uv,true),
-           SzAtmoBilinear(SZ_A+2u*j*stride,SZ_AW,SZ_AH,uv,true),frac(z));
+           SzAtmoBilinear(SZ_A+2u*j*stride,SZ_AW,SZ_AH,uv,true),w);
     T=saturate(lerp(SzAtmoBilinear(SZ_A+(2u*i+1u)*stride,SZ_AW,SZ_AH,uv,true),
-           SzAtmoBilinear(SZ_A+(2u*j+1u)*stride,SZ_AW,SZ_AH,uv,true),frac(z)));
+           SzAtmoBilinear(SZ_A+(2u*j+1u)*stride,SZ_AW,SZ_AH,uv,true),w));
 }
 #endif
