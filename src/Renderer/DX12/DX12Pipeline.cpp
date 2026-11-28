@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <iostream>
 #include <cstring>
+#include <utility>
 
 namespace MyEngine
 {
@@ -289,7 +290,9 @@ D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommand
     }
     D3D12_RESOURCE_BARRIER transition{};transition.Type=D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
     transition.Transition={frame.buffer.Get(),D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,
-        D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS};
+        D3D12_RESOURCE_STATE_COMMON,D3D12_RESOURCE_STATE_UNORDERED_ACCESS};
+    // Buffers decay to COMMON at command-list execution boundaries; finish
+    // each update in COMMON and let subsequent read-only SRV use promote it.
     if(frame.initialized)cmd->ResourceBarrier(1,&transition);
     cmd->SetComputeRootSignature(m_AtmosphereComputeRoot.Get());
     cmd->SetComputeRoot32BitConstants(0,4,&key,0);
