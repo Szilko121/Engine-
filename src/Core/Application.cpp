@@ -1318,7 +1318,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         ? static_cast<float>(m_DaylightSkyOffset) : 0.0f;
     const float observerAltitude=glm::clamp(atmosphereAltitude+cameraPosition.y*0.001f,0.002f,99.9f);
     auto& atmosphereFrame=m_atmosphereFrames[viewId][m_DX12->GetFrameIndex()];
-    const auto atmosphere=m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,glm::vec4(-lightDir,observerAltitude));
+    const auto atmosphere=m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,
+        physicalSky ? glm::vec4(-lightDir,observerAltitude) : glm::vec4(0,1,0,0.002f),
+        physicalSky ? m_AtmosphereMedium : glm::vec4(1,1,1,0.18f));
     auto skyOptions = renderOptions;
     skyOptions.w = m_GraphicsDemo ? 1.0f : 0.0f;
 
