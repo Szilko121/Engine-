@@ -1,5 +1,6 @@
 #ifdef _WIN32
 #include "TestFramework.h"
+#include "SzRenderer/SceneRenderer.h"
 #include "../../src/Scene/MaterialAsset.hpp"
 #include "../../src/Renderer/DX12/PhysicalLighting.hpp"
 #include <fstream>
@@ -31,4 +32,27 @@ SZ_TEST(Filament_MaterialExtensionRoundTrip) {
     std::filesystem::remove(a.File);
 }
 
+SZ_TEST(Filament_BMWPaintSlotResolution) {
+    using Renderer = sz::SceneRenderer;
+    const std::vector<Renderer::BMWSlot> slots{
+        {1,"Blue Paint","Assets/Materials/Daylight Blue Paint.mat",7,true},
+        {1,"Chrome","Assets/Materials/BMW/Chrome.mat",8,false},
+        {2,"Glass","Assets/Materials/BMW/Glass.mat",9,false}
+    };
+    const auto showcase = Renderer::ApplyBMWPaintOverride(slots,"BMW 2002 - Palm Showcase","");
+    CHECK(showcase[0].path=="Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat");
+    CHECK(showcase[0].material==-1);
+    CHECK(showcase[1].path==slots[1].path);
+    CHECK(showcase[1].material==8);
+    CHECK(showcase[2].material==9);
+    const auto custom = Renderer::ApplyBMWPaintOverride(slots,"BMW 2002 - Palm Showcase","Assets/Materials/Red.mat");
+    CHECK(custom[0].path=="Assets/Materials/Red.mat");
+    CHECK(custom[0].material==-1);
+    CHECK(custom[1].material==8);
+    const auto daylight = Renderer::ApplyBMWPaintOverride(slots,"BMW Daylight","");
+    CHECK(daylight[0].path==slots[0].path);
+    CHECK(daylight[0].material==7);
+    const auto cinematic = Renderer::ApplyBMWPaintOverride(slots,"Cinematic Car Test","");
+    CHECK(cinematic[0].path==showcase[0].path);
+}
 #endif
