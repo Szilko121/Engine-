@@ -1089,6 +1089,13 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             break;
         }
     }
+    if(m_SunElevationOverride>=-90.0f && m_SunElevationOverride<=90.0f) {
+        const float angle=glm::radians(m_SunElevationOverride);
+        glm::vec2 horizontal(lightDir.x,lightDir.z);
+        if(glm::length(horizontal)<0.0001f) horizontal={0,-1};
+        horizontal=glm::normalize(horizontal);
+        lightDir={horizontal.x*glm::cos(angle),-glm::sin(angle),horizontal.y*glm::cos(angle)};
+    }
     // Nap irány+szín eltárolás a GTA VI rendererek számára
     m_SceneSunDir   = lightDir;
     m_SceneSunColor = glm::vec3(lightColor);
@@ -1306,7 +1313,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const auto cameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * m_Camera.GetViewMatrix();
     const auto viewProj = glm::transpose(cameraClip);
     const float atmosphereAltitude = m_Scene.GetAtmosphereAltitudeKm();
-    const bool physicalSky=m_PhysicalAtmosphere && !m_MaterialPreviewLighting && !m_LegacyPBR;
+    const bool physicalSky=m_PhysicalAtmosphere && !m_MaterialPreviewLighting;
     const float environment = !physicalSky && m_SkyMode == 3
         ? static_cast<float>(m_DaylightSkyOffset) : 0.0f;
     const float observerAltitude=glm::clamp(atmosphereAltitude+cameraPosition.y*0.001f,0.002f,99.9f);
