@@ -1343,7 +1343,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
 
     m_Pipeline.DrawSky(cmd, glm::inverse(viewProj), glm::vec4(-lightDir, sunSinHalfAngle),
         lightColor, {atmosphereAltitude + m_Camera.GetPosition().y * 0.001f, skyStyle, environment, m_PalmShowcaseMode ? 1.0f : 0.0f},
-        skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), m_Hillaire.get());
+        skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,0,0}, m_Hillaire.get());
     m_DX12->BindSceneRenderTargets();
     m_Pipeline.Bind(cmd);
 

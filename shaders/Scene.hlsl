@@ -51,6 +51,7 @@ cbuffer SkyConstants : register(b1)
     float4 SkyColor;
     float4 SkyObserver;
     float4 SkyOptions;
+    float4 SkyEnvironment;
 };
 
 
@@ -672,7 +673,9 @@ float4 SkyPS(SkyVertex i) : SV_Target
     float3 color;
     if (SkyObserver.z > 0) {
         float cloud;
-        color = WeatherEnvironment(ray,0,(uint)SkyObserver.z,SkySun.xyz,SkyColor.w,SkyOptions,cloud,
+        float c=cos(SkyEnvironment.y),s=sin(SkyEnvironment.y);
+        float3 environmentRay=float3(c*ray.x-s*ray.z,ray.y,s*ray.x+c*ray.z);
+        color = SkyEnvironment.x * WeatherEnvironment(environmentRay,0,(uint)SkyObserver.z,SkySun.xyz,SkyColor.w,SkyOptions,cloud,
             SkyObserver.w > 0.5f);
         float radius = max(0.0001f,SkySun.w);
         float angle = length(ray-SkySun.xyz);
@@ -1608,7 +1611,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     }
     float lensPhase = input.ObjectPosition.x * 490.0f + 0.8f*sin(input.ObjectPosition.y*180.0f);
     float lensDetail = (0.5f + 0.5f * cos(lensPhase)) * (1.0f - saturate(fwidth(lensPhase) * 0.7f));
-    float3 emission = Emission.rgb * max(PbrControls.z,0) * lerp(1.0f, 0.38f + lensDetail * 0.76f, SurfaceControls.w)
+    float3 emission = Emission.rgb * (.0001f * max(PbrControls.z,0)) * lerp(1.0f, 0.38f + lensDetail * 0.76f, SurfaceControls.w)
         * lerp(0.30f.xxx, 1.0f.xxx, sqrt(saturate(textureColor)));
     if (SurfaceControls.w > 0) {
         // Concentrate reflector emission around the optical axis, retaining fluted lens detail.

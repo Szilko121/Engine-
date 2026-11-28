@@ -59,7 +59,7 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     params[3].Descriptor.ShaderRegister = 1;
     params[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
     params[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-    params[2].Constants = {1, 0, 32};
+    params[2].Constants = {1, 0, 36};
     params[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
     params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
     params[0].Descriptor.ShaderRegister = 0;
@@ -312,7 +312,7 @@ void DX12Pipeline::UpdateHillaireParams(const HillaireParamsCB& params)
 
 void DX12Pipeline::DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inverseViewProjection,
                            glm::vec4 sunDirection, glm::vec4 sunColor, glm::vec4 observer, glm::vec4 renderOptions,
-                           D3D12_GPU_VIRTUAL_ADDRESS materialTexels,
+                           D3D12_GPU_VIRTUAL_ADDRESS materialTexels, glm::vec4 environmentSettings,
                            const HillaireAtmosphere* hillaire) const
 {
     cmd->SetGraphicsRootSignature(m_SkyRootSignature.Get());
@@ -322,6 +322,7 @@ void DX12Pipeline::DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inve
     cmd->SetGraphicsRoot32BitConstants(2, 4, &sunColor, 20);
     cmd->SetGraphicsRoot32BitConstants(2, 4, &observer, 24);
     cmd->SetGraphicsRoot32BitConstants(2, 4, &renderOptions, 28);
+    cmd->SetGraphicsRoot32BitConstants(2, 4, &environmentSettings, 32);
     cmd->SetGraphicsRootShaderResourceView(3, materialTexels);
 
     // Bind HillaireParams constant buffer (register b2)

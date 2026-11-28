@@ -10,6 +10,7 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--project" && i + 1 < argc) o.projectPath = sz::PathFromUtf8(argv[++i]);
+        else if (a == "--render-size" && i+2<argc) { o.renderWidth=std::clamp(std::atoi(argv[++i]),16,8192); o.renderHeight=std::clamp(std::atoi(argv[++i]),16,8192); }
         else if (a == "--preview-material" && i+1<argc) o.previewMaterial=argv[++i];
         else if (a == "--scene" && i + 1 < argc) o.startupScene = sz::PathFromUtf8(argv[++i]);
         else if (a == "--debug-layer") o.debugLayer = true;

@@ -42,7 +42,7 @@ struct MaterialAsset
     float rustAmount = 0.0f;
     float Reflectance = 0.5f;
     float AmbientOcclusion = 1.0f;
-    float EmissiveIntensity = 1.0f;
+    float EmissiveIntensity = 10000.0f; // cd/m2, preserving legacy pre-exposed emission
     float Anisotropy = 0.0f;
     float AnisotropyRotation = 0.0f;
     float DetailScale = 4.0f;

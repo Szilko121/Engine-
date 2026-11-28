@@ -129,6 +129,8 @@ void EditorApp::Initialize(const EditorOptions& o) {
     const auto package = runtimeRoot / "SzData" / "Content.szpak";
     m_playerBuild = fs::is_regular_file(package);
 
+    m_ctx.renderWidth=o.renderWidth;
+    m_ctx.renderHeight=o.renderHeight;
     if (!m_window.Create(L"SzEngine Next", 1600, 900)) throw std::runtime_error("Window creation failed");
     rhi::DeviceDesc dd; dd.enableDebugLayer = o.debugLayer; dd.enableGpuValidation = o.gpuValidation;
     m_device = rhi::Device::Create(dd);

@@ -540,7 +540,15 @@ void SceneViewPanel::OnGui(EditorContext& c) {
     ImVec2 avail = ImGui::GetContentRegionAvail();
     UINT w = (UINT)std::max(avail.x, 16.0f), h = (UINT)std::max(avail.y, 16.0f);
     ImVec2 pos = ImGui::GetCursorScreenPos(), size((float)w, (float)h);
-    ViewTarget& target = c.renderer->AcquireTarget(m_gameTab ? 1u : 0u, w, h);
+    UINT renderWidth=w,renderHeight=h;
+    if(c.renderWidth>0 && c.renderHeight>0) {
+        renderWidth=static_cast<UINT>(c.renderWidth);
+        renderHeight=static_cast<UINT>(c.renderHeight);
+        float ratio=float(renderWidth)/renderHeight;
+        size.x=std::min(avail.x,avail.y*ratio);
+        size.y=size.x/ratio;
+    }
+    ViewTarget& target = c.renderer->AcquireTarget(m_gameTab ? 1u : 0u, renderWidth, renderHeight);
     c.scenePreviewTarget = &target;
     ImGui::Image((ImTextureID)target.color->srv.gpu.ptr, size);
     char performance[96];

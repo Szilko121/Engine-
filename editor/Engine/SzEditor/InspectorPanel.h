@@ -23,7 +23,7 @@ private:
         int packSlot = 0, packSize = 4096;
         float normalStrength = 1, roughnessContrast = 1, roughnessFloor = 0.06f;
         float rustAmount = 0.0f;
-        float Reflectance=.5f, AmbientOcclusion=1, EmissiveIntensity=1, Anisotropy=0, AnisotropyRotation=0;
+        float Reflectance=.5f, AmbientOcclusion=1, EmissiveIntensity=10000, Anisotropy=0, AnisotropyRotation=0;
         float DetailScale=4, DetailAlbedoStrength=1, DetailNormalStrength=1, CoatNormalStrength=1;
         std::string coatNormalTexture, detailNormalTexture, detailAlbedoTexture;
         unsigned albedoLayer = 0;

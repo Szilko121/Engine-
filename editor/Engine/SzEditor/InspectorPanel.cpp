@@ -588,7 +588,39 @@ void InspectorPanel::DrawMaterialAsset(EditorContext& c, const AssetEntry& asset
         ImGui::TextWrapped("%s", m_materialError.c_str()); ImGui::PopID(); return;
     }
 
-    if (c.renderer) {
+    if (ImGui::BeginCombo("Material preset","Choose preset")) {
+        struct Preset {
+            const char* name;
+            float color[3];
+            float roughness,metallic,coat;
+        };
+        const Preset presets[]={
+            {"Plastic",{.12f,.28f,.65f},.4f,0,0},
+            {"Iron",{.77f,.78f,.79f},.35f,1,0},
+            {"Aluminum",{.96f,.96f,.96f},.2f,1,0},
+            {"Copper",{.98f,.82f,.76f},.25f,1,0},
+            {"Gold",{1,.94f,.78f},.25f,1,0},
+            {"Rubber",{.05f,.05f,.05f},.85f,0,0},
+            {"Concrete",{.55f,.54f,.52f},.9f,0,0},
+            {"Asphalt",{.12f,.12f,.12f},.95f,0,0},
+            {"Car Paint",{.92f,.87f,.74f},.3f,0,1}
+        };
+        for(const auto& preset:presets) {
+            if(ImGui::Selectable(preset.name)) {
+                std::copy_n(preset.color,3,m_material.color);
+                m_material.roughness=preset.roughness;
+                m_material.metallic=preset.metallic;
+                m_material.clearCoat=preset.coat;
+                m_material.coatRoughness=.12f;
+                m_material.Reflectance=.5f;
+                m_material.useAlbedo=0;
+                m_material.roughnessTexture.clear();
+                m_material.metallicTexture.clear();
+                m_materialDirty=true;
+            }
+        }
+        ImGui::EndCombo();
+    }    if (c.renderer) {
         auto material=ToRuntimeMaterial(c.assets.AbsPath(asset.path));
         c.renderer->SetMaterialPreview(asset.path,material);
         auto& target=c.renderer->RenderMaterialSphere(material,m_previewYaw,m_previewPitch);
@@ -625,7 +657,7 @@ void InspectorPanel::DrawMaterialAsset(EditorContext& c, const AssetEntry& asset
             m_materialDirty |= ImGui::SliderFloat("Érdesség", &m_material.roughness, 0.06f, 1.0f, "%.3f");
             m_materialDirty |= ImGui::SliderFloat("Reflectance", &m_material.Reflectance,0,1);
             m_materialDirty |= ImGui::SliderFloat("Ambient Occlusion", &m_material.AmbientOcclusion,0,1);
-            m_materialDirty |= ImGui::DragFloat("Emissive Intensity", &m_material.EmissiveIntensity,.1f,0,100000);
+            m_materialDirty |= ImGui::DragFloat("Emissive luminance (cd/m2)", &m_material.EmissiveIntensity,.1f,0,100000);
             m_materialDirty |= ImGui::SliderFloat("Anisotropy", &m_material.Anisotropy,-.95f,.95f);
             m_materialDirty |= ImGui::SliderAngle("Anisotropy Direction", &m_material.AnisotropyRotation);
             m_materialDirty |= ImGui::DragFloat("Detail Scale", &m_material.DetailScale,.1f,.01f,256);

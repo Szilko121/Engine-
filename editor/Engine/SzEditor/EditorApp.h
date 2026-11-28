@@ -14,6 +14,7 @@ struct EditorOptions {
     fs::path capturePath;
     fs::path startupScene;
     std::string previewMaterial;
+    int renderWidth=0,renderHeight=0;
     fs::path projectPath;           // --project <dir|file.szproj>
     bool debugLayer = false, gpuValidation = false, vsync = true, vsyncExplicit = false;
     int maxFrames = -1;             // --frames N: exit after N frames (smoke test)

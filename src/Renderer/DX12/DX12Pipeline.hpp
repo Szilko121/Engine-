@@ -42,7 +42,7 @@ struct FrameCB
     glm::vec4 MaterialFlags{};
     glm::vec4 SurfaceMapControls{1,1,0.06f,0};
     glm::vec4 Corrosion{};
-    glm::vec4 PbrControls{0.5f,1.0f,1.0f,0.0f};
+    glm::vec4 PbrControls{0.5f,1.0f,10000.0f,0.0f};
     glm::vec4 DetailControls{4.0f,1.0f,1.0f,1.0f};
     glm::vec4 AnisotropyControls{};
     glm::vec4 EnvironmentControls{};
@@ -71,7 +71,7 @@ public:
     void BindTwoSided(ID3D12GraphicsCommandList* cmdList) const;
     void DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inverseViewProjection,
                  glm::vec4 sunDirection, glm::vec4 sunColor, glm::vec4 observer, glm::vec4 renderOptions,
-                 D3D12_GPU_VIRTUAL_ADDRESS materialTexels,
+                 D3D12_GPU_VIRTUAL_ADDRESS materialTexels, glm::vec4 environmentSettings,
                  const HillaireAtmosphere* hillaire = nullptr) const;
     void DrawToneMap(ID3D12GraphicsCommandList* cmd, ID3D12Device* device, ID3D12DescriptorHeap* scene,
                      const glm::mat4& viewProjection, glm::vec4 viewport, glm::vec4 options, glm::vec4 camera,
