@@ -107,10 +107,16 @@ PSInput VSMain(VSInput input)
 
 static const float Pi = 3.14159265f;
 
-float SampleShadowCascade(float3 world, float3 worldDx, float3 worldDy, float nDotL, uint cascade)
+float SampleShadowCascade(float3 world, float3 worldDx, float3 worldDy, float3 receiverNormal, float nDotL, uint cascade)
 {
     float4x4 light = LightViewProj[cascade];
-    float3 proj = mul(float4(world, 1), light).xyz;
+    uint width, height, slices;
+    ShadowMap.GetDimensions(width, height, slices);
+    const float radius = (cascade == 0u ? 14.0f : cascade == 1u ? 42.0f : 125.0f) * 1.01f;
+    const float texelWorld = 2.0f * radius / max(float(width), 1.0f);
+    // Small receiver-normal offset in world-space texels, increasing at grazing angles.
+    const float normalBias = texelWorld * lerp(0.30f, 0.05f, saturate(nDotL));
+    float3 proj = mul(float4(world + receiverNormal * normalBias, 1), light).xyz;
     float2 uv = proj.xy * float2(0.5f, -0.5f) + 0.5f;
     // Predict receiver depth at each PCF tap, including on grazing surfaces.
     float3 dx = mul(float4(worldDx, 0), light).xyz * float3(0.5f, -0.5f, 1.0f);
@@ -123,21 +129,45 @@ float SampleShadowCascade(float3 world, float3 worldDx, float3 worldDy, float nD
     if (any(uv < 0.0f) || any(uv > 1.0f) || proj.z < 0.0f || proj.z > 1.0f)
         return 1.0f;
 
-    uint width, height, slices;
-    ShadowMap.GetDimensions(width, height, slices);
     float2 texel = 1.0f / float2(width, height);
-    float2 depthPerTexel = clamp(depthGradient * texel, -0.006f, 0.006f);
-    float depth = proj.z - 0.00010f - dot(abs(depthPerTexel), 0.75f.xx);
+    float2 depthPerTexel = clamp(depthGradient * texel, -0.002f, 0.002f);
+    // Match receiver depth at every tap; cap the extra bilinear footprint bias.
+    float depth = proj.z - 0.00004f - min(0.00035f, dot(abs(depthPerTexel), 0.5f.xx));
     float visibility = 0.0f;
     float filterWeight = 0.0f;
-    int filterRadius = (int)RenderOptions.y;
+    int filterRadius = clamp((int)RenderOptions.y + 1, 1, 3);
+    float footprint = max(float(filterRadius), 0.025f / texelWorld);
+    // Compact blocker search estimates a finite-sun penumbra in metres.
+    // Contact shadows remain tight; long caster/receiver gaps widen the PCF kernel.
+    if (RenderOptions.y >= 1.0f && LightDir.w > 0.0f) {
+        const int2 offsets[5] = {int2(0,0),int2(2,0),int2(-2,0),int2(0,2),int2(0,-2)};
+        float blockerGap = 0.0f;
+        float blockerCount = 0.0f;
+        [unroll] for(int i=0;i<5;++i) {
+            int2 pixel = clamp(int2(uv * float2(width,height)) + offsets[i], int2(0,0), int2(width,height)-1);
+            float2 sampleOffset = (float2(pixel)+0.5f) - uv*float2(width,height);
+            float receiver = depth + dot(depthPerTexel,sampleOffset);
+            float caster = ShadowMap.Load(int4(pixel,int(cascade),0));
+            if (caster < receiver) {
+                blockerGap += receiver - caster;
+                blockerCount += 1.0f;
+            }
+        }
+        if (blockerCount > 0.0f) {
+            float separation = blockerGap / blockerCount * (4.0f*radius - 0.1f);
+            float angularRadius = min(LightDir.w / sqrt(max(1.0f-LightDir.w*LightDir.w,0.01f)),0.15f);
+            footprint = max(footprint, separation*angularRadius / texelWorld);
+        }
+    }
+    float tapSpacing = min(footprint, 5.0f) / float(filterRadius);
     [loop]
     for (int y = -filterRadius; y <= filterRadius; ++y)
     {
         [loop]
         for (int x = -filterRadius; x <= filterRadius; ++x) {
-            float2 tap = float2(x, y);
-            float weight = exp(-dot(tap,tap) / max(1.0f,(float)(filterRadius*filterRadius)));
+            float2 kernel = float2(x, y);
+            float2 tap = kernel * tapSpacing;
+            float weight = exp(-dot(kernel,kernel) / max(1.0f,(float)(filterRadius*filterRadius)));
             filterWeight += weight;
             visibility += weight * ShadowMap.SampleCmpLevelZero(ShadowSampler, float3(uv + tap * texel, cascade),
                 depth + dot(depthPerTexel, tap));
@@ -146,18 +176,18 @@ float SampleShadowCascade(float3 world, float3 worldDx, float3 worldDy, float nD
     return visibility / filterWeight;
 }
 
-float SampleShadow(float3 world, float3 worldDx, float3 worldDy, float nDotL)
+float SampleShadow(float3 world, float3 worldDx, float3 worldDy, float3 receiverNormal, float nDotL)
 {
     if (nDotL <= 0.0f) return 0.0f;
     const float distance = length(world - ShadowCameraPosition.xyz);
     if (distance > 125.0f) return 1.0f;
     const uint cascade = distance < 14.0f ? 0u : distance < 42.0f ? 1u : 2u;
-    float visibility = SampleShadowCascade(world, worldDx, worldDy, nDotL, cascade);
+    float visibility = SampleShadowCascade(world, worldDx, worldDy, receiverNormal, nDotL, cascade);
     if (cascade < 2u) {
         const float edge = cascade == 0u ? 14.0f : 42.0f;
         const float blend = smoothstep(edge * 0.87f, edge, distance);
         if (blend > 0.0f)
-            visibility = lerp(visibility, SampleShadowCascade(world, worldDx, worldDy, nDotL, cascade + 1u), blend);
+            visibility = lerp(visibility, SampleShadowCascade(world, worldDx, worldDy, receiverNormal, nDotL, cascade + 1u), blend);
     } else {
         visibility = lerp(visibility, 1.0f, smoothstep(108.0f, 125.0f, distance));
     }
@@ -726,6 +756,23 @@ float4 ReadGeometry(int2 pixel, bool multisampled)
     return surface;
 }
 
+// Resolve-aware confidence prevents the foreground geometry's AO/SSR from
+// being applied at full strength to uncovered background samples.
+float GeometryCoverage(int2 pixel, bool multisampled, float4 nearestSurface)
+{
+    if (!multisampled || nearestSurface.w>=1.0f) return 1.0f;
+    uint w,h,samples;
+    SceneGeometryMS.GetDimensions(w,h,samples);
+    float3 normal = normalize(nearestSurface.xyz);
+    float count = 0.0f;
+    [loop] for(uint i=0;i<samples;++i) {
+        float4 g=SceneGeometryMS.Load(pixel,i);
+        if(g.w>=1.0f || dot(g.xyz,g.xyz)<0.1f) continue;
+        if(abs(g.w-nearestSurface.w)<0.0005f && dot(normal,normalize(g.xyz))>0.7f) count+=1.0f;
+    }
+    return count/max(float(samples),1.0f);
+}
+
 float3 WorldFromDepth(float2 pixel, float depth)
 {
     float2 ndc = ((pixel - DisplayViewport.xy) / DisplayViewport.zw) * float2(2, -2) + float2(-1, 1);
@@ -835,11 +882,52 @@ float4 TraceGlossySurface(float2 pixel, bool multisampled)
     return 0;
 }
 
+// Spatial edge AA fallback for 1x rendering. Direction is estimated in
+// compressed exposure-adjusted luminance, with bilinear HDR samples along
+// the edge. MSAA modes retain their hardware color resolve.
+float AALuminance(float3 hdr)
+{
+    float luma = max(0.0f,dot(hdr,float3(0.2126f,0.7152f,0.0722f)))*exp2(DisplayOptions.x);
+    return luma/(1.0f+luma);
+}
+float3 AARead(int2 p,int2 first,int2 last)
+{
+    return SceneHDR.Load(int3(clamp(p,first,last),0)).rgb;
+}
+float3 AABilinear(float2 p,int2 first,int2 last)
+{
+    int2 q=int2(floor(p));
+    float2 f=frac(p);
+    return lerp(lerp(AARead(q,first,last),AARead(q+int2(1,0),first,last),f.x),
+                lerp(AARead(q+int2(0,1),first,last),AARead(q+int2(1,1),first,last),f.x),f.y);
+}
+float3 SpatialEdgeAA(int2 p,float3 center,int2 first,int2 last)
+{
+    float nw=AALuminance(AARead(p+int2(-1,-1),first,last));
+    float ne=AALuminance(AARead(p+int2(1,-1),first,last));
+    float sw=AALuminance(AARead(p+int2(-1,1),first,last));
+    float se=AALuminance(AARead(p+int2(1,1),first,last));
+    float m=AALuminance(center);
+    float lo=min(m,min(min(nw,ne),min(sw,se)));
+    float hi=max(m,max(max(nw,ne),max(sw,se)));
+    if(hi-lo<max(0.035f,hi*0.125f)) return center;
+    float2 dir=float2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));
+    float reduce=max((nw+ne+sw+se)*0.03125f,0.008f);
+    dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+reduce),-2.0f,2.0f);
+    float3 a=AABilinear(float2(p)-dir*0.25f,first,last);
+    float3 b=AABilinear(float2(p)+dir*0.25f,first,last);
+    float3 filtered=(a+b)*0.5f;
+    float l=AALuminance(filtered);
+    return (l<lo || l>hi) ? center : lerp(center,filtered,0.75f);
+}
+
 float4 DisplayScene(SkyVertex input, bool multisampled)
 {
     float3 hdr = SceneHDR.Load(int3(int2(input.position.xy), 0)).rgb;
     int2 first = int2(DisplayViewport.xy), last = first+int2(DisplayViewport.zw)-1;
     float4 surface = ReadGeometry(int2(input.position.xy),multisampled);
+    float coverageConfidence = GeometryCoverage(int2(input.position.xy),multisampled,surface);
+    if (!multisampled) hdr = SpatialEdgeAA(int2(input.position.xy),hdr,first,last);
     if (DisplayEffects.y>0 && surface.w<1) {
         float3 world = WorldFromDepth(input.position.xy,surface.w);
         float4 previous = mul(float4(world,1),PreviousViewProjection);
@@ -862,10 +950,11 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     }
     float3 bounce;
     float occlusion = ContactOcclusion(input.position.xy, multisampled, bounce);
-    hdr = hdr * (1.0f - occlusion * DisplayOptions.z) + bounce * saturate(hdr) * 0.45f;
+    hdr = hdr * (1.0f - occlusion * DisplayOptions.z * coverageConfidence)
+        + bounce * saturate(hdr) * (0.45f * coverageConfidence);
     if (DisplayOptions.w > 0.5f) {
         const float4 reflection = TraceGlossySurface(input.position.xy, multisampled);
-        hdr = lerp(hdr, reflection.rgb, reflection.a * (DisplayOptions.w > 2.5f ? 0.12f : 1.0f));
+        hdr = lerp(hdr, reflection.rgb, reflection.a * coverageConfidence * (DisplayOptions.w > 2.5f ? 0.12f : 1.0f));
     }
     if(DisplayEffects.x>0) {
         float3 glow=0;
@@ -1406,19 +1495,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         }
     }
     packedPbr.r *= saturate(PbrControls.y);
-    float3 normalDx = ddx(n), normalDy = ddy(n);
-    roughness = FilterSurfaceRoughness(roughness,normalDx,normalDy);
-    // Screen-space specular anti-aliasing: when the reflected direction moves
-    // quickly inside a pixel (thin chrome trim, tight wheel-arch lips) widen
-    // the lobe so the sun reflection cannot break into single-pixel fireflies.
-    {
-        const float3 viewDir = normalize(CameraPosition.xyz - input.WorldPos);
-        const float3 reflected = reflect(-viewDir, n);
-        const float3 reflectedDx = ddx(reflected), reflectedDy = ddy(reflected);
-        const float variance = 0.12f * (dot(reflectedDx,reflectedDx) + dot(reflectedDy,reflectedDy));
-        roughness = sqrt(saturate(roughness * roughness + min(variance, 0.12f)));
-    }
-    roughness = max(roughness, 0.035f);
+    // Filter the final shading normal after procedural surface perturbations.
     float2 asphaltUV = input.WorldPos.xz * max(SurfaceControls.z, 0.01f) * 0.42f;
     float footprint = max(length(ddx(asphaltUV)), length(ddy(asphaltUV)));
     if (SurfaceControls.x < -1.5f) {
@@ -1498,6 +1575,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         }
     }
     float3 v = normalize(CameraPosition.xyz - input.WorldPos * CameraPosition.w);
+    roughness = FilterSurfaceRoughness(roughness,ddx(n),ddy(n));
+    float3 reflected = reflect(-v,n);
+    float3 reflectedDx = ddx(reflected), reflectedDy = ddy(reflected);
+    float specVariance = min(0.12f,0.12f*(dot(reflectedDx,reflectedDx)+dot(reflectedDy,reflectedDy)));
+    roughness = max(0.035f,sqrt(saturate(roughness*roughness+specVariance)));
     float3 l = -LightDir.xyz;
     float nDotV = saturate(dot(n, v));
     float nDotL = saturate(dot(n, l));
@@ -1508,12 +1590,17 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     f0=lerp(f0,coatedF0,saturate(Finish.y));
     bool thinLeaf = Foliage.y > 0 && (((uint)MaterialFlags.x & 1u) != 0);
     float geometricNoL = dot(geometricNormal, l);
-    float shadow = SampleShadow(input.WorldPos, worldDx, worldDy, thinLeaf ? abs(geometricNoL) : saturate(geometricNoL));
+    float3 receiverNormal = thinLeaf && geometricNoL<0.0f ? -geometricNormal : geometricNormal;
+    float shadow = SampleShadow(input.WorldPos, worldDx, worldDy, receiverNormal, thinLeaf ? abs(geometricNoL) : saturate(geometricNoL));
 #if USE_INLINE_DXR
-    if (MaterialAtlas.y && nDotL>0) {
+    // CSM owns the long-distance sun visibility. DXR adds only short contact
+    // occlusion and never multiplies two full-strength sun shadow solutions.
+    if (MaterialAtlas.y && nDotL>0 && shadow>0.01f && dot(faceNormal,l)>0) {
         uint blocker; float distance;
-        if (TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,l),l,120,blocker,distance))
-            shadow *= smoothstep(0,0.45f,distance)*0.2f;
+        if (TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,l),l,0.60f,blocker,distance)) {
+            float contact = smoothstep(0.012f,0.035f,distance) * (1.0f-smoothstep(0.12f,0.60f,distance));
+            shadow = min(shadow, 1.0f-contact);
+        }
     }
 #endif
     float3 radiance = SrgbToLinear(saturate(LightColor.rgb)) * LightColor.a;
@@ -1526,7 +1613,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         sunlight = max(sunlight, float3(0.32f, 0.26f, 0.20f) * saturate(l.y * 6.0f + 0.45f));
     float3 directLight = radiance * sunlight * shadow;
     const float coatStrength = saturate(Finish.y) * (1.0f - saturate(rust));
-    const float coatRoughness = FilterSurfaceRoughness(clamp(Finish.z, 0.042f, 1.0f), normalDx, normalDy, kCoatVarianceCap);
+    float coatRoughness = FilterSurfaceRoughness(clamp(Finish.z, 0.042f, 1.0f), ddx(coatNormal), ddy(coatNormal), kCoatVarianceCap);
+    float3 coatRay = reflect(-v,coatNormal);
+    float3 coatRayDx = ddx(coatRay), coatRayDy = ddy(coatRay);
+    float coatVariance = min(0.035f,0.06f*(dot(coatRayDx,coatRayDx)+dot(coatRayDy,coatRayDy)));
+    coatRoughness = sqrt(saturate(coatRoughness*coatRoughness+coatVariance));
     float3 direct = LayeredDirectLight(n,coatNormal,v,l,baseColor*(1.0f-metallic),f0,roughness,coatRoughness,coatStrength,LightDir.w) * directLight;
     [loop] for(uint k=0;k<MaterialAtlas.z;k++) {
         float3 offset=PointPositions[k].xyz-input.WorldPos;
@@ -1712,7 +1803,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float metalGloss = metallic * (1.0f-smoothstep(0.25f,0.65f,roughness));
     float reflectivity = max(max(polish,puddleReflection),metalGloss) * (1-localWeight);
     float rayRoughness = puddleReflection > polish && puddleReflection > metalGloss ? 0.045f :
-        polish >= metalGloss ? Finish.z : roughness;
+        polish >= metalGloss ? coatRoughness : roughness;
     uint packed = reflectivity > 0 ? ((uint)round(saturate(rayRoughness)*63) << 8u) |
         (uint)round(saturate(reflectivity)*255) : 0u;
     output.Geometry = float4(n * (1.0f+(float)packed),input.Position.z);
