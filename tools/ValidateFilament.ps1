@@ -3,9 +3,11 @@ $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
 New-Item -ItemType Directory -Path Reports -Force | Out-Null
-# The legacy editor shader copy must not silently diverge from the native renderer.
-if ((Get-FileHash shaders/Scene.hlsl).Hash -ne (Get-FileHash editor/Engine/SzRenderer/Shaders/Scene.hlsl).Hash) {
- throw "Scene.hlsl copies differ"
+# The editor shader copies must not silently diverge from the native renderer.
+foreach($shader in 'Scene.hlsl','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMaterial.hlsli','HillaireCommon.hlsli'){
+ if ((Get-FileHash "shaders/$shader").Hash -ne (Get-FileHash "editor/Engine/SzRenderer/Shaders/$shader").Hash) {
+  throw "$shader copies differ"
+ }
 }
 $cmake=((Select-String '^CMAKE_COMMAND:INTERNAL=' build/vs2022/CMakeCache.txt).Line -split '=',2)[1]
 if(!$SkipBuild){
