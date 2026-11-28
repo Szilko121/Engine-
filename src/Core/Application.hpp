@@ -84,6 +84,24 @@ public:
         m_ExposureEV = showroom ? -0.4f : 0.0f;
         m_CloudCoverage = showroom ? 0.53f : 0.65f;
     }
+    // Dedicated preview context: same PBR pipeline, neutral illumination,
+    // no scene-specific atmosphere, temporal effects or expensive scene DXR.
+    void SetMaterialPreviewLighting() {
+        SetGraphicsDemo(false);
+        SetEditorEnvironment(true);
+        m_MaterialPreviewLighting=true;
+        m_PhysicalCamera=false;
+        m_WhiteBalanceKelvin=6500.0f;
+        m_ExposureEV=0.0f;
+        m_IBLIntensity=1.0f;
+        m_IBLRotation=0.0f;
+        m_Headlights=false;
+        m_Bloom=false;
+        m_MotionBlur=false;
+        m_ViewHistory=false;
+        m_EnableTracing=false;
+        m_ShadowsEnabled=false;
+    }
     void SetEditorIBL(float intensity,float rotation) { m_IBLIntensity=glm::max(intensity,0.0f); m_IBLRotation=glm::radians(rotation); }
     void SetPhysicalCamera(bool enabled,float iso,float aperture,float seconds,float compensation,float kelvin);
     int ResolveEditorMaterial(const std::filesystem::path& path, const MaterialAsset* preview = nullptr);
@@ -190,6 +208,7 @@ private:
     std::vector<std::pair<unsigned, std::string>> m_ImportedBaseMaps;
     int m_SelectedMaterial = -1;
     float m_ExposureEV = 0.0f;
+    bool m_MaterialPreviewLighting = false;
     bool m_PhysicalCamera = false;
     float m_PhysicalCameraEV = 0;
     float m_WhiteBalanceKelvin = 6500;
