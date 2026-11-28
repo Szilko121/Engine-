@@ -2,6 +2,7 @@
 #include "TestFramework.h"
 #include "SzRenderer/SceneRenderer.h"
 #include "../../src/Scene/MaterialAsset.hpp"
+#include "../../src/Scene/Scene.hpp"
 #include "../../src/Renderer/DX12/PhysicalLighting.hpp"
 #include <fstream>
 #include <filesystem>
@@ -58,5 +59,21 @@ SZ_TEST(Filament_BMWPaintSlotResolution) {
     CHECK(daylight[0].material==7);
     const auto cinematic = Renderer::ApplyBMWPaintOverride(slots,"Cinematic Car Test","");
     CHECK(cinematic[0].path==showcase[0].path);
+}
+SZ_TEST(Filament_MaterialSlotsDoNotRepaintChrome) {
+    MyEngine::Entity entity;
+    entity.Material=10;
+    entity.MaterialSlots={11,-1,13,99};
+    CHECK(entity.ResolveMaterialSlot(0,1,20)==11);
+    CHECK(entity.ResolveMaterialSlot(1,2,20)==2);
+    CHECK(entity.ResolveMaterialSlot(2,3,20)==13);
+    CHECK(entity.ResolveMaterialSlot(3,4,20)==4);
+    CHECK(entity.ResolveMaterialSlot(4,5,20)==5);
+    entity.MaterialSlots.clear();
+    CHECK(entity.ResolveMaterialSlot(0,1,20)==10);
+    entity.Material=99;
+    CHECK(entity.ResolveMaterialSlot(0,1,20)==1);
+    entity.Material=-1;
+    CHECK(entity.ResolveMaterialSlot(0,1,20)==1);
 }
 #endif
