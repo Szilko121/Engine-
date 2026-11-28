@@ -1,7 +1,7 @@
 // Independent implementation of the LUT method in Hillaire EGSR 2020.
 #define SZ_ATMO_COMPUTE 1
 #include "AtmosphereV2.hlsli"
-cbuffer AtmosphereBuild:register(b0){float4 SunAndAltitude;}
+
 void Put(uint i,float3 v){SzAtmoData.Store4(i*16u,asuint(float4(max(v,0.0f),1)));}
 float3 IntegrateExt(float3 e,float d)
 {
@@ -40,7 +40,7 @@ Integral March(float r,float3 dir,float3 sun,float limit,uint steps,bool multi,b
     }
     if(ground && endGround<=endTop && endGround<=limit){
         float muS=dot(LocalUp(r,dir,endGround),sun);
-        o.L+=o.T*SZ_GROUND*SzAtmoSunT(SZ_R+0.001f,muS)*max(muS,0.0f)/SZ_PI;
+        o.L+=o.T*MediumScale.w*SzAtmoSunT(SZ_R+0.001f,muS)*max(muS,0.0f)/SZ_PI;
     }
     return o;
 }
@@ -59,7 +59,7 @@ void CS_Trans(uint3 p:SV_DispatchThreadID)
 {
     if(p.x>=SZ_TW||p.y>=SZ_TH)return;
     float2 uv=(float2(p.xy)+0.5f)/float2(SZ_TW,SZ_TH);
-    float r=SZ_R+(SZ_TOP-SZ_R)*uv.y*uv.y,mu=lerp(SzAtmoHorizon(r),1.0f,uv.x);
+    float r=SZ_R+(SZ_TOP-SZ_R)*uv.y*uv.y,mu=lerp(SzAtmoHorizon(r),1.0f,uv.x*uv.x);
     float d=SzAtmoTop(r,mu);float3 tau=0;
     [loop]for(uint i=0;i<64;i++){
         float a=i/64.0f,b=(i+1)/64.0f,t0=d*a*a,t1=d*b*b;
@@ -73,7 +73,7 @@ void CS_Multi(uint3 p:SV_DispatchThreadID)
 {
     if(p.x>=SZ_MW||p.y>=SZ_MH)return;
     float2 uv=(float2(p.xy)+0.5f)/float2(SZ_MW,SZ_MH);
-    float r=SZ_R+(SZ_TOP-SZ_R)*uv.y*uv.y,mu=2*uv.x-1;
+    float r=SZ_R+(SZ_TOP-SZ_R)*uv.y*uv.y,q=2*uv.x-1,mu=sign(q)*q*q;
     float3 sun=float3(sqrt(saturate(1-mu*mu)),mu,0);
     float3 L=0,F=0;
     [loop]for(uint i=0;i<32;i++){
