@@ -11,3 +11,9 @@
 /assets/BMWSunset/MaterialDetail.mips.bak filter=lfs diff=lfs merge=lfs -text
 /assets/BMWSunset/MaterialNormal.mips filter=lfs diff=lfs merge=lfs -text
 /runtime/HornbeamSource/Hornbeam.bin filter=lfs diff=lfs merge=lfs -text
+*.bgra filter=lfs diff=lfs merge=lfs -text
+*.mips filter=lfs diff=lfs merge=lfs -text
+*.rgb32 filter=lfs diff=lfs merge=lfs -text
+*.tga filter=lfs diff=lfs merge=lfs -text
+*.fbx filter=lfs diff=lfs merge=lfs -text
+*.dds filter=lfs diff=lfs merge=lfs -text
