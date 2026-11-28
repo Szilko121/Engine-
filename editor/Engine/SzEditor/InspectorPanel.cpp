@@ -588,22 +588,6 @@ void InspectorPanel::DrawMaterialAsset(EditorContext& c, const AssetEntry& asset
         ImGui::TextWrapped("%s", m_materialError.c_str()); ImGui::PopID(); return;
     }
 
-    MaterialPreviewConfig preview;
-    std::copy_n(m_material.color, 3, preview.color);
-    preview.roughness = m_material.roughness; preview.metallic = m_material.metallic;
-    preview.opacity = m_material.opacity;
-    std::copy_n(m_material.emission,3,preview.emission);
-    preview.clearCoat = m_material.clearCoat; preview.coatRoughness = m_material.coatRoughness;
-    preview.normalStrength = m_material.normalStrength; preview.roughnessContrast = m_material.roughnessContrast;
-    preview.roughnessFloor = m_material.roughnessFloor; preview.roughnessChannel = m_material.roughnessChannel;
-    preview.occlusionChannel = m_material.occlusionChannel;
-    preview.useAlbedo = m_material.useAlbedo > 0.5f; preview.surfacePack = m_material.surfacePack;
-    preview.packSlot = m_material.packSlot; preview.packSize = m_material.packSize;
-    preview.albedoTexture = m_material.albedoTexture; preview.normalTexture = m_material.normalTexture;
-    preview.roughnessTexture = m_material.roughnessTexture; preview.metallicTexture = m_material.metallicTexture;
-    preview.occlusionTexture = m_material.occlusionTexture;
-    if (!preview.roughnessTexture.empty()) preview.roughnessChannel = 2;
-    if (!preview.occlusionTexture.empty()) preview.occlusionChannel = 1;
     if (c.renderer) {
         auto material=ToRuntimeMaterial(c.assets.AbsPath(asset.path));
         c.renderer->SetMaterialPreview(asset.path,material);

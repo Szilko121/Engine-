@@ -1,0 +1,334 @@
+MSBuild version 17.14.60+43b635718 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/CMakeLists.txt
+  shader_hash.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\shader_hash.dir\Release\shader_hash.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/CMakeLists.txt
+  unreal_shader_preprocessor.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\unreal_shader_preprocessor.dir\Release\unreal_shader_preprocessor.lib
+  glfw.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\_deps\glfw-build\src\Release\glfw3.lib
+  glm.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\_deps\glm-build\glm\Release\glm.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  imgui.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\imgui.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/CMakeLists.txt
+  Application.cpp
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(21,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+  (compiling source file '../../../src/Core/Application.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(23,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+  (compiling source file '../../../src/Core/Application.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(24,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+  (compiling source file '../../../src/Core/Application.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(25,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+  (compiling source file '../../../src/Core/Application.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(26,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+  (compiling source file '../../../src/Core/Application.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Core\Application.cpp(1149,83): warning C4244: '=': conversion from 'UINT' to 'UINT16', possible loss of data [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+      C:\Users\cseke\Downloads\MyEngine\src\Core\Application.cpp(1149,83):
+      the template instantiation context (the oldest one first) is
+          C:\Users\cseke\Downloads\MyEngine\src\Core\Application.cpp(1283,13):
+          see reference to function template instantiation 'auto MyEngine::Application::DrawScene::<lambda_1>::operator ()<MyEngine::`anonymous-namespace'::ShadowConstants>(const _T1 &) const' being compiled
+          with
+          [
+              _T1=MyEngine::`anonymous-namespace'::ShadowConstants
+          ]
+  
+C:\Users\cseke\Downloads\MyEngine\src\Core\Application.cpp(1593,106): warning C4244: '=': conversion from 'UINT' to 'UINT16', possible loss of data [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+C:\Users\cseke\Downloads\MyEngine\src\Core\Application.cpp(1691,107): warning C4244: '=': conversion from 'UINT' to 'UINT16', possible loss of data [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+  DX12Pipeline.cpp
+C:\Users\cseke\Downloads\MyEngine\src\Renderer\DX12\DX12Pipeline.cpp(289,78): warning C4100: 'device': unreferenced parameter [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+  Generating Code...
+  MyEngine.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\Release\SzEngine Next.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzCore.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzCore.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzAssets.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzAssets.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzPlatform.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzPlatform.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzRHI.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzRHI.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzScene.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzScene.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzShader.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzShader.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  NativeViewport.cpp
+  SceneRenderer.cpp
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/NativeViewport.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/NativeViewport.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/NativeViewport.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/NativeViewport.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/NativeViewport.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(21,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/SceneRenderer.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(23,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/SceneRenderer.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(24,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/SceneRenderer.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(25,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/SceneRenderer.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(26,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/SceneRenderer.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(21,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/NativeViewport.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(23,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/NativeViewport.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(24,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/NativeViewport.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(25,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/NativeViewport.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(26,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/NativeViewport.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/SceneRenderer.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/SceneRenderer.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/SceneRenderer.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/SceneRenderer.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzRenderer.vcxproj]
+  (compiling source file '../../editor/Engine/SzRenderer/SceneRenderer.cpp')
+  
+  SzRenderer.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzRenderer.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  ConsolePanel.cpp
+  EditorActions.cpp
+  EditorApp.cpp
+  HierarchyPanel.cpp
+  InspectorPanel.cpp
+  ProjectPanel.cpp
+  SceneViewPanel.cpp
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/ConsolePanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/ConsolePanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/ConsolePanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/ConsolePanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/ConsolePanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/ProjectPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/ProjectPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/ProjectPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/ProjectPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/ProjectPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/InspectorPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/InspectorPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/InspectorPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/InspectorPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/InspectorPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorActions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorActions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorActions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorActions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorActions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/HierarchyPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/HierarchyPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/HierarchyPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/HierarchyPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/HierarchyPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/SceneViewPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/SceneViewPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/SceneViewPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/SceneViewPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/SceneViewPanel.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorApp.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorApp.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorApp.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorApp.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorApp.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(21,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorApp.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(23,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorApp.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(24,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorApp.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(25,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorApp.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\src\Scene\FirstPersonCharacter.hpp(26,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorApp.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzEditor\EditorApp.cpp(894,24): warning C4456: declaration of 'relative' hides previous local declaration [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditor.vcxproj]
+      C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzEditor\EditorApp.cpp(868,20):
+      see declaration of 'relative'
+  
+  SzEditor.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzEditor.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  main.cpp
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditorApp.vcxproj]
+  (compiling source file '../../editor/Apps/SzEditor/main.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditorApp.vcxproj]
+  (compiling source file '../../editor/Apps/SzEditor/main.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditorApp.vcxproj]
+  (compiling source file '../../editor/Apps/SzEditor/main.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditorApp.vcxproj]
+  (compiling source file '../../editor/Apps/SzEditor/main.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzEditorApp.vcxproj]
+  (compiling source file '../../editor/Apps/SzEditor/main.cpp')
+  
+  SzEditorApp.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\bin\Release\SzEngine Next.exe
+MSBuild version 17.14.60+43b635718 for .NET Framework
+
+  Checking File Globs
+  1>Checking Build System
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/CMakeLists.txt
+  shader_hash.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\shader_hash.dir\Release\shader_hash.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/CMakeLists.txt
+  unreal_shader_preprocessor.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\unreal_shader_preprocessor.dir\Release\unreal_shader_preprocessor.lib
+  glfw.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\_deps\glfw-build\src\Release\glfw3.lib
+  glm.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\_deps\glm-build\glm\Release\glm.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  imgui.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\imgui.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/CMakeLists.txt
+  MyEngine.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\Release\SzEngine Next.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzCore.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzCore.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzAssets.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzAssets.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzPlatform.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzPlatform.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzRHI.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzRHI.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzScene.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzScene.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzShader.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzShader.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  SzRenderer.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzRenderer.lib
+  Building Custom Rule C:/Users/cseke/Downloads/MyEngine/editor/CMakeLists.txt
+  EditorActions.cpp
+  test_editor_actions.cpp
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzTests.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorActions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzTests.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorActions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzTests.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorActions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzTests.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorActions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzTests.vcxproj]
+  (compiling source file '../../editor/Engine/SzEditor/EditorActions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(26,21): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzTests.vcxproj]
+  (compiling source file '../../editor/Tests/test_editor_actions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(28,17): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzTests.vcxproj]
+  (compiling source file '../../editor/Tests/test_editor_actions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(29,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzTests.vcxproj]
+  (compiling source file '../../editor/Tests/test_editor_actions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(30,20): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzTests.vcxproj]
+  (compiling source file '../../editor/Tests/test_editor_actions.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\editor\Engine\SzScene\Components.h(31,18): warning C4305: 'initializing': truncation from 'double' to 'float' [C:\Users\cseke\Downloads\MyEngine\build\vs2022\SzTests.vcxproj]
+  (compiling source file '../../editor/Tests/test_editor_actions.cpp')
+  
+  SzTests.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\bin\Release\SzTests.exe

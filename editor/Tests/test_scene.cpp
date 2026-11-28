@@ -226,3 +226,14 @@ SZ_TEST(Scene_PhysicalCameraLightRoundTrip) {
     CHECK(loaded.scene.Find(object->id)->Get<Camera>()->physicalExposure);
     CHECK(loaded.scene.Find(lamp->id)->Get<Light>()->physicalUnits);
 }
+
+SZ_TEST(Scene_PalmGeometryRoundTrip) {
+    Fixture f;
+    auto* object=f.Cube("Palm fronds");
+    object->Get<MeshFilter>()->mesh=BuiltinMesh::PalmCrown;
+    auto json=SceneToJson(f.scene);
+    Fixture loaded;
+    CHECK(SceneFromJson(loaded.scene,json,nullptr).ok());
+    CHECK(loaded.scene.Find(object->id)->Get<MeshFilter>()->mesh==BuiltinMesh::PalmCrown);
+    CHECK(MakeBuiltinMesh(BuiltinMesh::PalmCrown).vertices.size()>MakeBuiltinMesh(BuiltinMesh::Cube).vertices.size());
+}

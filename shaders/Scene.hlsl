@@ -1476,6 +1476,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float nDotL = saturate(dot(n, l));
     float dielectric = lerp(0.16f * PbrControls.x * PbrControls.x,0.025f,saturate(Foliage.y*3.0f));
     float3 f0 = lerp(dielectric.xxx, baseColor, metallic);
+    // Filament surface_material.fs f0ClearCoatToSurface, IOR 1.5 interface.
+    float3 coatedF0=saturate(f0*(f0*(.941892-.263008*f0)+.346479)-.0285998);
+    f0=lerp(f0,coatedF0,saturate(Finish.y));
     bool thinLeaf = Foliage.y > 0 && (((uint)MaterialFlags.x & 1u) != 0);
     float geometricNoL = dot(geometricNormal, l);
     float shadow = SampleShadow(input.WorldPos, worldDx, worldDy, thinLeaf ? abs(geometricNoL) : saturate(geometricNoL));
@@ -1585,8 +1588,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float visibility = min(fit.x * fit.x, exp2(-9.28f * nDotV)) * fit.x + fit.y;
         float2 brdf = float2(-1.04, 1.04) * visibility + fit.zw;
         specularFill = reflectedSky * FilamentEnvironmentWeight(f0, roughness, nDotV);
-        if (Finish.y > 0.0f)
-            specularFill *= lerp(1.0f, kBaseSpecUnderCoat, saturate(Finish.y) * (1.0f - metallic));
+
         if (SurfaceControls.x > 0.5f) {
             float underCar = lerp(kUnderCarSkyMin, 1.0f, WaterSkyVisibility(input.WorldPos, float3(0,1,0)));
             diffuseFill  *= underCar;

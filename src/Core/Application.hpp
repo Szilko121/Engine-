@@ -75,9 +75,11 @@ public:
         m_VegetationEnabled=false;
         m_TerrainEnabled=false;
         // ContactOcclusion in DisplayScene handles MSAA-aware screen-space AO.
-        m_SSAOEnabled=(m_DX12 && m_DX12->GetSceneSampleCount() == 1);
+        m_SSAOEnabled=false;
     }
     void SetEditorEnvironment(bool showroom) {
+        // ContactOcclusion consumes the resolved native geometry buffer.
+        m_SSAOEnabled=false;
         m_SkyMode = showroom ? 3 : 0;
         m_ExposureEV = showroom ? -0.4f : 0.0f;
         m_CloudCoverage = showroom ? 0.53f : 0.65f;
@@ -263,7 +265,7 @@ private:
     bool m_PostProcessEnabled= true;
     bool m_ParticlesEnabled = true;
     bool m_CityEnabled      = true;
-    bool m_SSAOEnabled      = true;
+    bool m_SSAOEnabled      = false;
     float m_TotalTime       = 0.0f;
     std::chrono::steady_clock::time_point m_LastEditorTick{};
 
