@@ -22,3 +22,10 @@ The logs in this directory are historical measurements. Do not treat them as val
 A generic imported-mesh submesh/material-slot editor, single canonical shader source (mirrors currently checked for equality), fully calibrated physically based IBL, independent coat local reflection, pixel-level GPU numerical regression tests, and shadow/aliasing and environment asset quality improvements remain open. AgX and additional SDK integration are outside this fix.
 
 No new Windows build, GPU capture or performance result was produced by the GitHub-side source edits.
+
+## Phase 01.2 — shadow and spatial AA source changes
+
+- CSM: stable existing camera-centred cascade snapping preserved. Gaussian PCF uses 3x3/5x5/7x7 taps by graphics quality. Five-tap blocker search at high/ultra estimates finite-sun penumbra; filter footprint capped at five shadow texels. Receiver normal offset is 0.05–0.30 texels; comparison depth bias is 0.00004 plus capped receiver gradient. Shadow raster bias is 16, slope 0.75, clamp 0.0005. Main raster bias retains the shell workaround with a 0.00005 clamp.
+- DXR directional contact uses a 0.60 m ray with near-hit rejection and distance fade, combined by minimum visibility rather than multiplying the CSM result. Shadow toggle also controls direct DXR contact and point occlusion. Reflection tracing remains independent.
+- 1x path: local directional spatial edge filtering in HDR with compressed exposure-adjusted luminance. MSAA path retains hardware resolve and weights post AO/SSR by matching sample coverage. Base and coat specular filtering use the final normal/reflection derivatives independently. Full-color post AO strength reduced from 0.65 to 0.40; this remains an approximation, not indirect-only AO or GI.
+- ValidateFilament.ps1 includes separate 1x and 4x captures. Inspect fixed-camera stills, camera motion, glass coverage, thin chrome, cascade transitions and contact edges; compare frame times with the previous revision. No TAA or motion-vector history has been added. The original mesh shell issues may need asset repairs. GPU execution and DXC/MSVC validation remain pending.
