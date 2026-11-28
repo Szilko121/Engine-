@@ -34,6 +34,7 @@ cbuffer FrameCB : register(b0)
     float4 EnvironmentControls;
     float4 PointDirections[64];
     float4 PointSpotControls[64];
+    float4 AtmosphereControls;
 };
 ByteAddressBuffer SurfaceMaps : register(t6);
 ByteAddressBuffer MaterialTexels : register(t1);
