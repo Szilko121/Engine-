@@ -134,6 +134,7 @@ public:
     void ApplyReferenceLighting();
     void SetGraphicsProfile(int profile) { m_GraphicsProfile = profile; }
     void SetPhysicalAtmosphere(bool enabled) { m_PhysicalAtmosphere=enabled; }
+    void SetSunElevationOverride(float degrees) { m_SunElevationOverride=degrees; }
     void SetToneMapping(int mode) { m_ToneMapping = mode >= 0 && mode <= 3 ? mode : 1; }
     // Editor viewport controls (offscreen path only).
     void SetEditorSampleCount(UINT count);
@@ -218,6 +219,7 @@ private:
     float m_IBLIntensity=1, m_IBLRotation=0;
     bool m_LegacyPBR=false;
     bool m_PhysicalAtmosphere=true;
+    float m_SunElevationOverride=-999.0f;
     int m_ToneMapping=1; // Legacy=0, AgX Neutral=1, Punchy=2, Golden=3
     float m_CloudCoverage = 0.65f;
     float m_FrameRate = 0;
