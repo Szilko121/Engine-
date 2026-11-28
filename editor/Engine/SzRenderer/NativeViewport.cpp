@@ -591,6 +591,8 @@ ViewTarget& SceneRenderer::RenderMaterialSphere(const MyEngine::MaterialAsset& m
     const auto forward=NativeVector(Normalize(-position));
     auto& target=AcquireTarget(3,256,256);
     target.color->Transition(m_dev.Cmd(),D3D12_RESOURCE_STATE_RENDER_TARGET);
+    const float clearPreview[4]={0,0,0,1};
+    m_dev.Cmd()->ClearRenderTargetView(target.color->rtv.cpu,clearPreview,0,nullptr);
     preview.RenderEditorView(m_dev.Cmd(),m_dev.FrameIndex(),256,256,target.color->rtv.cpu,
         vp,NativeVector(position),forward,45,false,glm::vec4(0),3);
     target.color->Transition(m_dev.Cmd(),D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
