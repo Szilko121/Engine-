@@ -133,6 +133,7 @@ public:
     void ApplyTimePreset(int preset);
     void ApplyReferenceLighting();
     void SetGraphicsProfile(int profile) { m_GraphicsProfile = profile; }
+    void SetPhysicalAtmosphere(bool enabled) { m_PhysicalAtmosphere=enabled; }
     void SetToneMapping(int mode) { m_ToneMapping = mode >= 0 && mode <= 3 ? mode : 1; }
     // Editor viewport controls (offscreen path only).
     void SetEditorSampleCount(UINT count);
@@ -216,6 +217,7 @@ private:
     UINT m_FilamentSpecularOffset=0;
     float m_IBLIntensity=1, m_IBLRotation=0;
     bool m_LegacyPBR=false;
+    bool m_PhysicalAtmosphere=true;
     int m_ToneMapping=1; // Legacy=0, AgX Neutral=1, Punchy=2, Golden=3
     float m_CloudCoverage = 0.65f;
     float m_FrameRate = 0;
@@ -247,6 +249,7 @@ private:
         UINT8* mapped = nullptr;
     };
     std::map<UINT,std::array<std::vector<ConstantPage>,DX12Context::FrameCount>> m_viewConstants;
+    std::map<UINT,std::array<DX12Pipeline::AtmosphereFrame,DX12Context::FrameCount>> m_atmosphereFrames;
 
     Camera m_Camera;
     Camera m_EditorCamera;
