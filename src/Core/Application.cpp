@@ -1229,9 +1229,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             if (parts[part].GetIndexCount() && !(entity.HiddenCarParts & (1u << part))) visit(parts[part]);
     };
     const auto sectionMaterial = [&](const Entity& entity, size_t slot) -> const MaterialAsset& {
-        if (entity.Material >= 0) return m_Materials[entity.Material];
-        const int override = slot < entity.MaterialSlots.size() ? entity.MaterialSlots[slot] : -1;
-        return m_Materials[override >= 0 ? override : m_BMWMaterials[slot].Material];
+        return m_Materials[entity.ResolveMaterialSlot(slot,m_BMWMaterials[slot].Material,m_Materials.size())];
     };
 
     UINT64 traceAddress = 0;
@@ -1381,7 +1379,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         };
 
         bool twoSidedMaterial = false;
-        constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_LegacyPBR ? -1.0f : 0.0f};
+        constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_MaterialPreviewLighting ? 1.0f : (m_LegacyPBR ? -1.0f : 0.0f)};
         constants.PointDirections=directions;
         constants.PointSpotControls=spots;
         auto surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();
