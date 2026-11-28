@@ -19,6 +19,7 @@ struct EditorOptions {
     bool debugLayer = false, gpuValidation = false, vsync = true, vsyncExplicit = false;
     int maxFrames = -1;             // --frames N: exit after N frames (smoke test)
     bool frameStats = false;        // --frame-stats: per-frame timing CSV + summary in the log
+    int toneMapping = -1;          // --tonemap legacy|agx|punchy|golden; -1 uses preference
     int msaa = 4;                   // --msaa N: native viewport sample count (1/2/4/8)
     bool msaaExplicit = false;
     bool shadows = true;            // --no-shadows: skip the native shadow cascades
