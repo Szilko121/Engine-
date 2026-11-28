@@ -1,4 +1,4 @@
-param([switch]$SkipBuild)
+param([switch]$SkipBuild, [switch]$BenchmarkOnly)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
@@ -19,7 +19,10 @@ if(!$SkipBuild){
 $executable=Join-Path $root 'build/vs2022/bin/Release/SzEngine Next.exe'
 $project=Join-Path $root 'Projects/My Project'
 function AssertCapture($label,$process,$log,$errors,$capture,[bool]$validate){
- if($process.ExitCode -ne 0){throw "$label exited $($process.ExitCode)"}
+ $process.WaitForExit()
+ $exitCode = $process.ExitCode
+ if($null -eq $exitCode){throw "$label exit code unavailable; see $log and $errors"}
+ if($exitCode -ne 0){throw "$label exited $exitCode; see $log and $errors"}
  if(!(Test-Path -LiteralPath $capture) -or (Get-Item -LiteralPath $capture).Length -le 54){throw "$label did not produce a valid-sized BMP"}
  $output = (Get-Content -LiteralPath $log -Raw) + "`n" + (Get-Content -LiteralPath $errors -Raw)
  if($output -match '(?im)\[ERROR\]|\[DX12 validation\]\s+[1-9][0-9]*\s+errors?'){throw "$label reported runtime errors; see $log and $errors"}
@@ -33,11 +36,13 @@ function RunCapture($scene,$label,$extra){
  AssertCapture $label $process "Reports/phase01-$label.log" "Reports/phase01-$label-errors.log" $capture $true
  "$label exit=$($process.ExitCode)"
 }
+if(!$BenchmarkOnly){
 foreach($scene in @('BMW 2002 - Palm Showcase','PBR Material Laboratory','Physical Lighting Test','Cinematic Car Test')){
  RunCapture $scene ($scene.Replace(' ','-')) ''
 }
 RunCapture 'BMW 2002 - Palm Showcase' 'preview' '--preview-material "Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat"'
 RunCapture 'Physical Lighting Test' 'play' '--play'
+}
 try {
 foreach($mode in 'legacy','filament'){
  if($mode -eq 'legacy'){$env:SZENGINE_LEGACY_PBR='1'}else{Remove-Item Env:SZENGINE_LEGACY_PBR -ErrorAction SilentlyContinue}
@@ -46,6 +51,9 @@ foreach($mode in 'legacy','filament'){
  Remove-Item -LiteralPath $capture -Force -ErrorAction SilentlyContinue
  $baseline=& nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits
  $process=Start-Process -FilePath $executable -WindowStyle Hidden -ArgumentList $arguments -RedirectStandardOutput "Reports/ab-$mode.log" -RedirectStandardError "Reports/ab-$mode-errors.log" -PassThru
+ # Keep the native process handle open before polling HasExited. Windows
+ # PowerShell can otherwise lose the exit code of Start-Process -PassThru.
+ $null = $process.Handle
  $peak=0
  while(!$process.HasExited){
   $sample=& nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits
@@ -53,6 +61,7 @@ foreach($mode in 'legacy','filament'){
   if([int]::TryParse(($sample|Select-Object -First 1),[ref]$value)){$peak=[Math]::Max($peak,$value)}
   Start-Sleep -Milliseconds 250
  }
+ $process.WaitForExit()
  "$mode baseline adapter MiB=$baseline peak adapter MiB=$peak" | Set-Content "Reports/ab-$mode-memory.txt"
  AssertCapture $mode $process "Reports/ab-$mode.log" "Reports/ab-$mode-errors.log" $capture $false
  "$mode exit=$($process.ExitCode)"
