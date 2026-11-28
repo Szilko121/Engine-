@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"Licence_plate_screws_1_shared_211"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/License_plate_screws_1_color_1028_48a1ef03.png" "../Textures/License_plate_screws_1_normal_1361_normal_835df7b7.png" "../Textures/shared_211_mask_53936e4f_A_0_1.png" "../Textures/shared_211_mask_53936e4f_R_0_1.png" "../Textures/shared_211_mask_53936e4f_G_0_1.png"

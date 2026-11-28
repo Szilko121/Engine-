@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"Ignition_distributor_rotor_1_shared_273"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Ignition_distributor_rotor_1_color_1381_b33713d0.png" "../Textures/Ignition_distributor_rotor_1_normal_1515_normal_71172448.png" "../Textures/shared_273_mask_62ce7e2d_A_0_1.png" "../Textures/shared_273_mask_62ce7e2d_R_0_1.png" "../Textures/shared_273_mask_62ce7e2d_G_0_1.png"

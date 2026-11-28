@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"shared_177"
+1.0 1.0 1.0
+0.06 1.0 1.0
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0 0 2 1
+1 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Brake_Servo_1_color_1484_b74a9eda.png" "../Textures/Brake_Servo_1_normal_899_normal_347a4f44.png" "../Textures/shared_177_mask_34b89f73_A_0_1.png" "../Textures/shared_177_mask_34b89f73_R_0_1.png" "../Textures/shared_177_mask_34b89f73_G_0_1.png"

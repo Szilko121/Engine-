@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"shared_296"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/clip_1_2_color_1519_85e223cf.png" "../Textures/clip_1_2_normal_605_normal_517b1b97.png" "../Textures/shared_296_mask_4ede52da_A_0_1.png" "../Textures/shared_296_mask_4ede52da_R_0_1.png" "../Textures/shared_296_mask_4ede52da_G_0_1.png"

@@ -1,0 +1,13 @@
+/Projects/My[[:space:]]Project/Assets/ElectricDreams/SM_pine05/Textures/T_Impostor_BaseColor.tga filter=lfs diff=lfs merge=lfs -text
+/Projects/My[[:space:]]Project/Assets/ElectricDreams/SM_pine05/Textures/T_lod03_diffuse.tga filter=lfs diff=lfs merge=lfs -text
+/Projects/My[[:space:]]Project/Assets/Textures/HornbeamSurface4K.bgra filter=lfs diff=lfs merge=lfs -text
+/Projects/My[[:space:]]Project/Assets/Textures/HornbeamSurfaceHD.bgra filter=lfs diff=lfs merge=lfs -text
+/Projects/My[[:space:]]Project/Assets/Textures/MaterialDetail.mips filter=lfs diff=lfs merge=lfs -text
+/Projects/My[[:space:]]Project/Assets/Textures/MaterialDetail.mips.bak filter=lfs diff=lfs merge=lfs -text
+/Projects/My[[:space:]]Project/Assets/Textures/MaterialNormal.mips filter=lfs diff=lfs merge=lfs -text
+/assets/BMWSunset/HornbeamSurface4K.bgra filter=lfs diff=lfs merge=lfs -text
+/assets/BMWSunset/HornbeamSurfaceHD.bgra filter=lfs diff=lfs merge=lfs -text
+/assets/BMWSunset/MaterialDetail.mips filter=lfs diff=lfs merge=lfs -text
+/assets/BMWSunset/MaterialDetail.mips.bak filter=lfs diff=lfs merge=lfs -text
+/assets/BMWSunset/MaterialNormal.mips filter=lfs diff=lfs merge=lfs -text
+/runtime/HornbeamSource/Hornbeam.bin filter=lfs diff=lfs merge=lfs -text

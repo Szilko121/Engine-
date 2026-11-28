@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "format": "szprefab",
+  "objects": [
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "active": true,
+      "name": "Pine",
+      "id": 1
+    },
+    {
+      "name": "Pine Leaves",
+      "parent": 1,
+      "id": 2,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              180,
+              0
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/ElectricDreams/SM_pine05/PineSection0.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/ElectricDreams/SM_pine05/Pine Leaves.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "active": true
+    },
+    {
+      "name": "Pine Bark",
+      "parent": 1,
+      "id": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              180,
+              0
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/ElectricDreams/SM_pine05/PineSection1.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/ElectricDreams/SM_pine05/Pine Bark.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "active": true
+    }
+  ],
+  "name": "Pine"
+}

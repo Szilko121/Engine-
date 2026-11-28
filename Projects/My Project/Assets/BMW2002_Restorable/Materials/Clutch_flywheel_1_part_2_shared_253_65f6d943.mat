@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"Clutch_flywheel_1_part_2_shared_253"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Clutch_flywheel_1_part_2_color_1391_cfd39de4.png" "../Textures/Clutch_flywheel_1_part_2_normal_979_normal_57d88182.png" "../Textures/shared_253_mask_fd95b27b_A_0_1.png" "../Textures/shared_253_mask_fd95b27b_R_0_1.png" "../Textures/shared_253_mask_fd95b27b_G_0_1.png"

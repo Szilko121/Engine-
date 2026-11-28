@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"leather1vent_global_150"
+0.2 0.2 0.2
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Leather_interior_3_vented_1_color_8503_54fbfaee.png" "../Textures/Leather_interior_3_vented_1_normal_5855_normal_95567a22.png" "../Textures/global_150_mask_37a05028_A_0_1.png" "../Textures/global_150_mask_37a05028_R_0_1.png" "../Textures/global_150_mask_37a05028_G_0_1.png"

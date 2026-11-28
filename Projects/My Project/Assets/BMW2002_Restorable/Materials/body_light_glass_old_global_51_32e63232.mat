@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"body_light_glass_old_global_51"
+1.0 1.0 1.0
+0.06 0.336 0.0
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0 0 0 0
+0 0
+"" 0 4096 1.5 1 0.06
+"../Textures/Headlight_Diff2_1961_d8779235.png" "../Textures/Headlight_Normal2_2413_normal_f0d48b76.png" "" "" ""

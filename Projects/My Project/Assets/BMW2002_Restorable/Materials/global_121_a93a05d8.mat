@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"global_121"
+0.32941177 0.32941177 0.32941177
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Plastic_interior_leather_imitation_1_color_3242_56d26573.png" "../Textures/Plastic_interior_leather_imitation_1_normal_4204_normal_954a052a.png" "../Textures/global_121_mask_b849f921_A_0_1.png" "../Textures/global_121_mask_b849f921_R_0_1.png" "../Textures/global_121_mask_b849f921_G_0_1.png"

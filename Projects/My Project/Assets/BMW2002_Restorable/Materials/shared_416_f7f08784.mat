@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"shared_416"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Swieca_color_1290_9539345e.png" "../Textures/Swieca_normal_1120_normal_64f78da4.png" "../Textures/shared_416_mask_98fd32b9_A_0_1.png" "../Textures/shared_416_mask_98fd32b9_R_0_1.png" "../Textures/shared_416_mask_98fd32b9_G_0_1.png"

@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"shared_181"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Bushing_1_color_1570_a9f90e27.png" "../Textures/Bushing_1_normal_1091_normal_ca494d88.png" "../Textures/shared_181_mask_d1260a79_A_0_1.png" "../Textures/shared_181_mask_d1260a79_R_0_1.png" "../Textures/shared_181_mask_d1260a79_G_0_1.png"

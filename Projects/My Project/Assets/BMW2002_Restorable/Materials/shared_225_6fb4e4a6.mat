@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"shared_225"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Stal_color_6678_76ddc55e.png" "../Textures/Steering_knuckle_rear_cover_2_normal_1537_normal_2ae075fe.png" "../Textures/shared_225_mask_730120fd_A_0_1.png" "../Textures/shared_225_mask_730120fd_R_0_1.png" "../Textures/shared_225_mask_730120fd_G_0_1.png"

@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"shared_185"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Car_radiator_2_color_868_a0bad314.png" "../Textures/Car_radiator_2_normal_1252_normal_8834f08b.png" "../Textures/shared_185_mask_a5774e4e_A_0_1.png" "../Textures/shared_185_mask_a5774e4e_R_0_1.png" "../Textures/shared_185_mask_a5774e4e_G_0_1.png"

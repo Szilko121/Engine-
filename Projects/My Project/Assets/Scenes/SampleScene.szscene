@@ -1,0 +1,65 @@
+{
+  "format": "szscene",
+  "version": 1,
+  "name": "SampleScene",
+  "objects": [
+    {
+      "id": 1,
+      "name": "Main Camera",
+      "active": true,
+      "tag": "MainCamera",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 1, -10],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Camera",
+          "enabled": true,
+          "props": {
+            "fov": 60,
+            "nearClip": 0.1,
+            "farClip": 1000,
+            "orthographic": false,
+            "orthoSize": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Directional Light",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 3, 0],
+            "rotation": [50, -30, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Directional",
+            "color": [1, 0.96, 0.9, 1],
+            "intensity": 1,
+            "range": 10,
+            "spotAngle": 30
+          }
+        }
+      ]
+    }
+  ]
+}

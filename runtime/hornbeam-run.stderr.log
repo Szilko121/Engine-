@@ -1,0 +1,7 @@
+/Project/Scene.hlsl:925:82: error: use of undeclared identifier 'offset'
+            ? (hornbeamHD ? SampleHornbeamMaterial(materialUV,hornbeamResolution,offset+mapStride,mip,mipBlend,false)
+                                                                                 ^
+/Project/Scene.hlsl:925:82: error: use of undeclared identifier 'offset'
+            ? (hornbeamHD ? SampleHornbeamMaterial(materialUV,hornbeamResolution,offset+mapStride,mip,mipBlend,false)
+                                                                                 ^
+[    0.719] [ERROR] [Editor] Fatal error: Pipeline failed

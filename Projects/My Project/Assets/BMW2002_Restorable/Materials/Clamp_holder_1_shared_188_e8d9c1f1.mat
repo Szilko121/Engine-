@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"Clamp_holder_1_shared_188"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Stal_color_6678_76ddc55e.png" "../Textures/Clamp_holder_1_normal_1222_normal_c0588edd.png" "../Textures/shared_188_mask_53dc37d8_A_0_1.png" "../Textures/shared_188_mask_53dc37d8_R_0_1.png" "../Textures/shared_188_mask_53dc37d8_G_0_1.png"

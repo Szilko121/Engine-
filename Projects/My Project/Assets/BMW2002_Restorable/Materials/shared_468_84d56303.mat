@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"shared_468"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Tires_color_4539_3dfcf775.png" "../Textures/Tire_tread_vintage_2_normal_1166_normal_9b9d89a4.png" "../Textures/shared_468_mask_a542e071_A_0_1.png" "../Textures/shared_468_mask_a542e071_R_0_1.png" "../Textures/shared_468_mask_a542e071_G_0_1.png"

@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"global_132"
+0.7921569 0.011764706 0.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Plastic_interior_rough_1_color_6621_38f503f1.png" "../Textures/Plastic_interior_rough_1_normal_7776_normal_0b3eb818.png" "../Textures/global_132_mask_62f47ad6_A_0_1.png" "../Textures/global_132_mask_62f47ad6_R_0_1.png" "../Textures/global_132_mask_62f47ad6_G_0_1.png"

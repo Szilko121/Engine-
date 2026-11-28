@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"global_160"
+0.90588236 0.81960785 0.6
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 0.4 1 0.06
+"../Textures/Leather_interior_2_color_6174_7fdab704.png" "../Textures/Leather_interior_2_normal_5618_normal_b22c0baf.png" "../Textures/global_160_mask_dd002f55_A_0_1.png" "../Textures/global_160_mask_dd002f55_R_0_1.png" "../Textures/global_160_mask_dd002f55_G_0_1.png"

@@ -1,0 +1,264 @@
+#pragma once
+
+#include "Core/Window.hpp"
+#include "Renderer/DX12/DX12TraceScene.hpp"
+#include "Renderer/DX12/DX12Context.hpp"
+#include "Renderer/DX12/DX12Mesh.hpp"
+#include "Renderer/DX12/DX12Pipeline.hpp"
+#include "Renderer/DX12/DX12Shadows.hpp"
+#include "Editor/ImGuiLayerDX12.hpp"
+#include "Camera/Camera.hpp"
+#include "Scene/Scene.hpp"
+#include "Scene/FirstPersonCharacter.hpp"
+#include "Scene/MaterialAsset.hpp"
+// === GTA VI-szintű grafikai motor kiterjesztések ===
+#include "Renderer/DX12/OceanRenderer.hpp"
+#include "Renderer/DX12/TerrainRenderer.hpp"
+#include "Renderer/DX12/PostProcessRenderer.hpp"
+#include "Renderer/DX12/VegetationRenderer.hpp"
+#include "Renderer/DX12/ParticleRenderer.hpp"
+#include "Renderer/DX12/CityRenderer.hpp"
+#include "Renderer/DX12/SSAORenderer.hpp"
+#include "Renderer/DX12/HillaireAtmosphere.hpp"
+
+#include <memory>
+#include <map>
+#include <string>
+#include <chrono>
+#include <tuple>
+#include <wrl.h>
+
+namespace MyEngine
+{
+
+class Application
+{
+public:
+    explicit Application(bool benchmark = false);
+    ~Application();
+    explicit Application(ID3D12Device* editorDevice);
+    void SetGraphicsDemo(bool enabled) {
+        m_GraphicsDemo=enabled;
+        m_PalmShowcaseMode=false;
+        if (enabled) {
+            // Use the high dynamic range sky environment for the GTA golden hour.
+            m_SkyMode=3;
+            m_CloudCoverage=0.44f;
+            m_ExposureEV=0.10f;
+        }
+        m_OceanEnabled=enabled; m_CityEnabled=enabled; m_ParticlesEnabled=enabled;
+        m_VegetationEnabled=false; m_TerrainEnabled=false;
+    }
+    void SetPalmShowcaseMode(bool enabled) {
+        if (!enabled) { m_PalmShowcaseMode=false; return; }
+        m_GraphicsDemo=false;
+        m_PalmShowcaseMode=true;
+        m_CloudCoverage=0.38f;
+        m_ExposureEV=0.05f;
+        m_Headlights=true;
+        m_Bloom=true;
+        m_MotionBlur=true;
+        m_EnableTracing=true;
+        // Use the Gerstner-wave coastal ocean behind the seawall and atmospheric particles.
+        m_OceanEnabled=true;
+        m_OceanRenderer.Settings.SeaLevel = -0.34f;
+        m_OceanRenderer.Settings.DeepWaterColor = { 0.012f, 0.045f, 0.085f };
+        m_OceanRenderer.Settings.ScatterColor = { 0.03f, 0.14f, 0.17f };
+        m_OceanRenderer.Settings.WindSpeed = 3.8f;
+        m_OceanRenderer.Settings.FoamCoverage = 0.16f;
+        m_OceanRenderer.Settings.ScatterIntensity = 1.3f;
+        m_CityEnabled=false;
+        m_ParticlesEnabled=true;
+        m_ParticleRenderer.Settings.RainEnabled=false;
+        m_ParticleRenderer.Settings.SmokeEnabled=false;
+        m_ParticleRenderer.Settings.SparkEnabled=false;
+        m_VegetationEnabled=false;
+        m_TerrainEnabled=false;
+        // ContactOcclusion in DisplayScene handles MSAA-aware screen-space AO.
+        m_SSAOEnabled=(m_DX12 && m_DX12->GetSceneSampleCount() == 1);
+    }
+    void SetEditorEnvironment(bool showroom) {
+        m_SkyMode = showroom ? 3 : 0;
+        m_ExposureEV = showroom ? -0.4f : 0.0f;
+        m_CloudCoverage = showroom ? 0.53f : 0.65f;
+    }
+    void SetPhysicalCamera(bool enabled,float iso,float aperture,float seconds,float compensation,float kelvin);
+    int ResolveEditorMaterial(const std::filesystem::path& path, const MaterialAsset* preview = nullptr);
+    struct BMWSlotInfo {
+        unsigned parts = 0;
+        std::string name;
+        std::filesystem::path relativeFile;
+    };
+    std::vector<BMWSlotInfo> EditorBMWSlots(const std::vector<int>& overrides) const;
+    const std::vector<glm::vec3>& BMWPreviewEdges(int part) const { return m_bmwPreviewEdges.at(part); }
+    int TemporaryEditorMaterial(const MaterialAsset& material);
+    bool CanBatchEditorMaterial(int index) const {
+        return index >= 0 && index != m_editorPreviewIndex && m_Materials[index].Opacity >= 1.0f;
+    }
+    Scene& EditorScene() { return m_Scene; }
+    const Camera& EditorCamera() const { return m_Camera; }
+    void RenderEditorView(ID3D12GraphicsCommandList* command, UINT frame, UINT width, UINT height,
+        D3D12_CPU_DESCRIPTOR_HANDLE output, const glm::mat4& viewProjection, glm::vec3 position,
+        glm::vec3 forward, float fov, bool orthographic, glm::vec4 editorGrid = glm::vec4(0.0f), UINT viewId = 0);
+    void ResizeEditorView(UINT width, UINT height);
+    void Run(const std::filesystem::path& capturePath = {});
+    void StartPlay();
+    void OpenNativeTimeOfDay();
+    void OpenBMWSunset();
+    void OpenBMWDaylight();
+    void OpenGTADemo();
+    void SaveBMWScene() const;
+    void OpenSavedBMWScene(bool daylight = false, const std::filesystem::path& file = {});
+    void ApplyTimePreset(int preset);
+    void ApplyReferenceLighting();
+    void SetGraphicsProfile(int profile) { m_GraphicsProfile = profile; }
+    // Editor viewport controls (offscreen path only).
+    void SetEditorSampleCount(UINT count);
+    void SetShadowPassEnabled(bool enabled) { m_ShadowsEnabled = enabled; }
+
+    // GTA VI renderer toggles
+    void SetOceanEnabled(bool e) { m_OceanEnabled = e; }
+    bool IsOceanEnabled() const { return m_OceanEnabled; }
+    void SetTerrainEnabled(bool e) { m_TerrainEnabled = e; }
+    bool IsTerrainEnabled() const { return m_TerrainEnabled; }
+    void SetVegetationEnabled(bool e) { m_VegetationEnabled = e; }
+    bool IsVegetationEnabled() const { return m_VegetationEnabled; }
+    void SetCityEnabled(bool e) { m_CityEnabled = e; }
+    bool IsCityEnabled() const { return m_CityEnabled; }
+    void SetParticlesEnabled(bool e) { m_ParticlesEnabled = e; }
+    bool IsParticlesEnabled() const { return m_ParticlesEnabled; }
+    void SetSSAOEnabled(bool e) { m_SSAOEnabled = e; }
+    bool IsSSAOEnabled() const { return m_SSAOEnabled; }
+    void SetHeadlightsEnabled(bool e) { m_Headlights = e; }
+    bool IsHeadlightsEnabled() const { return m_Headlights; }
+
+private:
+    void Init(ID3D12Device* editorDevice = nullptr);
+    bool m_ExternalView = false;
+    glm::mat4 m_ExternalViewProjection{1};
+    glm::vec4 m_EditorGrid{0.0f};
+    void Shutdown();
+    void MainLoop();
+    void DrawUI(float deltaTime);
+    void DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId = 0);
+    void ProcessInput(float dt);
+    void StopPlay();
+    void SetPlayPaused(bool paused);
+    bool m_PlayPaused = false;
+    void FrameSelection();
+    void NewScene(SceneTemplate type);
+    void LoadBMWModel();
+    void LoadMaterialAssets();
+    struct SurfaceBinding {
+        Microsoft::WRL::ComPtr<ID3D12Resource> resource;
+        UINT offset = 0, size = 0;
+    };
+    std::map<std::tuple<std::filesystem::path,int,int,std::string>, SurfaceBinding> m_SurfaceBindings;
+    const SurfaceBinding* SurfaceFor(const MaterialAsset& material);
+    void DrawMaterialInspector(MaterialAsset& material, std::string& status);
+    void DrawMaterialAssignment(const char* label, int& index);
+
+    std::unique_ptr<Window>         m_Window;
+    std::unique_ptr<DX12Context>    m_DX12;
+    std::unique_ptr<ImGuiLayerDX12> m_ImGui;
+
+    DX12TraceScene m_TraceScene;
+    bool m_EnableTracing = true, m_Bloom = true, m_MotionBlur = true;
+    bool m_GraphicsDemo = false;
+    bool m_PalmShowcaseMode = false;
+    glm::mat4 m_PreviousViewProj{1};
+    bool m_ViewHistory = false;
+    DX12Pipeline m_Pipeline;
+    DX12Shadows  m_Shadows;
+    DX12Mesh     m_CubeMesh;
+    DX12Mesh     m_SphereMesh;
+    DX12Mesh     m_TimeOfDayFloor;
+    DX12Mesh     m_TimeOfDayMaterialPreview;
+    struct ModelSection {
+        std::array<DX12Mesh, 8> Parts;
+        int Material = -1;
+        unsigned NormalMap = 0;
+        bool Headlight = false;
+    };
+    std::vector<ModelSection> m_BMWMaterials;
+    std::array<std::vector<glm::vec3>,8> m_bmwPreviewEdges;
+    int m_editorPreviewIndex = -1;
+    std::vector<MaterialAsset> m_Materials;
+    std::vector<std::pair<unsigned, std::string>> m_ImportedBaseMaps;
+    int m_SelectedMaterial = -1;
+    float m_ExposureEV = 0.0f;
+    bool m_PhysicalCamera = false;
+    float m_PhysicalCameraEV = 0;
+    float m_WhiteBalanceKelvin = 6500;
+    float m_CloudCoverage = 0.65f;
+    float m_FrameRate = 0;
+    float m_RenderTime = 0.0f;
+    int m_GraphicsProfile = 1;
+    int m_TimePreset = 3;
+    bool m_AnimateSun = false;
+    float m_SolarPhase = 0;
+    float m_SolarAzimuth = 0;
+    bool m_ShadowsEnabled = true;
+    bool m_Headlights = true;
+    Microsoft::WRL::ComPtr<ID3D12Resource> m_MaterialTexels;
+    bool m_HornbeamHD = false;
+    bool m_HornbeamBaked = false;
+    UINT m_HornbeamResolution = 0;
+    UINT m_HornbeamMapStrideBytes = 0;
+    UINT m_HornbeamSurfaceOffset = 0;
+    UINT m_PineSurfaceOffset = 0;
+    UINT m_ForestGroundOffset = 0;
+    UINT m_AlbedoLayerCount = 0;
+    UINT m_MaterialDetailOffset = 0;
+    UINT m_MaterialNormalOffset = 0;
+    UINT m_AsphaltDetailOffset = 0;
+    UINT m_DaylightSkyOffset = 0;
+    int m_SkyMode = 0;
+    D3D12_RECT   m_SceneRect{};
+    struct ConstantPage {
+        Microsoft::WRL::ComPtr<ID3D12Resource> buffer;
+        UINT8* mapped = nullptr;
+    };
+    std::map<UINT,std::array<std::vector<ConstantPage>,DX12Context::FrameCount>> m_viewConstants;
+
+    Camera m_Camera;
+    Camera m_EditorCamera;
+    FirstPersonCharacter m_Player;
+    bool m_PlayHadFocus = false;
+    bool m_JumpHeld = false;
+    Scene  m_Scene;
+
+    enum class CameraGesture { None, Fly, Pan, OrthoPan, Orbit, Zoom };
+    CameraGesture m_CameraGesture = CameraGesture::None;
+    double m_LastMouseX = 0.0;
+    double m_LastMouseY = 0.0;
+    bool m_SceneHovered = false;
+    int m_SelectedCarPart = -1;
+    int  m_SelectedEntity = -1;
+    bool m_Running = true;
+    bool m_ShowDemoWindow = false;
+    bool m_PlayMode = false;
+    bool m_Benchmark = false;
+
+    // === GTA VI-szintű kiterjesztett renderelők ===
+    OceanRenderer       m_OceanRenderer;
+    TerrainRenderer     m_TerrainRenderer;
+    PostProcessRenderer m_PostProcessRenderer;
+    VegetationRenderer  m_VegetationRenderer;
+    ParticleRenderer    m_ParticleRenderer;
+    CityRenderer        m_CityRenderer;
+    SSAORenderer        m_SSAORenderer;
+
+    // Hillaire atmospheric scattering (F0)
+    std::unique_ptr<HillaireAtmosphere> m_Hillaire;
+
+    // Bekapcsolt funkciók
+    bool m_OceanEnabled     = true;
+    bool m_TerrainEnabled   = true;
+    bool m_VegetationEnabled= true;
+    bool m_PostProcessEnabled= true;
+    bool m_ParticlesEnabled = true;
+    bool m_CityEnabled      = true;
+    bool m_SSAOEnabled      = true;
+    float m_TotalTime       = 0.0f;
+    std::chrono::steady_clock::time_point m_LastEd

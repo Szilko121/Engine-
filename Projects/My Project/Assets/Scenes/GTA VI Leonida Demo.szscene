@@ -1,0 +1,1954 @@
+{
+  "format": "szscene",
+  "version": 1,
+  "name": "GTA VI - Leonida Demo",
+  "objects": [
+    {
+      "id": 1,
+      "name": "Sun",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-0, 0, 0],
+            "rotation": [6, 218, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Directional",
+            "color": [1, 0.84, 0.65, 1],
+            "intensity": 5.2,
+            "sourceAngleDegrees": 1.6,
+            "range": 10,
+            "spotAngle": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Parking lot",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, -0.05, 0],
+            "rotation": [-0, 0, 0],
+            "scale": [500, 0.1, 500]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.34, 0.35, 0.37, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.83,
+            "metallic": 0,
+            "asphalt": true,
+            "wetness": 0.79,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "BMW 2002 Turbo",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, -0.00527, 0],
+            "rotation": [0.2293, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "BMW_2002_Body",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "Body"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "BMW_2002_Glass",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "Windows"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "BMW_2002_Lights",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "Lights"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "BMW_2002_Interior",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "Interior"
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Kerekek",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "FL",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 8,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "FL"
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "FR",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 8,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "FR"
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "RL",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 8,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "RL"
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "RR",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 8,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "RR"
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Parking stripe 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [9.94, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.72, 0.7, 0.64, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.75,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Parking stripe 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [7.0999994, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.72, 0.7, 0.64, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.75,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Parking stripe 3",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [4.2599998, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.72, 0.7, 0.64, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.75,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Parking stripe 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [1.42, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.72, 0.7, 0.64, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.75,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Parking stripe 5",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-1.42, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.72, 0.7, 0.64, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.75,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Parking stripe 6",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-4.2599998, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.72, 0.7, 0.64, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.75,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Parking stripe 7",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-7.1, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.72, 0.7, 0.64, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.75,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Parking stripe 8",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-9.94, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.72, 0.7, 0.64, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.75,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Parking stripe 9",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-12.78, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.72, 0.7, 0.64, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.75,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Concrete perimeter",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0.32, 15],
+            "rotation": [-0, 0, 0],
+            "scale": [100, 0.64, 0.42]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.51, 0.49, 0.45, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Concrete cap",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0.65, 15],
+            "rotation": [-0, 0, 0],
+            "scale": [100, 0.07, 0.49]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.57, 0.55, 0.51, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Parking light post",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-3.4, 3.45, 11],
+            "rotation": [-0, 0, 0],
+            "scale": [0.105, 6.9, 0.105]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Parking light arm",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-3.4, 6.88, 11],
+            "rotation": [-0, 0, 0],
+            "scale": [1.12, 0.065, 0.08]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Parking light fixture",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-2.89, 6.9, 11],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Parking light fixture",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-3.91, 6.9, 11],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Parking light post",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-19.5, 3.45, 15.2],
+            "rotation": [-0, 0, 0],
+            "scale": [0.105, 6.9, 0.105]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Parking light arm",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-19.5, 6.88, 15.2],
+            "rotation": [-0, 0, 0],
+            "scale": [1.12, 0.065, 0.08]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Parking light fixture",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-18.99, 6.9, 15.2],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Parking light fixture",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-20.01, 6.9, 15.2],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Parking light post",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-13, 3.45, 25],
+            "rotation": [-0, 0, 0],
+            "scale": [0.105, 6.9, 0.105]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Parking light arm",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-13, 6.88, 25],
+            "rotation": [-0, 0, 0],
+            "scale": [1.12, 0.065, 0.08]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Parking light fixture",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-12.49, 6.9, 25],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Parking light fixture",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-13.51, 6.9, 25],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Parking light post",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-30, 3.45, 29],
+            "rotation": [-0, 0, 0],
+            "scale": [0.105, 6.9, 0.105]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Parking light arm",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-30, 6.88, 29],
+            "rotation": [-0, 0, 0],
+            "scale": [1.12, 0.065, 0.08]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "Parking light fixture",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-29.49, 6.9, 29],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Parking light fixture",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-30.51, 6.9, 29],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Street Lamp Warm 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [12, 5.2, 10],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "color": [1, 0.74, 0.38, 1],
+            "intensity": 15,
+            "sourceAngleDegrees": 0.5357,
+            "range": 28,
+            "spotAngle": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Street Lamp Warm 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-12, 5.2, -10],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "color": [1, 0.74, 0.38, 1],
+            "intensity": 15,
+            "sourceAngleDegrees": 0.5357,
+            "range": 28,
+            "spotAngle": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Miami Neon Pink 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [18, 4, -14],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "color": [1, 0.22, 0.65, 1],
+            "intensity": 11,
+            "sourceAngleDegrees": 0.5357,
+            "range": 22,
+            "spotAngle": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Miami Neon Cyan 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-18, 4, 14],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "color": [0.14, 0.88, 1, 1],
+            "intensity": 11,
+            "sourceAngleDegrees": 0.5357,
+            "range": 22,
+            "spotAngle": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Miami Neon Pink 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-28, 4.5, -14],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "color": [1, 0.28, 0.72, 1],
+            "intensity": 10,
+            "sourceAngleDegrees": 0.5357,
+            "range": 20,
+            "spotAngle": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Miami Neon Cyan 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [28, 4.5, 14],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "color": [0.18, 0.92, 0.96, 1],
+            "intensity": 10,
+            "sourceAngleDegrees": 0.5357,
+            "range": 20,
+            "spotAngle": 30
+          }
+        }
+      ]
+    }
+  ]
+}

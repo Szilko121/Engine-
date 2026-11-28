@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"shared_414"
+1.0 0.8182897 0.059000015
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Stal_color_6678_76ddc55e.png" "../Textures/Stal_normal_417_normal_a8fabb5c.png" "../Textures/shared_414_mask_66c9051a_A_0_1.png" "../Textures/shared_414_mask_66c9051a_R_0_1.png" "../Textures/shared_414_mask_66c9051a_G_0_1.png"

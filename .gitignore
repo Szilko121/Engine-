@@ -1,0 +1,21 @@
+﻿
+# Build files
+/build/
+/Build/
+/out/
+/.vs/
+/.cache/
+
+# Temporary files
+*.obj
+*.pdb
+*.ilk
+*.pch
+*.tmp
+*.tlog
+
+# Private credentials
+.env
+.env.*
+*.key
+*.pem

@@ -1,0 +1,14 @@
+MYENGINE_MATERIAL_3
+"Palm Bark"
+1 1 1
+0.89 0 1
+0 0 0
+0 0.16 0
+0 1.0 1
+1 1 0 0
+0
+0.3333 0 2 1
+0 0
+"" 0 0 0.8 1 0.58
+"palm_bark_albedo.bgra" "palm_bark_normal.bgra" "palm_bark_roughness.bgra" "" "palm_bark_ao.bgra"
+0

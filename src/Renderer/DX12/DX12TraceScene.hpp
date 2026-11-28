@@ -1,0 +1,24 @@
+#pragma once
+#include "Renderer/DX12/DX12Mesh.hpp"
+#include "Renderer/DX12/DX12Context.hpp"
+#include <unordered_map>
+#include <array>
+
+namespace MyEngine {
+struct TraceInstance {
+    const DX12Mesh* mesh;
+    glm::mat4 transform;
+    glm::vec3 color;
+};
+class DX12TraceScene {
+    struct Buffers {
+        ComPtr<ID3D12Resource> result, scratch, instances;
+    };
+    std::unordered_map<UINT64,Buffers> meshes;
+    struct TopLevel : Buffers { std::vector<D3D12_RAYTRACING_INSTANCE_DESC> previous; };
+    std::unordered_map<UINT,std::array<TopLevel,DX12Context::FrameCount>> views;
+public:
+    UINT64 Build(ID3D12Device* device, ID3D12GraphicsCommandList* commands, UINT frame,
+                 const std::vector<TraceInstance>& items, UINT viewId = 0);
+};
+}

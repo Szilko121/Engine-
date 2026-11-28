@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"Car_radiator_fan_3_shared_247"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Car_radiator_fan_3_color_967_f3c28a8a.png" "../Textures/Car_radiator_fan_3_normal_1147_normal_432f3e1b.png" "../Textures/shared_247_mask_d460bb04_A_0_1.png" "../Textures/shared_247_mask_d460bb04_R_0_1.png" "../Textures/shared_247_mask_d460bb04_G_0_1.png"

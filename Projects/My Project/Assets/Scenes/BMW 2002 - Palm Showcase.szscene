@@ -1,0 +1,4701 @@
+{
+  "format": "szscene",
+  "version": 1,
+  "name": "BMW 2002 - Palm Showcase",
+  "objects": [
+    {
+      "id": 1,
+      "name": "Sun",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-0, 0, 0],
+            "rotation": [6.5, 222, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Directional",
+            "color": [1, 0.93, 0.82, 1],
+            "intensity": 6.2,
+            "sourceAngleDegrees": 0.53,
+            "range": 10,
+            "spotAngle": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Parking lot",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, -0.05, 0],
+            "rotation": [-0, 0, 0],
+            "scale": [78, 0.1, 60]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Asphalt.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.89,
+            "metallic": 0,
+            "asphalt": true,
+            "wetness": 0.08,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "BMW 2002 Turbo",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, -0.00527, 0],
+            "rotation": [0.2293, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "BMW_2002_Body",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "Body"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "BMW_2002_Glass",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "Windows"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "BMW_2002_Lights",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "Lights"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "BMW_2002_Interior",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "Interior"
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Kerekek",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 3,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "FL",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 8,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "FL"
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "FR",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 8,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "FR"
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "RL",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 8,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "RL"
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "RR",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "parent": 8,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "BMW 2002",
+            "roughness": 0.55,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "RR"
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Parking stripe 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [9.94, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.78, 0.75, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Parking stripe 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [7.0999994, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.78, 0.75, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Parking stripe 3",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [4.2599998, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.78, 0.75, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Parking stripe 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [1.42, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.78, 0.75, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Parking stripe 5",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-1.42, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.78, 0.75, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Parking stripe 6",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-4.2599998, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.78, 0.75, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Parking stripe 7",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-7.1, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.78, 0.75, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Parking stripe 8",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-9.94, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.78, 0.75, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Parking stripe 9",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-12.78, 0.0025, 0.35],
+            "rotation": [-0, 0, 0],
+            "scale": [0.09, 0.005, 5.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.78, 0.75, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Concrete perimeter",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0.32, 13.8],
+            "rotation": [-0, 0, 0],
+            "scale": [72, 0.64, 0.42]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.62, 0.59, 0.52, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.86,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Concrete cap",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0.65, 13.8],
+            "rotation": [-0, 0, 0],
+            "scale": [72, 0.07, 0.49]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.62, 0.59, 0.52, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.86,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Parking light post",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-3.4, 3.45, 11],
+            "rotation": [-0, 0, 0],
+            "scale": [0.105, 6.9, 0.105]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Parking light arm",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-3.4, 6.88, 11],
+            "rotation": [-0, 0, 0],
+            "scale": [1.12, 0.065, 0.08]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Parking light fixture",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-2.89, 6.9, 11],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Parking light fixture",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-3.91, 6.9, 11],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Parking light post",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-19.5, 3.45, 15.2],
+            "rotation": [-0, 0, 0],
+            "scale": [0.105, 6.9, 0.105]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Parking light arm",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-19.5, 6.88, 15.2],
+            "rotation": [-0, 0, 0],
+            "scale": [1.12, 0.065, 0.08]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Parking light fixture",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-18.99, 6.9, 15.2],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Parking light fixture",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-20.01, 6.9, 15.2],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Parking light post",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-13, 3.45, 25],
+            "rotation": [-0, 0, 0],
+            "scale": [0.105, 6.9, 0.105]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Parking light arm",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-13, 6.88, 25],
+            "rotation": [-0, 0, 0],
+            "scale": [1.12, 0.065, 0.08]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Parking light fixture",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-12.49, 6.9, 25],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Parking light fixture",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-13.51, 6.9, 25],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Parking light post",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-30, 3.45, 29],
+            "rotation": [-0, 0, 0],
+            "scale": [0.105, 6.9, 0.105]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Parking light arm",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-30, 6.88, 29],
+            "rotation": [-0, 0, 0],
+            "scale": [1.12, 0.065, 0.08]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "Parking light fixture",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-29.49, 6.9, 29],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Parking light fixture",
+      "active": false,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-30.51, 6.9, 29],
+            "rotation": [-0, 0, 0],
+            "scale": [0.36, 0.095, 0.24]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.26, 0.28, 0.29, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Palm Trunk 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-19, 0, 10],
+            "rotation": [0, 0, 0],
+            "scale": [1, 10.4, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 4
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Bark.mat",
+            "baseColor": [0.88, 0.82, 0.72, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Palm Fronds 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-19, 10.296, 10],
+            "rotation": [0, -8, 0],
+            "scale": [5.1, 2.7, 5.1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 5
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Palm Trunk 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-10.5, 0, 18],
+            "rotation": [0, 0, 0],
+            "scale": [1, 9.4, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 4
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Bark.mat",
+            "baseColor": [0.88, 0.82, 0.72, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Palm Fronds 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-10.5, 9.306, 18],
+            "rotation": [0, 5, 0],
+            "scale": [4.5, 2.7, 4.5]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 5
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Palm Trunk 3",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-3, 0, 8.5],
+            "rotation": [0, 0, 0],
+            "scale": [1, 8.9, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 4
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Bark.mat",
+            "baseColor": [0.88, 0.82, 0.72, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Palm Fronds 3",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-3, 8.811, 8.5],
+            "rotation": [0, -3, 0],
+            "scale": [4.3, 2.7, 4.3]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 5
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Palm Trunk 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [6.5, 0, 15.5],
+            "rotation": [0, 0, 0],
+            "scale": [1, 9.8, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 4
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Bark.mat",
+            "baseColor": [0.88, 0.82, 0.72, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Palm Fronds 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [6.5, 9.702001, 15.5],
+            "rotation": [0, 14, 0],
+            "scale": [4.6, 2.7, 4.6]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 5
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "Palm Trunk 5",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [18, 0, 14],
+            "rotation": [0, 0, 0],
+            "scale": [1, 9.6, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 4
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Bark.mat",
+            "baseColor": [0.88, 0.82, 0.72, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "Palm Fronds 5",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [18, 9.504001, 14],
+            "rotation": [0, 11, 0],
+            "scale": [4.6, 2.7, 4.6]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 5
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "Palm Trunk 6",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [26.5, 0, 11],
+            "rotation": [0, 0, 0],
+            "scale": [1, 8.4, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 4
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Bark.mat",
+            "baseColor": [0.88, 0.82, 0.72, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "Palm Fronds 6",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [26.5, 8.316, 11],
+            "rotation": [0, -22, 0],
+            "scale": [4, 2.7, 4]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 5
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "Palm Trunk 7",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [30, 0, 20],
+            "rotation": [0, 0, 0],
+            "scale": [1, 8.7, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 4
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Bark.mat",
+            "baseColor": [0.88, 0.82, 0.72, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "Palm Fronds 7",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [30, 8.613, 20],
+            "rotation": [0, -14, 0],
+            "scale": [4.1, 2.7, 4.1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 5
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "Palm Trunk 8",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-27.5, 0, 16.5],
+            "rotation": [0, 0, 0],
+            "scale": [1, 9.2, 1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 4
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Bark.mat",
+            "baseColor": [0.88, 0.82, 0.72, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "Palm Fronds 8",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-27.5, 9.108, 16.5],
+            "rotation": [0, 19, 0],
+            "scale": [4.4, 2.7, 4.4]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 5
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.78,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "Coastal Hedge 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-32, 0.06, 14.15],
+            "rotation": [0, 0, 0],
+            "scale": [1.02, 1.12, 1.15]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 6
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "Coastal Hedge 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-24, 0.06, 14.15],
+            "rotation": [0, 0, 0],
+            "scale": [1.02, 1.12, 1.15]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 6
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "Coastal Hedge 3",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-16, 0.06, 14.15],
+            "rotation": [0, 0, 0],
+            "scale": [1.02, 1.12, 1.15]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 6
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "Coastal Hedge 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-8, 0.06, 14.15],
+            "rotation": [0, 0, 0],
+            "scale": [1.02, 1.12, 1.15]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 6
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "Coastal Hedge 5",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0.06, 14.15],
+            "rotation": [0, 0, 0],
+            "scale": [1.02, 1.12, 1.15]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 6
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "Coastal Hedge 6",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [8, 0.06, 14.15],
+            "rotation": [0, 0, 0],
+            "scale": [1.02, 1.12, 1.15]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 6
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "Coastal Hedge 7",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [16, 0.06, 14.15],
+            "rotation": [0, 0, 0],
+            "scale": [1.02, 1.12, 1.15]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 6
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "Coastal Hedge 8",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [24, 0.06, 14.15],
+            "rotation": [0, 0, 0],
+            "scale": [1.02, 1.12, 1.15]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 6
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "Coastal Hedge 9",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [32, 0.06, 14.15],
+            "rotation": [0, 0, 0],
+            "scale": [1.02, 1.12, 1.15]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": 6
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Palm Leaves.mat",
+            "baseColor": [1, 1, 1, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "name": "Old Parking Lamp Post",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-8.5, 3.55, 3],
+            "rotation": [0, 0, 0],
+            "scale": [0.09, 3.55, 0.09]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cylinder"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.22, 0.23, 0.22, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.74,
+            "metallic": 0.28,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "name": "Old Parking Lamp Head",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-8.5, 7.12, 3],
+            "rotation": [0, 0, 0],
+            "scale": [0.66, 0.2, 0.52]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",
+            "baseColor": [0.94, 0.79, 0.56, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.32,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "name": "Warm Parking Lamp",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-8.5, 7, 3],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "color": [1, 0.77, 0.53, 1],
+            "intensity": 2.6,
+            "sourceAngleDegrees": 0.5357,
+            "range": 12,
+            "spotAngle": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "name": "Old Parking Lamp Post 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [15.5, 3.55, 11.5],
+            "rotation": [0, 0, 0],
+            "scale": [0.09, 3.55, 0.09]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cylinder"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.22, 0.23, 0.22, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.74,
+            "metallic": 0.28,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "name": "Old Parking Lamp Head 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [15.5, 7.12, 11.5],
+            "rotation": [0, 0, 0],
+            "scale": [0.66, 0.2, 0.52]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",
+            "baseColor": [0.94, 0.79, 0.56, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.32,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "name": "Warm Parking Lamp 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [15.5, 7, 11.5],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "color": [1, 0.77, 0.53, 1],
+            "intensity": 2.6,
+            "sourceAngleDegrees": 0.5357,
+            "range": 12,
+            "spotAngle": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "name": "Promenade Bollard 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-24, 0.42, 13.2],
+            "rotation": [0, 0, 0],
+            "scale": [0.11, 0.42, 0.11]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cylinder"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.52, 0.5, 0.45, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "name": "Promenade Bollard 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-16, 0.42, 13.2],
+            "rotation": [0, 0, 0],
+            "scale": [0.11, 0.42, 0.11]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cylinder"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.52, 0.5, 0.45, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "name": "Promenade Bollard 3",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-8, 0.42, 13.2],
+            "rotation": [0, 0, 0],
+            "scale": [0.11, 0.42, 0.11]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cylinder"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.52, 0.5, 0.45, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "name": "Promenade Bollard 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0.42, 13.2],
+            "rotation": [0, 0, 0],
+            "scale": [0.11, 0.42, 0.11]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cylinder"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.52, 0.5, 0.45, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "name": "Promenade Bollard 5",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [8, 0.42, 13.2],
+            "rotation": [0, 0, 0],
+            "scale": [0.11, 0.42, 0.11]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cylinder"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.52, 0.5, 0.45, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "name": "Promenade Bollard 6",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [16, 0.42, 13.2],
+            "rotation": [0, 0, 0],
+            "scale": [0.11, 0.42, 0.11]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cylinder"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.52, 0.5, 0.45, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "name": "Promenade Bollard 7",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [24, 0.42, 13.2],
+            "rotation": [0, 0, 0],
+            "scale": [0.11, 0.42, 0.11]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cylinder"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.52, 0.5, 0.45, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.82,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "name": "Concrete Wheel Stop 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-16, 0.12, 4.4],
+            "rotation": [0, 0, 0],
+            "scale": [2.15, 0.23, 0.36]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.58, 0.54, 0.46, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "name": "Concrete Wheel Stop 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-8, 0.12, 4.4],
+            "rotation": [0, 0, 0],
+            "scale": [2.15, 0.23, 0.36]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.58, 0.54, 0.46, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "name": "Concrete Wheel Stop 3",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0.12, 4.4],
+            "rotation": [0, 0, 0],
+            "scale": [2.15, 0.23, 0.36]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.58, 0.54, 0.46, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "name": "Concrete Wheel Stop 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [8, 0.12, 4.4],
+            "rotation": [0, 0, 0],
+            "scale": [2.15, 0.23, 0.36]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.58, 0.54, 0.46, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "name": "Concrete Wheel Stop 5",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [16, 0.12, 4.4],
+            "rotation": [0, 0, 0],
+            "scale": [2.15, 0.23, 0.36]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.58, 0.54, 0.46, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.91,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "name": "Foreground Parking Line",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-4.6, 0.012, -1.2],
+            "rotation": [0, 0, 0],
+            "scale": [0.14, 0.018, 11]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.76, 0.73, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.84,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "name": "Foreground Parking Line Right",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [4.6, 0.012, -1.2],
+            "rotation": [0, 0, 0],
+            "scale": [0.14, 0.018, 11]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [0.76, 0.73, 0.66, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.84,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "name": "Coastal Skyline 1",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [50, 2.55, 43],
+            "rotation": [0, 0, 0],
+            "scale": [1.35, 5.6, 1.35]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "name": "Coastal Skyline 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [52.5, 3.65, 45.5],
+            "rotation": [0, 0, 0],
+            "scale": [1.05, 7.8, 1.05]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "name": "Skyline Beacon 2",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [52.5, 7.6800003, 45.5],
+            "rotation": [0, 0, 0],
+            "scale": [0.5775, 0.16, 0.5775]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",
+            "baseColor": [0.98, 0.82, 0.56, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.35,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "name": "Coastal Skyline 3",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [55, 2.05, 42.5],
+            "rotation": [0, 0, 0],
+            "scale": [1.15, 4.6, 1.15]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "name": "Coastal Skyline 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [57.5, 4.35, 46],
+            "rotation": [0, 0, 0],
+            "scale": [0.95, 9.2, 0.95]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "name": "Skyline Beacon 4",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [57.5, 9.08, 46],
+            "rotation": [0, 0, 0],
+            "scale": [0.5225, 0.16, 0.5225]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",
+            "baseColor": [0.98, 0.82, 0.56, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.35,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "name": "Coastal Skyline 5",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [60, 2.85, 43.5],
+            "rotation": [0, 0, 0],
+            "scale": [1.4, 6.2, 1.4]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "name": "Coastal Skyline 6",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [62.4, 3.3, 47],
+            "rotation": [0, 0, 0],
+            "scale": [1.1, 7.1, 1.1]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "name": "Skyline Beacon 6",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [62.4, 6.98, 47],
+            "rotation": [0, 0, 0],
+            "scale": [0.605, 0.16, 0.605]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",
+            "baseColor": [0.98, 0.82, 0.56, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.35,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "name": "Coastal Skyline 7",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [64.8, 2.25, 43],
+            "rotation": [0, 0, 0],
+            "scale": [1.2, 5, 1.2]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "name": "Coastal Skyline 8",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [67.2, 4.55, 45],
+            "rotation": [0, 0, 0],
+            "scale": [0.88, 9.6, 0.88]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "name": "Skyline Beacon 8",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [67.2, 9.4800005, 45],
+            "rotation": [0, 0, 0],
+            "scale": [0.484, 0.16, 0.484]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",
+            "baseColor": [0.98, 0.82, 0.56, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.35,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "name": "Coastal Skyline 9",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [69.5, 2.65, 42.8],
+            "rotation": [0, 0, 0],
+            "scale": [1.35, 5.8, 1.35]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "name": "Coastal Skyline 10",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [72, 3.7, 46.5],
+            "rotation": [0, 0, 0],
+            "scale": [1.05, 7.9, 1.05]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "name": "Skyline Beacon 10",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [72, 7.78, 46.5],
+            "rotation": [0, 0, 0],
+            "scale": [0.5775, 0.16, 0.5775]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",
+            "baseColor": [0.98, 0.82, 0.56, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.35,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "name": "Coastal Skyline 11",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [74.5, 2.15, 43.5],
+            "rotation": [0, 0, 0],
+            "scale": [1.25, 4.8, 1.25]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "name": "Coastal Skyline 12",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [77, 3.1, 45.5],
+            "rotation": [0, 0, 0],
+            "scale": [0.95, 6.7, 0.95]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Concrete.mat",
+            "baseColor": [0.31, 0.36, 0.4, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.92,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "name": "Skyline Beacon 12",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [77, 6.58, 45.5],
+            "rotation": [0, 0, 0],
+            "scale": [0.5225, 0.16, 0.5225]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",
+            "baseColor": [0.98, 0.82, 0.56, 1]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "roughness": 0.35,
+            "metallic": 0,
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1.35,
+            "carPart": "All"
+          }
+        }
+      ]
+    }
+  ]
+}

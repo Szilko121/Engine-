@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"filtr_1_shared_298"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/filtr_1_color_1132_da7f6e06.png" "../Textures/filtr_1_normal_823_normal_59c6f521.png" "../Textures/shared_298_mask_2ed84526_A_0_1.png" "../Textures/shared_298_mask_2ed84526_R_0_1.png" "../Textures/shared_298_mask_2ed84526_G_0_1.png"

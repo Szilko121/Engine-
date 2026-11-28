@@ -1,0 +1,271 @@
+{
+  "format": "szscene",
+  "version": 1,
+  "name": "ElectricDreams",
+  "objects": [
+    {
+      "id": 1,
+      "name": "Main Camera",
+      "active": true,
+      "tag": "MainCamera",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              7,
+              -18
+            ],
+            "rotation": [
+              5,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Camera",
+          "enabled": true,
+          "props": {
+            "fov": 60,
+            "nearClip": 0.1,
+            "farClip": 1000,
+            "orthographic": false,
+            "orthoSize": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Directional Light",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              3,
+              0
+            ],
+            "rotation": [
+              50,
+              -30,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Directional",
+            "color": [
+              1,
+              0.96,
+              0.9,
+              1
+            ],
+            "intensity": 1,
+            "range": 10,
+            "spotAngle": 30
+          }
+        }
+      ]
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "active": true,
+      "name": "Pine",
+      "id": 100
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "mesh": "Cube",
+            "meshAsset": "Assets/ElectricDreams/SM_GrassGroundPatch_01/SM_GrassGroundPatch_01.szmesh"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/ElectricDreams/SM_GrassGroundPatch_01/Forest Ground.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "active": true,
+      "name": "Forest Ground",
+      "id": 101
+    },
+    {
+      "name": "Pine Leaves",
+      "parent": 100,
+      "id": 102,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              180,
+              0
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/ElectricDreams/SM_pine05/PineSection0.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/ElectricDreams/SM_pine05/Pine Leaves.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "active": true
+    },
+    {
+      "name": "Pine Bark",
+      "parent": 100,
+      "id": 103,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              180,
+              0
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/ElectricDreams/SM_pine05/PineSection1.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/ElectricDreams/SM_pine05/Pine Bark.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ],
+      "active": true
+    }
+  ]
+}

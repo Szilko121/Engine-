@@ -1,0 +1,36 @@
+{
+  "format": "szprefab",
+  "version": 1,
+  "name": "Point Light",
+  "objects": [
+    {
+      "id": 1,
+      "name": "Point Light",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [0, 0, 0],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "color": [1, 0.96, 0.9, 1],
+            "intensity": 1,
+            "range": 10,
+            "spotAngle": 30
+          }
+        }
+      ]
+    }
+  ]
+}

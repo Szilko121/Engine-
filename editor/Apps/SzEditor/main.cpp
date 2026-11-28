@@ -1,0 +1,35 @@
+#include "SzEditor/EditorApp.h"
+#include <objbase.h>
+
+int main(int argc, char** argv) {
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    sz::editor::EditorOptions o;
+#ifndef NDEBUG
+    o.debugLayer = true;
+#endif
+    for (int i = 1; i < argc; ++i) {
+        std::string a = argv[i];
+        if (a == "--project" && i + 1 < argc) o.projectPath = sz::PathFromUtf8(argv[++i]);
+        else if (a == "--scene" && i + 1 < argc) o.startupScene = sz::PathFromUtf8(argv[++i]);
+        else if (a == "--debug-layer") o.debugLayer = true;
+        else if (a == "--no-debug-layer") o.debugLayer = false;
+        else if (a == "--gpu-validation") { o.debugLayer = true; o.gpuValidation = true; }
+        else if (a == "--capture" && i + 1 < argc) o.capturePath = sz::PathFromUtf8(argv[++i]);
+        else if (a == "--play") o.startPlaying = true;
+        else if (a == "--bmw-daylight") o.openBMW = true;
+        else if (a == "--bmw-palm-showcase") o.openPalmShowcase = true;
+        else if (a == "--gta-demo") o.openGTADemo = true;
+        else if (a == "--no-vsync") { o.vsync = false; o.vsyncExplicit = true; }
+        else if (a == "--vsync") { o.vsync = true; o.vsyncExplicit = true; }
+        else if (a == "--frame-stats") o.frameStats = true;
+        else if (a == "--msaa" && i + 1 < argc) { o.msaa = std::atoi(argv[++i]); o.msaaExplicit = true; }
+        else if (a == "--no-shadows") { o.shadows = false; o.shadowsExplicit = true; }
+        else if (a == "--frames" && i + 1 < argc) o.maxFrames = std::atoi(argv[++i]);
+        else if (a == "--sm" && i + 1 < argc) o.shaderModel = argv[++i];
+    }
+    if (!o.capturePath.empty() && o.maxFrames < 1) o.maxFrames = 3;
+    sz::editor::EditorApp app;
+    int rc = app.Run(o);
+    CoUninitialize();
+    return rc;
+}

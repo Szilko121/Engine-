@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"shared_270"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Ignition_distributor_1_color_1092_7618ae66.png" "../Textures/Ignition_distributor_1_normal_1238_normal_85739123.png" "../Textures/shared_270_mask_5c0843f2_A_0_1.png" "../Textures/shared_270_mask_5c0843f2_R_0_1.png" "../Textures/shared_270_mask_5c0843f2_G_0_1.png"

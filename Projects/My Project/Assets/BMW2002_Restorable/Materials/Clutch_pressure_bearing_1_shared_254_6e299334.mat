@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"Clutch_pressure_bearing_1_shared_254"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Clutch_pressure_bearing_1_color_1223_599f4ccc.png" "../Textures/Clutch_pressure_bearing_1_normal_1322_normal_9345a8d7.png" "../Textures/shared_254_mask_b739694b_A_0_1.png" "../Textures/shared_254_mask_b739694b_R_0_1.png" "../Textures/shared_254_mask_b739694b_G_0_1.png"

@@ -1,0 +1,25 @@
+{
+  "MI_EuropeanHornbeam_TwoSided": {
+    "Albedo Winter": "T_EuropeanHornbeam_TwoSided_Winter_Albedo.png",
+    "Mask Winter": "T_EuropeanHornbeam_TwoSided_Winter_Mask.png",
+    "Normals Winter": "T_EuropeanHornbeam_TwoSided_Winter_Normal.png",
+    "Albedo": "T_EuropeanHornbeam_TwoSided_Summer_Albedo.png",
+    "Mask": "T_EuropeanHornbeam_TwoSided_Summer_Mask.png",
+    "Normal": "T_EuropeanHornbeam_TwoSided_Summer_Normal.png"
+  },
+  "MI_EuropeanHornbeam_Tileable": {
+    "Albedo": "T_EuropeanHornbeam_Tileable_Albedo.png",
+    "Mask": "T_EuropeanHornbeam_Tileable_Mask.png",
+    "Normal": "T_EuropeanHornbeam_Tileable_Normal.png"
+  },
+  "MI_EuropeanHornbeam_Trunk_01": {
+    "Albedo": "T_EuropeanHornbeam_Trunk_01_Albedo.png",
+    "Mask": "T_EuropeanHornbeam_Trunk_01_Mask.png",
+    "Normal": "T_EuropeanHornbeam_Trunk_01_Normal.png"
+  },
+  "MI_EuropeanHornbeam_Decoration": {
+    "Albedo": "T_EuropeanHornbeam_Decoration_Albedo.png",
+    "Mask": "T_EuropeanHornbeam_Decoration_Mask.png",
+    "Normal": "T_EuropeanHornbeam_Decoration_Normal.png"
+  }
+}

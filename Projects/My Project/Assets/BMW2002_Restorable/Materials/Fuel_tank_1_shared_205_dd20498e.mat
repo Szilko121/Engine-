@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"Fuel_tank_1_shared_205"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Fuel_tank_1_color_1084_73485471.png" "../Textures/Fuel_tank_1_normal_1427_normal_7682724b.png" "../Textures/shared_205_mask_55d5519f_A_0_1.png" "../Textures/shared_205_mask_55d5519f_R_0_1.png" "../Textures/shared_205_mask_55d5519f_G_0_1.png"

@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"Dipstick_1_shared_256"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Dipstick_1_color_1445_dba76589.png" "../Textures/Dipstick_1_normal_1474_normal_9200d539.png" "../Textures/shared_256_mask_26d57693_A_0_1.png" "../Textures/shared_256_mask_26d57693_R_0_1.png" "../Textures/shared_256_mask_26d57693_G_0_1.png"

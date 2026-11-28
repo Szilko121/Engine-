@@ -1,0 +1,130 @@
+{
+  "format": "szscene",
+  "version": 1,
+  "name": "AgricultureTerrainDemo",
+  "objects": [
+    {
+      "id": 1,
+      "name": "Field",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -38.4,
+              0,
+              -128
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Agricultural Terrain",
+          "enabled": true,
+          "props": {
+            "minHeight": 0.045,
+            "maxHeight": 0.16,
+            "referencePass": true,
+            "density": 0.92,
+            "depth": 0.28,
+            "strawAmount": 0.66,
+            "clodDensity": 0.86,
+            "highResolutionTextures": false
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Sun",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              39,
+              243,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Directional",
+            "intensity": 4.6
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Walk-behind test plow",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              11.3,
+              0.23,
+              -6.6
+            ],
+            "rotation": [
+              9,
+              12,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Camera",
+          "enabled": true,
+          "props": {}
+        },
+        {
+          "type": "CharacterController",
+          "enabled": true,
+          "props": {
+            "eye": 1.19
+          }
+        },
+        {
+          "type": "AgriculturalPlowComponent",
+          "enabled": true,
+          "props": {}
+        }
+      ]
+    }
+  ]
+}

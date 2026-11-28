@@ -1,0 +1,24 @@
+SZENGINE FARMING – REALISZTIKUS SZÁNTÁS / FORRÁSKÓD-FRISSÍTÉS
+
+Telepítés
+1. Készíts biztonsági mentést a teljes meglévő SzEngine projektedről.
+2. A ZIP tartalmát másold az eredeti projekt gyökerébe (az azonos nevű fájlok felülírásával).
+   A kapott eredeti csomaghoz hasonlóan ez is forrás- és assetcsomag, nem önálló Windows build.
+3. A meglévő CMake/Visual Studio konfigurációval fordítsd újra a projektet és az editort.
+4. Nyisd meg az AgricultureTerrainDemo jelenetet. Field -> Agricultural Terrain.
+5. A High resolution soil textures (4K atlas) kapcsolóval a nagyobb atlasz választható.
+   Az alapértelmezett 2K atlasz kisebb memóriaigényű. A két különálló talajréteg
+   felbontása rendre 1024 x 1024, illetve 2048 x 2048.
+6. Play: WASD, egér, P az eke felemeléséhez/leengedéséhez. A mentési és ecsetrendszer megmaradt.
+
+Új anyagok: Projects/My Project/Assets/Materials/Agriculture/Loam4K *.png és LoamRuntime *.png.
+A 4K forráskép: Projects/My Project/SourceTextures/PlowedSoil_Original_4K.png.
+Az Albedo, Normal, Roughness, AO és 16 bites Height a képből származtatott közelítés.
+A Height map nem hajtja közvetlenül a geometriát; a barázdákat a CPU heightfield számítja.
+Az új bake szkript: build/FieldBakePhoto.py (Python, Pillow, numpy, scipy).
+A korábbi FieldBake.ps1 zajalapú legacy generátor, NE futtasd az új képek fölé.
+
+TESZT: Linux Release hordozható fordítás + 29/29 C++ teszt sikeres.
+Windows/DX12 megjelenítés, shaderfordítás, FPS, AMD/NVIDIA mérések nem futottak ebben a környezetben.
+A patch-alapú CPU deformáció továbbra is megmaradt. A teljes GPU compute/instancing/streaming
+architektúra és a teljes járműfizika nem része ennek a javításnak.

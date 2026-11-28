@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"Oil_filter_1_c1_shared_274"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Oil_filter_1_color_c1_1057_9322bebb.png" "../Textures/Oil_filter_1_normal_658_normal_2ac78355.png" "../Textures/shared_274_mask_d3e6c910_A_0_1.png" "../Textures/shared_274_mask_d3e6c910_R_0_1.png" "../Textures/shared_274_mask_d3e6c910_G_0_1.png"

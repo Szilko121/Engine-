@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"leather1_global_145"
+0.2 0.2 0.2
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/Leather_interior_3_color_3707_39f0acbe.png" "../Textures/Leather_interior_3_normal_4922_normal_f816a2b8.png" "../Textures/global_145_mask_ea9094cb_A_0_1.png" "../Textures/global_145_mask_ea9094cb_R_0_1.png" "../Textures/global_145_mask_ea9094cb_G_0_1.png"

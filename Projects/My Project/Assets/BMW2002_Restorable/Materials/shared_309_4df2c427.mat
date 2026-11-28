@@ -1,0 +1,13 @@
+MYENGINE_MATERIAL_3
+"shared_309"
+1.0 1.0 1.0
+1.0 1.0 1
+0.0 0.0 0.0
+0.0 0.18 0
+0 1 1
+1.0 1.0 0.0 0.0
+0
+0.5 0 2 1
+0 0
+"" 0 4096 1.0 1 0.06
+"../Textures/r6_Camshaft_gear_1_color_1376_38175439.png" "../Textures/r6_Camshaft_gear_1_normal_993_normal_21273326.png" "../Textures/shared_309_mask_720e67a1_A_0_1.png" "../Textures/shared_309_mask_720e67a1_R_0_1.png" "../Textures/shared_309_mask_720e67a1_G_0_1.png"
