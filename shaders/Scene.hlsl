@@ -1066,15 +1066,32 @@ float WaterSkyVisibility(float3 world, float3 ray)
 }
 
 #include "FilamentPBR.hlsli"
-float3 HeadlightRadiance(float4 lamp, float3 worldPosition, float3 n, float3 v,
-    float3 diffuse, float3 f0, float roughness)
+// Attenuate the base at each light direction before adding the coat lobe.
+float CoatLightTransmission(float3 v, float3 l, float strength)
+{
+    float3 sum = v + l;
+    float3 h = sum * rsqrt(max(dot(sum,sum), 1e-8));
+    return 1.0f - strength * F_Schlick(0.04f.xxx, saturate(dot(v,h))).r;
+}
+float3 LayeredDirectLight(float3 n, float3 coatNormal, float3 v, float3 l,
+    float3 diffuse, float3 f0, float roughness, float coatRoughness, float strength, float radius)
+{
+    float3 base = FilamentSurfaceLobe(n,v,l,diffuse,f0,roughness,radius);
+    if (strength <= 0.0f) return base;
+    return base * CoatLightTransmission(v,l,strength)
+         + strength * FilamentCoatLobe(coatNormal,v,l,coatRoughness);
+}
+float3 HeadlightRadiance(float4 lamp, float3 worldPosition, float3 n, float3 coatNormal, float3 v,
+    float3 diffuse, float3 f0, float roughness, float coatRoughness, float coatStrength)
 {
     float3 toLamp = lamp.xyz - worldPosition;
-    float distanceSquared = max(dot(toLamp, toLamp), 0.12f);
-    float3 l = toLamp * rsqrt(distanceSquared);
+    float rawDistanceSquared = dot(toLamp,toLamp);
+    if (rawDistanceSquared <= 1e-8f) return 0;
+    float distanceSquared = max(rawDistanceSquared, 0.12f);
+    float3 l = toLamp * rsqrt(rawDistanceSquared);
     float alignment = dot(-l, HeadlightDirection.xyz);
     float cone = smoothstep(0.82f, 0.97f, alignment);
-    return FilamentSurfaceLobe(n, v, l, diffuse, f0, roughness, 0.015f)
+    return LayeredDirectLight(n,coatNormal,v,l,diffuse,f0,roughness,coatRoughness,coatStrength,0.015f)
         * float3(1.0f, 0.79f, 0.56f) * (lamp.w * cone / distanceSquared);
 }
 
@@ -1499,11 +1516,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     // blue/green channels at grazing horizon angles.
     sunlight = max(sunlight, float3(0.32f, 0.26f, 0.20f) * saturate(l.y * 6.0f + 0.45f));
     float3 directLight = radiance * sunlight * shadow;
-    float3 direct = FilamentSurfaceLobe(n, v, l, baseColor * (1.0f - metallic), f0, roughness, LightDir.w)
-        * directLight;
-
+    const float coatStrength = saturate(Finish.y) * (1.0f - saturate(rust));
     const float coatRoughness = FilterSurfaceRoughness(clamp(Finish.z, 0.042f, 1.0f), normalDx, normalDy, kCoatVarianceCap);
-    float3 localCoat = 0;
+    float3 direct = LayeredDirectLight(n,coatNormal,v,l,baseColor*(1.0f-metallic),f0,roughness,coatRoughness,coatStrength,LightDir.w) * directLight;
     [loop] for(uint k=0;k<MaterialAtlas.z;k++) {
         float3 offset=PointPositions[k].xyz-input.WorldPos;
         float d2=max(dot(offset,offset),0.001f);
@@ -1526,15 +1541,13 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         if(MaterialAtlas.y && TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,toLight),toLight,max(0.003f,sqrt(d2)-0.006f),blocker,distance)) continue;
 #endif
         float3 pointRadiance = SrgbToLinear(PointColors[k].rgb)*attenuation;
-        direct += FilamentSurfaceLobe(n,v,toLight,baseColor*(1-metallic),f0,roughness,0.005f)*pointRadiance;
-        if (thinLeaf) direct += Foliage.y * baseColor * pointRadiance * LeafScattering(n,v,toLight);
-        if (Finish.y > 0)
-            localCoat += FilamentCoatLobe(coatNormal,v,toLight,coatRoughness)*pointRadiance;
+        direct += LayeredDirectLight(n,coatNormal,v,toLight,baseColor*(1-metallic),f0,roughness,coatRoughness,coatStrength,0.005f)*pointRadiance;
+        if (thinLeaf) direct += Foliage.y * baseColor * pointRadiance * LeafScattering(n,v,toLight) * CoatLightTransmission(v,toLight,coatStrength);
     }
     if (HeadlightLeft.w > 0.0f) {
         float3 diffuse = baseColor * (1.0f - metallic);
-        direct += HeadlightRadiance(HeadlightLeft, input.WorldPos, n, v, diffuse, f0, roughness);
-        direct += HeadlightRadiance(HeadlightRight, input.WorldPos, n, v, diffuse, f0, roughness);
+        direct += HeadlightRadiance(HeadlightLeft, input.WorldPos, n, coatNormal, v, diffuse, f0, roughness, coatRoughness, coatStrength);
+        direct += HeadlightRadiance(HeadlightRight, input.WorldPos, n, coatNormal, v, diffuse, f0, roughness, coatRoughness, coatStrength);
     }
 
     // Analytic sky and ground fill for the demo's untextured materials.
@@ -1634,29 +1647,21 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     if (((uint)MaterialFlags.x & 16u) != 0) diffuseFill = max(diffuseFill, baseColor * float3(.25,.27,.30));
     float3 linearColor = direct + transmitted + packedPbr.r * diffuseFill
         + specularFill * FilamentSpecularAO(nDotV, packedPbr.r, roughness);
-    if (Finish.y > 0.0f) {
-        // Filament layered clear coat with IOR 1.5 and geometric top normal.
-        // for direct light and nDotV Fresnel for indirect environment reflections.
-        float coatStrength = saturate(Finish.y) * (1.0f - rust);
-        float3 halfSum = v + l;
-        float3 halfVec = halfSum * rsqrt(max(dot(halfSum,halfSum),1e-8));
-        float vDotH = saturate(dot(v, halfVec));
-        float coatDirectFresnel = F_Schlick(0.04f.xxx, vDotH).r;
+    if (coatStrength > 0.0f) {
+        // Direct lighting is already layered per light. Evaluate the coat's
+        // environment independently of the base normal and reflection ray.
         float coatNoV = max(saturate(dot(coatNormal,v)),0.0001);
         float coatFresnel = F_Schlick(0.04f.xxx, coatNoV).r;
         float3 coatReflection = reflect(-v,coatNormal);
-        float3 coatDirect = FilamentSurfaceLobe(n, v, l, 0, 0.04f.xxx, coatRoughness, LightDir.w) * directLight;
-        float3 coatEnvironment = (panorama ? DaylightEnvironment(coatReflection, coatRoughness, panorama) :
-            SkyRadiance(reflection, l, radiance, 0, coatRoughness, altitudeKm, Material.w, RenderOptions));
-        if (panorama) coatEnvironment = ParkingReflection(input.WorldPos, reflection, coatRoughness, panorama, l, radiance, coatEnvironment);
-        coatEnvironment = lerp(coatEnvironment, localReflection, localWeight * 0.72f);
-        coatDirect = FilamentCoatLobe(coatNormal, v, l, coatRoughness) * directLight;
-        float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV, packedPbr.r, coatRoughness);
-        float coatDirectTransmit = 1.0f - coatStrength * coatDirectFresnel;
+        float3 coatEnvironment = panorama ? DaylightEnvironment(coatReflection,coatRoughness,panorama) :
+            SkyRadiance(coatReflection,l,radiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions);
+        if (panorama) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
+        // Base-layer local DXR samples are not valid for a different coat normal.
+        float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV,packedPbr.r,coatRoughness);
         float coatIndirectTransmit = 1.0f - coatStrength * coatFresnel;
-        linearColor = (direct + transmitted) * coatDirectTransmit
+        linearColor = direct + transmitted * CoatLightTransmission(v,l,coatStrength)
             + (packedPbr.r * diffuseFill + specularFill * FilamentSpecularAO(nDotV,packedPbr.r,roughness)) * coatIndirectTransmit
-            + (coatDirect + localCoat + coatIndirect) * coatStrength;
+            + coatIndirect * coatStrength;
     }
     if (panorama && puddleReflection > 0) {
         float skyVis = WaterSkyVisibility(input.WorldPos, reflection);
