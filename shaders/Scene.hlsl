@@ -580,7 +580,14 @@ float3 FilamentEnvironmentMip(float3 ray,uint level)
         float lod=saturate(roughness)*7;
         uint level=(uint)lod;
         return lerp(FilamentEnvironmentMip(ray,level),FilamentEnvironmentMip(ray,min(level+1u,7u)),frac(lod))
-            * WeatherTint(-LightDir.y,LightColor.w) * EnvironmentControls.y;
+            * (EnvironmentControls.w>0.5f ? 1.0f.xxx : WeatherTint(-LightDir.y,LightColor.w)) * EnvironmentControls.y;
+    }
+    if (EnvironmentControls.w>0.5f) {
+        float3 ray=FilamentEnvironmentDirection(direction);
+        float2 uv=float2(atan2(ray.x,ray.z)/(2*Pi)+.5,acos(clamp(ray.y,-1,1))/Pi);
+        float lod=saturate(roughness)*7;
+        uint level=(uint)lod;
+        return lerp(SamplePanoramaMip(uv,level,baseByte),SamplePanoramaMip(uv,min(level+1u,7u),baseByte),frac(lod))*EnvironmentControls.y;
     }
     float cloud;
     return WeatherEnvironment(direction,roughness,baseByte,-LightDir.xyz,LightColor.w,RenderOptions,cloud,
@@ -596,8 +603,8 @@ float3 DaylightIrradiance(float3 normal, uint baseByte, bool sunset)
     float3 result = 0;
     [unroll] for (uint i = 0; i < 9u; ++i)
         result += basis[i] * asfloat(MaterialTexels.Load3(baseByte + 11184640u + 12u * i));
-    result = max(0, result) * WeatherTint(-LightDir.y,LightColor.w);
-    if (sunset) {
+    result = max(0, result) * (EnvironmentControls.w>0.5f ? 1.0f.xxx : WeatherTint(-LightDir.y,LightColor.w));
+    if (sunset && EnvironmentControls.w < 0.0f) {
         // Warm sunset ambient: lift the shadows toward the amber bounce of the
         // reference photo instead of the cold blue of the daylight sky.
         const float lum = dot(result, float3(0.2126f, 0.7152f, 0.0722f));
@@ -1511,10 +1518,12 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
 #endif
     float3 radiance = SrgbToLinear(saturate(LightColor.rgb)) * LightColor.a;
     float altitudeKm = Material.z + input.WorldPos.y * 0.001f;
-    float3 sunlight = SunTransmittance(ObserverInAtmosphere(altitudeKm), l);
+    const bool studio = EnvironmentControls.w > 0.5f;
+    float3 sunlight = studio ? 1.0f.xxx : SunTransmittance(ObserverInAtmosphere(altitudeKm), l);
     // Keep golden-hour low-elevation sunbeams rich and luminous instead of crushing
     // blue/green channels at grazing horizon angles.
-    sunlight = max(sunlight, float3(0.32f, 0.26f, 0.20f) * saturate(l.y * 6.0f + 0.45f));
+    if (Corrosion.y > 0.5f && EnvironmentControls.w < 0.0f)
+        sunlight = max(sunlight, float3(0.32f, 0.26f, 0.20f) * saturate(l.y * 6.0f + 0.45f));
     float3 directLight = radiance * sunlight * shadow;
     const float coatStrength = saturate(Finish.y) * (1.0f - saturate(rust));
     const float coatRoughness = FilterSurfaceRoughness(clamp(Finish.z, 0.042f, 1.0f), normalDx, normalDy, kCoatVarianceCap);
@@ -1561,7 +1570,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 reflectedSky = panorama
         ? DaylightEnvironment(reflection, roughness, panorama)
         : SkyRadiance(reflection, l, radiance, 0, roughness, altitudeKm, Material.w, RenderOptions);
-    if (panorama && (Finish.y > 0 || metallic > 0.5f))
+    if (panorama && softParkingLight && EnvironmentControls.w < 0.0f && (Finish.y > 0 || metallic > 0.5f))
         reflectedSky = ParkingReflection(input.WorldPos, reflection, roughness, panorama, l, radiance, reflectedSky);
     float3 localReflection = 0;
     float localWeight = 0;
@@ -1611,7 +1620,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             specularFill *= underCar;
         }
     }
-    if (softParkingLight) {
+    // The old hand-tuned parking fill is retained only for the legacy A/B mode.
+    if (softParkingLight && EnvironmentControls.w < 0.0f) {
         float skyExposure = saturate(n.y * 0.5f + 0.5f);
         float3 skylight = lerp(float3(.12,.099,.086),float3(.34,.35,.38),skyExposure);
         if (Corrosion.y > 0.5f) {
@@ -1655,7 +1665,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float3 coatReflection = reflect(-v,coatNormal);
         float3 coatEnvironment = panorama ? DaylightEnvironment(coatReflection,coatRoughness,panorama) :
             SkyRadiance(coatReflection,l,radiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions);
-        if (panorama) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
+        if (panorama && softParkingLight && EnvironmentControls.w < 0.0f) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
         // Base-layer local DXR samples are not valid for a different coat normal.
         float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV,packedPbr.r,coatRoughness);
         float coatIndirectTransmit = 1.0f - coatStrength * coatFresnel;
