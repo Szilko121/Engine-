@@ -204,10 +204,16 @@ float3 LinearToSrgb(float3 color)
 
 // Filmic SDR fit. Per-channel curve keeps midtone saturation (like a camera
 // rendering); a mild saturation lift compensates the highlight roll-off.
+// Low two bits retain the old scene style. Higher bits carry the display
+// transform mode without increasing the already full root signature.
+float DisplayStyle() { return fmod(DisplayOptions.w,4.0f); }
+uint DisplayToneMode() { return uint(DisplayOptions.w)/4u; }
+#include "AgXToneMap.hlsli"
+
 float3 FilmicDisplayColor(float3 radiance)
 {
     radiance = max(radiance, 0.0f);
-    float cinematic = DisplayOptions.w > 2.5f ? 0.0f : saturate(DisplayOptions.w - 1.0f);
+    float cinematic = DisplayStyle() > 2.5f ? 0.0f : saturate(DisplayStyle() - 1.0f);
     radiance *= lerp(1.0f.xxx, float3(1.025f, 1.0f, 0.975f), cinematic);
     float3 mapped = saturate(radiance * (2.51f * radiance + 0.03f) /
         (radiance * (2.43f * radiance + 0.59f) + 0.14f));
@@ -220,6 +226,14 @@ float3 FilmicDisplayColor(float3 radiance)
     mapped *= lerp(float3(0.975f, 1.0f, 1.035f), 1.0f.xxx, coolShadows);
     mapped *= lerp(1.0f.xxx, float3(1.045f, 1.012f, 0.955f), warmHighlights);
     return LinearToSrgb(mapped);
+}
+
+float3 DisplayTransform(float3 radiance)
+{
+    uint mode=DisplayToneMode();
+    if(mode==0u) return FilmicDisplayColor(radiance);
+    // UNORM backbuffer, not an sRGB RTV: encode exactly once.
+    return LinearToSrgb(AgxToneMapLinear(radiance,mode));
 }
 
 float CloudCorner(int2 cell)
@@ -953,13 +967,13 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     float occlusion = ContactOcclusion(input.position.xy, multisampled, bounce);
     hdr = hdr * (1.0f - occlusion * DisplayOptions.z * coverageConfidence)
         + bounce * saturate(hdr) * (0.45f * coverageConfidence);
-    if (DisplayOptions.w > 0.5f) {
+    if (DisplayStyle() > 0.5f) {
         const float4 reflection = TraceGlossySurface(input.position.xy, multisampled);
-        hdr = lerp(hdr, reflection.rgb, reflection.a * coverageConfidence * (DisplayOptions.w > 2.5f ? 0.12f : 1.0f));
+        hdr = lerp(hdr, reflection.rgb, reflection.a * coverageConfidence * (DisplayStyle() > 2.5f ? 0.12f : 1.0f));
     }
     if(DisplayEffects.x>0) {
         float3 glow=0;
-        float cinematic = DisplayOptions.w > 2.5f ? 0.0f : saturate(DisplayOptions.w - 1.0f);
+        float cinematic = DisplayStyle() > 2.5f ? 0.0f : saturate(DisplayStyle() - 1.0f);
         float totalWeight=0;
         [unroll] for(int i=0;i<24;i++) {
             float angle=i*2.399963f;
@@ -981,8 +995,8 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     // Keep the target car sharp while giving distant parts of the camera view
     // a restrained optical defocus. Depth boundaries are excluded to prevent
     // foreground/background color bleeding at silhouettes.
-    const bool palmShowcase = DisplayOptions.w > 2.5f;
-    bool cameraEffects = DisplayOptions.w > 1.5f && !palmShowcase;
+    const bool palmShowcase = DisplayStyle() > 2.5f;
+    bool cameraEffects = DisplayStyle() > 1.5f && !palmShowcase;
     const float focusDistance = palmShowcase ? 9.0f : 8.5f;
     const float focusRange = palmShowcase ? 24.0f : 12.0f;
     const float maximumDefocus = palmShowcase ? 2.0f : 4.5f;
@@ -1050,7 +1064,7 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     float3 neutral=float3(1,.9965,.9806);
     float3 balance=neutral/illuminant;
     balance/=max(dot(balance,float3(.2126,.7152,.0722)),.001);
-    float3 color = FilmicDisplayColor(hdr * balance * exposure);
+    float3 color = DisplayTransform(hdr * balance * exposure);
     if (cameraEffects) {
         float edge = saturate(length(lensOffset) * 0.94f);
         float caPixels = 0.00015f * DisplayViewport.z * edge;
@@ -1058,8 +1072,8 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
             float2 radial = normalize(lensOffset + 1e-5f) * caPixels;
             int2 redPixel = clamp(int2(input.position.xy + radial), first, last);
             int2 bluePixel = clamp(int2(input.position.xy - radial), first, last);
-            color.r = lerp(color.r, FilmicDisplayColor(SceneHDR.Load(int3(redPixel, 0)).rgb * exposure).r, 0.50f);
-            color.b = lerp(color.b, FilmicDisplayColor(SceneHDR.Load(int3(bluePixel, 0)).rgb * exposure).b, 0.50f);
+            color.r = lerp(color.r, DisplayTransform(SceneHDR.Load(int3(redPixel, 0)).rgb * balance * exposure).r, 0.50f);
+            color.b = lerp(color.b, DisplayTransform(SceneHDR.Load(int3(bluePixel, 0)).rgb * balance * exposure).b, 0.50f);
         }
         float vignette = 1.0f - 0.20f * smoothstep(0.20f, 0.92f, dot(lensOffset, lensOffset));
         color *= vignette;
