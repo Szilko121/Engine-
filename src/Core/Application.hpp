@@ -134,6 +134,9 @@ public:
     void ApplyReferenceLighting();
     void SetGraphicsProfile(int profile) { m_GraphicsProfile = profile; }
     void SetPhysicalAtmosphere(bool enabled) { m_PhysicalAtmosphere=enabled; }
+    void SetAtmosphereMedium(float rayleigh,float mie,float ozone,float ground) {
+        m_AtmosphereMedium={glm::clamp(rayleigh,0.0f,4.0f),glm::clamp(mie,0.0f,8.0f),glm::clamp(ozone,0.0f,4.0f),glm::clamp(ground,0.0f,0.9f)};
+    }
     void SetSunElevationOverride(float degrees) { m_SunElevationOverride=degrees; }
     void SetToneMapping(int mode) { m_ToneMapping = mode >= 0 && mode <= 3 ? mode : 1; }
     // Editor viewport controls (offscreen path only).
@@ -219,6 +222,7 @@ private:
     float m_IBLIntensity=1, m_IBLRotation=0;
     bool m_LegacyPBR=false;
     bool m_PhysicalAtmosphere=true;
+    glm::vec4 m_AtmosphereMedium{1,1,1,0.18f};
     float m_SunElevationOverride=-999.0f;
     int m_ToneMapping=1; // Legacy=0, AgX Neutral=1, Punchy=2, Golden=3
     float m_CloudCoverage = 0.65f;
