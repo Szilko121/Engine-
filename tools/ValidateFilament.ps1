@@ -4,7 +4,7 @@ $root=Split-Path $PSScriptRoot
 Set-Location $root
 New-Item -ItemType Directory -Path Reports -Force | Out-Null
 # The editor shader copies must not silently diverge from the native renderer.
-foreach($shader in 'Scene.hlsl','AgXToneMap.hlsli','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMaterial.hlsli','HillaireCommon.hlsli'){
+foreach($shader in 'Scene.hlsl','AtmosphereV2.hlsli','AtmosphereV2Build.hlsl','AgXToneMap.hlsli','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMaterial.hlsli','HillaireCommon.hlsli'){
  if ((Get-FileHash "shaders/$shader").Hash -ne (Get-FileHash "editor/Engine/SzRenderer/Shaders/$shader").Hash) {
   throw "$shader copies differ"
  }
@@ -67,11 +67,18 @@ foreach($look in 'legacy','punchy','golden','agx'){
  RunCapture 'BMW 2002 - Palm Showcase' "tonemap-$look" "--tonemap $look --msaa 4 --render-size 1920 1080"
 }
 RunCapture 'PBR Material Laboratory' 'tonemap-agx-lab' '--tonemap agx --msaa 4 --render-size 1920 1080'
+# Fixed camera/scene, dynamic sky and sunlight evaluated at multiple elevations.
+foreach($sun in @(-12,-4,2,15,60,89)){
+ RunCapture 'BMW 2002 - Palm Showcase' "atmosphere-sun-$sun" "--atmosphere physical --sun-elevation $sun --tonemap agx --msaa 4 --render-size 1920 1080"
+}
+RunCapture 'BMW 2002 - Palm Showcase' 'atmosphere-legacy' '--atmosphere legacy --tonemap agx --msaa 4 --render-size 1920 1080'
+RunCapture 'PBR Material Laboratory' 'atmosphere-lab' '--atmosphere physical --sun-elevation 35 --tonemap agx'
+RunCapture 'Physical Lighting Test' 'atmosphere-play' '--atmosphere physical --sun-elevation 35 --play'
 }
 try {
 foreach($mode in 'legacy','filament'){
  if($mode -eq 'legacy'){$env:SZENGINE_LEGACY_PBR='1'}else{Remove-Item Env:SZENGINE_LEGACY_PBR -ErrorAction SilentlyContinue}
- $arguments="--project `"$project`" --scene `"$project/Assets/Scenes/BMW 2002 - Palm Showcase.szscene`" --render-size 1920 1080 --tonemap agx --no-debug-layer --no-vsync --frame-stats --frames 300 --capture `"$root/Reports/ab-$mode.bmp`""
+ $arguments="--project `"$project`" --scene `"$project/Assets/Scenes/BMW 2002 - Palm Showcase.szscene`" --render-size 1920 1080 --atmosphere physical --tonemap agx --no-debug-layer --no-vsync --frame-stats --frames 300 --capture `"$root/Reports/ab-$mode.bmp`""
  $capture = "Reports/ab-$mode.bmp"
  Remove-Item -LiteralPath $capture -Force -ErrorAction SilentlyContinue
  $baseline=& nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits
