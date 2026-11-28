@@ -178,7 +178,8 @@ void EditorApp::Initialize(const EditorOptions& o) {
         if (!loaded) throw std::runtime_error(loaded.error());
         m_ctx.standaloneGame = true;
         m_sceneView->StartPlay(m_ctx);
-        m_initialized = true;
+        if(!o.previewMaterial.empty()) m_ctx.selectedAssetPath=o.previewMaterial;
+    m_initialized = true;
         return;
     }
     LoadPrefs();
@@ -246,6 +247,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
     if (m_ctx.scene && (m_ctx.scene->name=="BMW 2002 - Palm Showcase" || m_ctx.scene->name=="Cinematic Car Test"))
         m_sceneView->UsePalmShowcaseCamera();    if (m_ctx.scene && m_ctx.scene->name=="PBR Material Laboratory") m_sceneView->UsePBRLaboratoryCamera();
     if (o.startPlaying) m_sceneView->StartPlay(m_ctx);
+    if(!o.previewMaterial.empty()) m_ctx.selectedAssetPath=o.previewMaterial;
     m_initialized = true;
 }
 

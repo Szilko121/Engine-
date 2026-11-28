@@ -10,6 +10,7 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--project" && i + 1 < argc) o.projectPath = sz::PathFromUtf8(argv[++i]);
+        else if (a == "--preview-material" && i+1<argc) o.previewMaterial=argv[++i];
         else if (a == "--scene" && i + 1 < argc) o.startupScene = sz::PathFromUtf8(argv[++i]);
         else if (a == "--debug-layer") o.debugLayer = true;
         else if (a == "--no-debug-layer") o.debugLayer = false;

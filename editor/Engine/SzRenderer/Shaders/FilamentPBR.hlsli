@@ -11,6 +11,7 @@
 // Filament surface_brdf.fs, adapted to scene-linear HLSL with Lambert diffuse.
 float3 FilamentSurfaceLobe(float3 n, float3 v, float3 l, float3 diffuse, float3 f0, float perceptual, float sunRadius)
 {
+    if (EnvironmentControls.w < -.5) return DirectionalDefaultLit(n,v,l,diffuse,f0,perceptual,sunRadius);
     float nl = saturate(dot(n,l));
     if (nl <= 0) return 0;
     float nv = max(saturate(dot(n,v)), 0.0001);
@@ -64,8 +65,27 @@ float FilamentSpecularAO(float noV, float visibility, float perceptual)
 }
 float3 FilamentEnvironmentWeight(float3 f0, float perceptual, float noV)
 {
+    if (EnvironmentControls.w < -.5) {
+        float4 fit=perceptual*float4(-1,-.0275,-.572,.022)+float4(1,.0425,1.04,-.04);
+        float vis=min(fit.x*fit.x,exp2(-9.28*noV))*fit.x+fit.y;
+        return EnvironmentSpecularWeight(f0,float2(-1.04,1.04)*vis+fit.zw);
+    }
     float2 dfg = FilamentDFG(perceptual, noV);
     float3 compensation = 1.0 + f0 * (1.0 / max(dfg.y, 0.001) - 1.0);
     return lerp(dfg.xxx, dfg.yyy, f0) * compensation;
+}
+float3 FilamentReflectedVector(float3 normal,float3 view,float perceptual)
+{
+    if(abs(PbrControls.w)<.001) return reflect(-view,normal);
+    float3 axis=abs(normal.y)<.99 ? float3(0,1,0) : float3(1,0,0);
+    float3 tangent=normalize(cross(axis,normal));
+    float3 bitangent=cross(normal,tangent);
+    float angle=AnisotropyControls.x;
+    float3 rotated=tangent*cos(angle)+bitangent*sin(angle);
+    float3 direction=PbrControls.w>=0 ? cross(normal,rotated) : rotated;
+    float3 anisotropicNormal=cross(cross(direction,view),direction);
+    float bend=abs(PbrControls.w)*saturate(5*perceptual);
+    float3 blended=lerp(normal,anisotropicNormal,bend);
+    return reflect(-view,blended*rsqrt(max(dot(blended,blended),1e-8)));
 }
 #endif

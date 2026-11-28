@@ -1,3 +1,4 @@
+#ifdef _WIN32
 #include "TestFramework.h"
 #include "../../src/Scene/MaterialAsset.hpp"
 #include "../../src/Renderer/DX12/PhysicalLighting.hpp"
@@ -29,3 +30,5 @@ SZ_TEST(Filament_MaterialExtensionRoundTrip) {
     CHECK(b.EmissiveIntensity==12);
     std::filesystem::remove(a.File);
 }
+
+#endif

@@ -25,13 +25,25 @@ public static class FilamentEnvironmentGenerator {
   }
   using(var writer=new BinaryWriter(File.Create(output))){
    for(int level=0;level<8;level++){
-    int width=256>>level,height=Math.Max(1,128>>level);
-    var pixels=new float[width*height*3];
+    int width=Math.Max(1,256>>level),height=width;
+    var pixels=new float[width*height*6*3];
     double perceptual=level/7.0,alpha=perceptual*perceptual;
-    Parallel.For(0,height,y=>{
+    Parallel.For(0,height*6,row=>{
+     int face=row/height,y=row%height;
      for(int x=0;x<width;x++){
       double phi=((x+.5)/width-.5)*2*Math.PI,theta=(y+.5)/height*Math.PI;
-      double nx=Math.Sin(theta)*Math.Sin(phi),ny=Math.Cos(theta),nz=Math.Sin(theta)*Math.Cos(phi);
+            double uface=2*(x+.5)/width-1,vface=2*(y+.5)/height-1;
+      double nx=0,ny=0,nz=0;
+      switch(face){
+       case 0:nx=1;ny=-vface;nz=-uface;break;
+       case 1:nx=-1;ny=-vface;nz=uface;break;
+       case 2:nx=uface;ny=1;nz=vface;break;
+       case 3:nx=uface;ny=-1;nz=-vface;break;
+       case 4:nx=uface;ny=-vface;nz=1;break;
+       default:nx=-uface;ny=-vface;nz=-1;break;
+      }
+      double normalLength=Math.Sqrt(nx*nx+ny*ny+nz*nz);
+      nx/=normalLength;ny/=normalLength;nz/=normalLength;
       double ax=Math.Abs(ny)<.99?0:1,ay=Math.Abs(ny)<.99?1:0;
       double tx=ay*nz,ty=-ax*nz,tz=ax*ny-ay*nx,tl=Math.Sqrt(tx*tx+ty*ty+tz*tz);
       tx/=tl;ty/=tl;tz/=tl;
@@ -52,7 +64,7 @@ public static class FilamentEnvironmentGenerator {
        var color=Sample(lx,ly,lz);
        r+=color[0]*nl;g+=color[1]*nl;b+=color[2]*nl;total+=nl;
       }
-      int at=(y*width+x)*3;
+      int at=(row*width+x)*3;
       pixels[at]=(float)(r/Math.Max(total,1e-8));pixels[at+1]=(float)(g/Math.Max(total,1e-8));pixels[at+2]=(float)(b/Math.Max(total,1e-8));
      }
     });

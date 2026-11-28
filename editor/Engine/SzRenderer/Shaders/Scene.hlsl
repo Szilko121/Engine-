@@ -543,30 +543,42 @@ float3 FilamentEnvironmentDirection(float3 direction)
 {
     float c=cos(EnvironmentControls.z),s=sin(EnvironmentControls.z);
     return EnvironmentDirection(float3(c*direction.x-s*direction.z,direction.y,s*direction.x+c*direction.z));
-}float3 FilamentEnvironmentTexel(int2 pixel,uint width,uint height,uint start)
+}float3 FilamentEnvironmentTexel(int2 pixel,uint size,uint face,uint start)
 {
-    uint x=(uint)pixel.x & (width-1);
-    uint y=(uint)clamp(pixel.y,0,(int)height-1);
-    return asfloat(MaterialTexels.Load3(start+12*(y*width+x)));
+    uint2 q=(uint2)clamp(pixel,0,(int)size-1);
+    return asfloat(MaterialTexels.Load3(start+12*(face*size*size+q.y*size+q.x)));
 }
-float3 FilamentEnvironmentMip(float2 uv,uint level)
+float3 FilamentEnvironmentMip(float3 ray,uint level)
 {
-    uint width=256u>>level, height=max(1u,128u>>level);
+    float3 magnitude=abs(ray);
+    uint face;
+    float2 uv;
+    float major=max(max(magnitude.x,magnitude.y),magnitude.z);
+    if(magnitude.x>=magnitude.y && magnitude.x>=magnitude.z) {
+        face=ray.x>=0 ? 0u : 1u;
+        uv=float2(ray.x>=0 ? -ray.z : ray.z,-ray.y)/major;
+    } else if(magnitude.y>=magnitude.z) {
+        face=ray.y>=0 ? 2u : 3u;
+        uv=float2(ray.x,ray.y>=0 ? ray.z : -ray.z)/major;
+    } else {
+        face=ray.z>=0 ? 4u : 5u;
+        uv=float2(ray.z>=0 ? ray.x : -ray.x,-ray.y)/major;
+    }
+    uint size=max(1u,256u>>level);
     uint start=(uint)EnvironmentControls.x;
-    start += 16u*(32768u-width*height);
-    float2 p=uv*float2(width,height)-.5;
-    int2 q=int2(floor(p)); float2 t=frac(p);
-    return lerp(lerp(FilamentEnvironmentTexel(q,width,height,start),FilamentEnvironmentTexel(q+int2(1,0),width,height,start),t.x),
-        lerp(FilamentEnvironmentTexel(q+int2(0,1),width,height,start),FilamentEnvironmentTexel(q+1,width,height,start),t.x),t.y);
-}
-float3 DaylightEnvironment(float3 direction,float roughness,uint baseByte)
+    [loop] for(uint i=0;i<level;i++) { uint side=max(1u,256u>>i); start+=72u*side*side; }
+    float2 p=(uv*.5+.5)*size-.5;
+    int2 q=int2(floor(p));float2 t=frac(p);
+    return lerp(lerp(FilamentEnvironmentTexel(q,size,face,start),FilamentEnvironmentTexel(q+int2(1,0),size,face,start),t.x),
+        lerp(FilamentEnvironmentTexel(q+int2(0,1),size,face,start),FilamentEnvironmentTexel(q+1,size,face,start),t.x),t.y);
+}float3 DaylightEnvironment(float3 direction,float roughness,uint baseByte)
 {
-    if (EnvironmentControls.x>0) {
+    if (EnvironmentControls.x>0 && EnvironmentControls.w>=0) {
         float3 ray=FilamentEnvironmentDirection(direction);
         float2 uv=float2(atan2(ray.x,ray.z)/(2*Pi)+.5,acos(clamp(ray.y,-1,1))/Pi);
         float lod=saturate(roughness)*7;
         uint level=(uint)lod;
-        return lerp(FilamentEnvironmentMip(uv,level),FilamentEnvironmentMip(uv,min(level+1u,7u)),frac(lod))
+        return lerp(FilamentEnvironmentMip(ray,level),FilamentEnvironmentMip(ray,min(level+1u,7u)),frac(lod))
             * WeatherTint(-LightDir.y,LightColor.w) * EnvironmentControls.y;
     }
     float cloud;
@@ -1491,7 +1503,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float d2=max(dot(offset,offset),0.001f);
         float attenuation=PointPositions[k].w/max(d2,0.04f);
         const float range = PointColors[k].w;
-        if (range > 0.0f) attenuation *= 1.0f - smoothstep(0.64f, 1.0f, d2/(range*range));
+        if (range > 0.0f) {
+            float factor=d2/(range*range);
+            float smoothFactor=saturate(1-factor*factor);
+            attenuation*=smoothFactor*smoothFactor;
+        }
         float3 toLight=offset*rsqrt(d2);
         if (PointDirections[k].w>0) {
             float angular=saturate((dot(-toLight,PointDirections[k].xyz)-PointSpotControls[k].y)/
@@ -1522,7 +1538,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     // Direct specular already accounts for the solar disk.
     const float3 skyScale = saturate(radiance) * TwilightWeight(l.y);
     const uint panorama = (uint)ShadowCameraForward.w;
-    const float3 reflection = reflect(-v, n);
+    const float3 reflection = FilamentReflectedVector(n,v,roughness);
     float3 reflectedSky = panorama
         ? DaylightEnvironment(reflection, roughness, panorama)
         : SkyRadiance(reflection, l, radiance, 0, roughness, altitudeKm, Material.w, RenderOptions);

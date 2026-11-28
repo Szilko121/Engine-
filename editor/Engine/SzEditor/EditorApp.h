@@ -13,6 +13,7 @@ struct EditorOptions {
     bool openBMW = false, openGTADemo = false, openPalmShowcase = false, startPlaying = false;
     fs::path capturePath;
     fs::path startupScene;
+    std::string previewMaterial;
     fs::path projectPath;           // --project <dir|file.szproj>
     bool debugLayer = false, gpuValidation = false, vsync = true, vsyncExplicit = false;
     int maxFrames = -1;             // --frames N: exit after N frames (smoke test)

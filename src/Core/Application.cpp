@@ -82,6 +82,7 @@ Application::~Application() { Shutdown(); }
 
 void Application::Init(ID3D12Device* editorDevice)
 {
+    m_LegacyPBR=GetEnvironmentVariableW(L"SZENGINE_LEGACY_PBR",nullptr,0)>0;
     std::cout << "========================================\n";
     std::cout << "  SzEngine Next - DirectX 12\n";
     std::cout << "========================================\n";
@@ -168,12 +169,12 @@ void Application::Init(ID3D12Device* editorDevice)
         if (daylight) m_DaylightSkyOffset = static_cast<UINT>(previousWords * sizeof(uint32_t));
         else texels.resize(previousWords);
     }
-    std::ifstream filamentSpecular(assets / "FilamentSpecular.rgb32",std::ios::binary|std::ios::ate);
-    if (filamentSpecular && filamentSpecular.tellg()==524280) {
+    std::ifstream filamentSpecular(assets / "FilamentSpecular.cube",std::ios::binary|std::ios::ate);
+    if (filamentSpecular && filamentSpecular.tellg()==6291360) {
         m_FilamentSpecularOffset=static_cast<UINT>(texels.size()*4);
-        texels.resize(texels.size()+524280/4);
+        texels.resize(texels.size()+6291360/4);
         filamentSpecular.seekg(0);
-        filamentSpecular.read(reinterpret_cast<char*>(texels.data())+m_FilamentSpecularOffset,524280);
+        filamentSpecular.read(reinterpret_cast<char*>(texels.data())+m_FilamentSpecularOffset,6291360);
         if(!filamentSpecular) throw std::runtime_error("Incomplete Filament IBL data");
     }    constexpr size_t detailWords = (2048u * 2048u * 4u - 1u) / 3u;
     std::ifstream detail(assets / "AsphaltDetail.mips", std::ios::binary | std::ios::ate);
@@ -1380,7 +1381,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         };
 
         bool twoSidedMaterial = false;
-        constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,0.0f};
+        constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_LegacyPBR ? -1.0f : 0.0f};
         constants.PointDirections=directions;
         constants.PointSpotControls=spots;
         auto surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();
@@ -1649,8 +1650,9 @@ const Application::SurfaceBinding* Application::SurfaceFor(const MaterialAsset& 
     if (size == 0) return nullptr;
     const UINT64 pixelCount = UINT64(size) * size;
     const UINT stride = size == 1024u ? 5592448u : static_cast<UINT>((16ull*(pixelCount-1u)/3u+19u)&~15ull);
-    const UINT64 totalBytes = UINT64(stride) * 6u;
-    if (totalBytes > 512ull * 1024 * 1024) return nullptr;
+    const UINT mapCount=(!material.coatNormalTexture.empty() || !material.detailNormalTexture.empty() || !material.detailAlbedoTexture.empty()) ? 6u : 3u;
+    const UINT64 totalBytes = UINT64(stride) * mapCount;
+    if (totalBytes > 1024ull * 1024 * 1024) return nullptr;
 
     std::array<std::vector<uint32_t>,6> base;
     base[0].assign(static_cast<size_t>(pixelCount),0xffffffffu);
@@ -1698,7 +1700,7 @@ const Application::SurfaceBinding* Application::SurfaceFor(const MaterialAsset& 
     const auto averageByte=[](uint32_t a,uint32_t b,uint32_t c,uint32_t d) {
         return ((a+b+c+d+2u)/4u);
     };
-    for (UINT map=0;map<6;++map) {
+    for (UINT map=0;map<mapCount;++map) {
         uint8_t* mapBytes=mapped+size_t(stride)*map;
         std::memcpy(mapBytes,base[map].data(),static_cast<size_t>(pixelCount)*4);
         UINT previousSize=size;

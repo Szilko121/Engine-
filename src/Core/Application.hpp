@@ -193,6 +193,7 @@ private:
     float m_WhiteBalanceKelvin = 6500;
     UINT m_FilamentSpecularOffset=0;
     float m_IBLIntensity=1, m_IBLRotation=0;
+    bool m_LegacyPBR=false;
     float m_CloudCoverage = 0.65f;
     float m_FrameRate = 0;
     float m_RenderTime = 0.0f;

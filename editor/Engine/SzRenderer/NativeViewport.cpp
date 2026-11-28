@@ -566,28 +566,35 @@ bool SceneRenderer::PickExternalMesh(const MeshFilter& mesh, const Ray& localRay
 
 ViewTarget& SceneRenderer::RenderMaterialSphere(const MyEngine::MaterialAsset& material,float yaw,float pitch)
 {
-    ComponentRegistry registry;
-    RegisterBuiltinComponents(registry);
-    Scene scene(&registry);
-    scene.name="PBR Material Laboratory";
-    auto* sphere=scene.Create("Material preview");
-    auto* mesh=static_cast<MeshFilter*>(scene.AddComponent(sphere,"MeshFilter"));
-    mesh->mesh=BuiltinMesh::Sphere;
-    auto* renderer=static_cast<MeshRenderer*>(scene.AddComponent(sphere,"MeshRenderer"));
-    renderer->baseColor={1,1,1,1};
-    renderer->materialAsset=PathToUtf8(fs::relative(material.File,m_projectRoot));
-    auto* light=scene.Create("Preview sun");
-    light->GetTransform().localEuler={35,210,0};
-    auto* sun=static_cast<Light*>(scene.AddComponent(light,"Light"));
-    sun->intensity=3;
+    if (!m_materialSphereNative) {
+        m_materialSphereNative=std::make_unique<MyEngine::Application>(m_dev.Get());
+        m_materialSphereNative->ResizeEditorView(256,256);
+        m_materialSphereNative->SetEditorSampleCount(4);
+    }
+    auto& preview=*m_materialSphereNative;
+    preview.SetEditorEnvironment(true);
+    auto& scene=preview.EditorScene();
+    scene.GetEntities().clear();
+    auto& sphere=scene.CreateEntity("Material preview");
+    sphere.Geometry=MyEngine::Entity::Mesh::Sphere;
+    sphere.Material=preview.TemporaryEditorMaterial(material);
+    sphere.Transform.Scale=glm::vec3(2.0f);
+    auto& light=scene.CreateEntity("Preview sun");
+    light.IsLight=true;
+    light.LightIntensity=3;
+    light.Transform.Rotation={35,210,0};
     const float radius=3.4f;
-    RenderView view;
-    view.cameraPos={radius*std::sin(yaw)*std::cos(pitch),radius*std::sin(pitch),-radius*std::cos(yaw)*std::cos(pitch)};
-    view.view=LookAtLH(view.cameraPos,{0,0,0},{0,1,0});
-    view.proj=PerspectiveLH(45*kDeg2Rad,1,.05f,100);
-    view.msaa=4;
+    const Vec3 position={radius*std::sin(yaw)*std::cos(pitch),radius*std::sin(pitch),-radius*std::cos(yaw)*std::cos(pitch)};
+    const auto view=LookAtLH(position,{0,0,0},{0,1,0});
+    const auto projection=PerspectiveLH(45*kDeg2Rad,1,.05f,100);
+    const auto vp=glm::make_mat4(projection.m)*glm::make_mat4(view.m)*MirrorX;
+    const auto forward=NativeVector(Normalize(-position));
     auto& target=AcquireTarget(3,256,256);
-    Render(scene,view,target);
+    target.color->Transition(m_dev.Cmd(),D3D12_RESOURCE_STATE_RENDER_TARGET);
+    preview.RenderEditorView(m_dev.Cmd(),m_dev.FrameIndex(),256,256,target.color->rtv.cpu,
+        vp,NativeVector(position),forward,45,false,glm::vec4(0),3);
+    target.color->Transition(m_dev.Cmd(),D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    target.rendered=true;
     return target;
 }
 void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, ViewTarget& target)

@@ -106,7 +106,7 @@ if(SZ_BUILD_TESTS)
     target_include_directories(SzTests PRIVATE Tests)
     target_link_libraries(SzTests PRIVATE SzCore SzScene SzAssets)
     if(WIN32 AND SZ_BUILD_EDITOR)
-        target_link_libraries(SzTests PRIVATE SzRenderer)                 # real renderer headers
+        target_link_libraries(SzTests PRIVATE SzRenderer MyEngine glm::glm)                 # real renderer headers
     else()
         target_include_directories(SzTests BEFORE PRIVATE Tests/stubs)    # Linux: stand-ins for Windows-only headers
     endif()

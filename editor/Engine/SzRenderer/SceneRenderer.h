@@ -77,6 +77,7 @@ private:
     GpuMesh m_meshes[(int)BuiltinMesh::Count];
     std::unordered_map<u32, ViewTarget> m_targets;
     RenderStats m_stats;
+    std::unique_ptr<MyEngine::Application> m_materialSphereNative;
     std::unique_ptr<MyEngine::Application> m_native;
     std::shared_ptr<MyEngine::FirstPersonCharacter> m_player;
     fs::path m_projectRoot;
