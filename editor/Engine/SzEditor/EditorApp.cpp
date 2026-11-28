@@ -313,6 +313,10 @@ void EditorApp::Frame(const fs::path& capture) {
     ID3D12GraphicsCommandList* cmd = m_device->Cmd();
     for (auto& r : m_ctx.viewRequests) {
         r.view.physicalAtmosphere = m_ctx.physicalAtmosphere;
+        r.view.atmosphereRayleigh=m_ctx.atmosphereRayleigh;
+        r.view.atmosphereMie=m_ctx.atmosphereMie;
+        r.view.atmosphereOzone=m_ctx.atmosphereOzone;
+        r.view.atmosphereGround=m_ctx.atmosphereGround;
         r.view.sunElevationOverride = m_ctx.sunElevationOverride;
         r.view.toneMapping = m_ctx.toneMapping;
         r.view.lines = &r.lines;
@@ -696,6 +700,15 @@ void EditorApp::MainMenu() {
                 c.sunElevationOverride=overrideSun ? 15.0f : -999.0f;
             if(overrideSun) ImGui::SliderFloat("Elevation (deg)",&c.sunElevationOverride,-18.0f,90.0f,"%.1f");
             ImGui::TextDisabled("Off = scene Directional Light");
+            ImGui::Separator();
+            ImGui::SliderFloat("Rayleigh",&c.atmosphereRayleigh,0.0f,4.0f,"%.2f");
+            ImGui::SliderFloat("Mie / aerosols",&c.atmosphereMie,0.0f,8.0f,"%.2f");
+            ImGui::SliderFloat("Ozone",&c.atmosphereOzone,0.0f,4.0f,"%.2f");
+            ImGui::SliderFloat("Ground albedo",&c.atmosphereGround,0.0f,0.9f,"%.2f");
+            if(ImGui::MenuItem("Reset Earth atmosphere")){
+                c.atmosphereRayleigh=c.atmosphereMie=c.atmosphereOzone=1.0f;
+                c.atmosphereGround=0.18f;
+            }
             ImGui::EndMenu();
         }
         if (ImGui::BeginMenu("Tone Mapping")) {
@@ -1068,9 +1081,15 @@ void EditorApp::LoadPrefs() {
     if (j.value().Find("vsync")) m_vsync = j.value().Get("vsync").AsBool(true);
     m_ctx.toneMapping = std::clamp(j.value().Get("toneMapping").AsInt(1),0,3);
     m_ctx.physicalAtmosphere = j.value().Get("physicalAtmosphere").AsBool(true);
+    m_ctx.atmosphereRayleigh=std::clamp(float(j.value().Get("atmosphereRayleigh").AsNumber(1.0)),0.0f,4.0f);
+    m_ctx.atmosphereMie=std::clamp(float(j.value().Get("atmosphereMie").AsNumber(1.0)),0.0f,8.0f);
+    m_ctx.atmosphereOzone=std::clamp(float(j.value().Get("atmosphereOzone").AsNumber(1.0)),0.0f,4.0f);
+    m_ctx.atmosphereGround=std::clamp(float(j.value().Get("atmosphereGround").AsNumber(0.18)),0.0f,0.9f);
 }
 void EditorApp::SavePrefs() const {
     Json j = Json::MakeObject(); j.Set("lastProject", m_lastProjectPath); j.Set("vsync", m_vsync); j.Set("toneMapping", m_ctx.toneMapping); j.Set("physicalAtmosphere", m_ctx.physicalAtmosphere);
+    j.Set("atmosphereRayleigh",m_ctx.atmosphereRayleigh);j.Set("atmosphereMie",m_ctx.atmosphereMie);
+    j.Set("atmosphereOzone",m_ctx.atmosphereOzone);j.Set("atmosphereGround",m_ctx.atmosphereGround);
     WriteTextFileAtomic(GetUserDataDir() / "editor_prefs.json", j.Dump(2));
 }
 } // namespace sz::editor
