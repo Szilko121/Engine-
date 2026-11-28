@@ -49,6 +49,7 @@ public:
     const std::vector<BMWSlot>& BMWSlots();
     // Resolve exactly the same slot paths for the renderer and the Inspector.
     std::vector<BMWSlot> BMWSlotsFor(const std::string& sceneName, const std::string& paintOverride = {});
+    static std::vector<BMWSlot> ApplyBMWPaintOverride(std::vector<BMWSlot> slots, const std::string& sceneName, const std::string& paintOverride);
     void ReloadBMWMaterial(const std::string& path);
     const std::vector<Vec3>& BMWPreview(int part) const { return m_bmwPreview.at(part); }
     const std::vector<Vec3>& MeshPreview(const MeshFilter& mesh) const;
