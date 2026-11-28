@@ -104,6 +104,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
     Logger::Get().SetFile(m_logFile);
     SZ_INFO("Editor", "SzEngine Next editor (F1) starting. Log: {}", m_logFile);
     m_vsync = o.vsync;
+    m_automationRun = o.maxFrames>=0 || !o.capturePath.empty();
     m_ctx.physicalAtmosphere = o.atmosphereMode != 0;
     m_ctx.sunElevationOverride = o.sunElevationOverride;
     m_ctx.toneMapping = o.toneMapping >= 0 ? o.toneMapping : 1;
@@ -187,7 +188,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
     m_initialized = true;
         return;
     }
-    LoadPrefs();
+    if(!m_automationRun) LoadPrefs();
     if (o.toneMapping >= 0) m_ctx.toneMapping = o.toneMapping;
     if (o.atmosphereMode >= 0) m_ctx.physicalAtmosphere = o.atmosphereMode==1;
     const fs::path defaultProject=fs::path(SZ_EDITOR_DEFAULT_PROJECT)/"My Project";
@@ -261,7 +262,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
 void EditorApp::Shutdown() {
     if (!m_initialized) return;
     m_device->WaitIdle();
-    if (!m_playerBuild) {
+    if (!m_playerBuild && !m_automationRun) {
         m_imgui.SaveIni(GetUserDataDir() / "Current.ini");
         SavePrefs();
     }
