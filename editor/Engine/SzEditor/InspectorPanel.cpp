@@ -604,7 +604,16 @@ void InspectorPanel::DrawMaterialAsset(EditorContext& c, const AssetEntry& asset
     preview.occlusionTexture = m_material.occlusionTexture;
     if (!preview.roughnessTexture.empty()) preview.roughnessChannel = 2;
     if (!preview.occlusionTexture.empty()) preview.occlusionChannel = 1;
-    DrawInspectorMaterialPreview(asset,c.assets.AbsPath(asset.path),preview);
+    if (c.renderer) {
+        auto material=ToRuntimeMaterial(c.assets.AbsPath(asset.path));
+        c.renderer->SetMaterialPreview(asset.path,material);
+        auto& target=c.renderer->RenderMaterialSphere(material,m_previewYaw,m_previewPitch);
+        ImGui::Image((ImTextureID)target.color->srv.gpu.ptr,ImVec2(256,256));
+        if(ImGui::IsItemHovered() && ImGui::IsMouseDragging(ImGuiMouseButton_Left)) {
+            m_previewYaw+=ImGui::GetIO().MouseDelta.x*.01f;
+            m_previewPitch=std::clamp(m_previewPitch+ImGui::GetIO().MouseDelta.y*.01f,-1.4f,1.4f);
+        }
+    }
     if (ImGui::GetContentRegionAvail().x > 245.0f) ImGui::SameLine();
     ImGui::BeginGroup();
     ImGui::TextColored(m_materialDirty ? ImVec4(1.0f,0.66f,0.22f,1.0f) : ImVec4(0.43f,0.82f,0.52f,1.0f),

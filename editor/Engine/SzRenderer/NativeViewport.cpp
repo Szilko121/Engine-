@@ -564,6 +564,32 @@ bool SceneRenderer::PickExternalMesh(const MeshFilter& mesh, const Ray& localRay
     return foundHit;
 }
 
+ViewTarget& SceneRenderer::RenderMaterialSphere(const MyEngine::MaterialAsset& material,float yaw,float pitch)
+{
+    ComponentRegistry registry;
+    RegisterBuiltinComponents(registry);
+    Scene scene(&registry);
+    scene.name="PBR Material Laboratory";
+    auto* sphere=scene.Create("Material preview");
+    auto* mesh=static_cast<MeshFilter*>(scene.AddComponent(sphere,"MeshFilter"));
+    mesh->mesh=BuiltinMesh::Sphere;
+    auto* renderer=static_cast<MeshRenderer*>(scene.AddComponent(sphere,"MeshRenderer"));
+    renderer->baseColor={1,1,1,1};
+    renderer->materialAsset=PathToUtf8(fs::relative(material.File,m_projectRoot));
+    auto* light=scene.Create("Preview sun");
+    light->GetTransform().localEuler={35,210,0};
+    auto* sun=static_cast<Light*>(scene.AddComponent(light,"Light"));
+    sun->intensity=3;
+    const float radius=3.4f;
+    RenderView view;
+    view.cameraPos={radius*std::sin(yaw)*std::cos(pitch),radius*std::sin(pitch),-radius*std::cos(yaw)*std::cos(pitch)};
+    view.view=LookAtLH(view.cameraPos,{0,0,0},{0,1,0});
+    view.proj=PerspectiveLH(45*kDeg2Rad,1,.05f,100);
+    view.msaa=4;
+    auto& target=AcquireTarget(3,256,256);
+    Render(scene,view,target);
+    return target;
+}
 void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, ViewTarget& target)
 {
     if (!m_native) m_native=std::make_unique<MyEngine::Application>(m_dev.Get());
@@ -581,7 +607,7 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
         if (m_hasMaterialPreview && slot.path == m_previewMaterialPath)
             effectiveSlots[i] = m_native->TemporaryEditorMaterial(*m_previewMaterial);
     }
-    if (scene.name=="BMW 2002 - Palm Showcase" && !m_projectRoot.empty()) {
+    if ((scene.name=="BMW 2002 - Palm Showcase" || scene.name=="Cinematic Car Test") && !m_projectRoot.empty()) {
         const std::string relative="Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat";
         auto [cached,inserted]=m_projectMaterials.try_emplace(relative);
         if (inserted) cached->second.index=m_native->ResolveEditorMaterial(m_projectRoot/PathFromUtf8(relative));
@@ -594,9 +620,9 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
                 if (i<sourceSlots.size() && sourceSlots[i].name.starts_with("body_paint_"))
                     effectiveSlots[i]=cached->second.index;
     }
-    m_native->SetEditorEnvironment(usesBMW);
+    m_native->SetEditorEnvironment(usesBMW || scene.name=="PBR Material Laboratory" || scene.name=="Physical Lighting Test");
     m_native->SetGraphicsDemo(scene.name=="GraphicsFeaturesDemo" || scene.name=="GTA VI - Leonida Demo");
-    m_native->SetPalmShowcaseMode(scene.name=="BMW 2002 - Palm Showcase");
+    m_native->SetPalmShowcaseMode((scene.name=="BMW 2002 - Palm Showcase" || scene.name=="Cinematic Car Test"));
     auto& native=m_native->EditorScene();
     native.GetEntities().clear();
     const auto now = std::chrono::steady_clock::now();
@@ -917,4 +943,11 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
         }
     });    m_native->SetShadowPassEnabled(view.shadows);
     const auto vp=glm::make_mat4(view.proj.m)*glm::make_mat4(view.view.m)*MirrorX;
-    const auto forward=NativeVector({v
+    const auto forward=NativeVector({view.view.at(2,0),view.view.at(2,1),view.view.at(2,2)});
+    const float fov=glm::degrees(2.0f*std::atan(1.0f/view.proj.at(1,1)));
+    const glm::vec4 editorGrid(view.grid.centerX, view.grid.centerZ, view.grid.spacing, view.grid.enabled ? 1.0f : 0.0f);
+    m_native->RenderEditorView(m_dev.Cmd(),m_dev.FrameIndex(),width,height,target.color->rtv.cpu,
+        vp,NativeVector(view.cameraPos),forward,fov,std::abs(view.proj.at(3,3))>0.5f,editorGrid,target.id);
+    m_stats.objects=static_cast<u32>(native.GetEntities().size());
+}
+}

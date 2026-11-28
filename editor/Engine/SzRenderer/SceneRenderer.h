@@ -52,6 +52,7 @@ public:
     const std::vector<Vec3>& MeshPreview(const MeshFilter& mesh) const;
     bool PickExternalMesh(const MeshFilter& mesh, const Ray& localRay, float& distance) const;
     void SetMaterialPreview(const std::string& assetPath, const MyEngine::MaterialAsset& material);
+    ViewTarget& RenderMaterialSphere(const MyEngine::MaterialAsset& material,float yaw,float pitch);
     void ClearMaterialPreview() { m_previewMaterialPath.clear(); m_previewMaterial.reset(); m_hasMaterialPreview = false; }
     void ConfigurePlayer(const CharacterController* controller);
     void SpawnPlayer(const Scene& scene, Vec3 feet,const CharacterController* controller);

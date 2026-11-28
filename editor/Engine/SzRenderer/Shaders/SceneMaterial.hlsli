@@ -31,6 +31,7 @@ cbuffer FrameCB : register(b0)
     float4 PbrControls;
     float4 DetailControls;
     float4 AnisotropyControls;
+    float4 EnvironmentControls;
     float4 PointDirections[64];
     float4 PointSpotControls[64];
 };
@@ -54,4 +55,5 @@ float3 SampleMaterial(float2 uv, uint size, uint baseByte, bool srgb = true, boo
     int2 corner = int2(floor(texel));
     float2 blend = frac(texel);
     return lerp(lerp(MaterialColor(corner, size, baseByte, srgb, externalMap), MaterialColor(corner + int2(1, 0), size, baseByte, srgb, externalMap), blend.x),
-        lerp(MaterialColor(corner + int2(0, 1), size, baseByte, srgb, externalMap), MaterialColor(corn
+        lerp(MaterialColor(corner + int2(0, 1), size, baseByte, srgb, externalMap), MaterialColor(corner + 1, size, baseByte, srgb, externalMap), blend.x), blend.y);
+}

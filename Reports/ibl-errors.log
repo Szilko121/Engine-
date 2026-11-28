@@ -1,0 +1,7 @@
+/Project/Scene.hlsl:552:56: error: Could not unroll loop. Loop bound could not be deduced at compile time. Use [unroll(n)] to give an explicit count. Use '-HV 2016' to treat this as warning.
+    [unroll] for(uint i=0;i<level;i++) start+=12u*(256u>>i)*max(1u,128u>>i);
+                                                       ^
+/Project/Scene.hlsl:552:56: error: Could not unroll loop. Loop bound could not be deduced at compile time. Use [unroll(n)] to give an explicit count. Use '-HV 2016' to treat this as warning.
+/Project/Scene.hlsl:552:56: error: Could not unroll loop. Loop bound could not be deduced at compile time. Use [unroll(n)] to give an explicit count. Use '-HV 2016' to treat this as warning.
+/Project/Scene.hlsl:552:56: error: Could not unroll loop. Loop bound could not be deduced at compile time. Use [unroll(n)] to give an explicit count. Use '-HV 2016' to treat this as warning.
+[    3.126] [ERROR] [Editor] Fatal error: Pipeline failed

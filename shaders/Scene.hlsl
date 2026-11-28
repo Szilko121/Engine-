@@ -539,8 +539,32 @@ float3 WeatherEnvironment(float3 direction, float roughness, uint baseByte, floa
     return result;
 }
 
+float3 FilamentEnvironmentTexel(int2 pixel,uint width,uint height,uint start)
+{
+    uint x=(uint)pixel.x & (width-1);
+    uint y=(uint)clamp(pixel.y,0,(int)height-1);
+    return asfloat(MaterialTexels.Load3(start+12*(y*width+x)));
+}
+float3 FilamentEnvironmentMip(float2 uv,uint level)
+{
+    uint width=256u>>level, height=max(1u,128u>>level);
+    uint start=(uint)EnvironmentControls.x;
+    start += 16u*(32768u-width*height);
+    float2 p=uv*float2(width,height)-.5;
+    int2 q=int2(floor(p)); float2 t=frac(p);
+    return lerp(lerp(FilamentEnvironmentTexel(q,width,height,start),FilamentEnvironmentTexel(q+int2(1,0),width,height,start),t.x),
+        lerp(FilamentEnvironmentTexel(q+int2(0,1),width,height,start),FilamentEnvironmentTexel(q+1,width,height,start),t.x),t.y);
+}
 float3 DaylightEnvironment(float3 direction,float roughness,uint baseByte)
 {
+    if (EnvironmentControls.x>0) {
+        float3 ray=EnvironmentDirection(direction);
+        float2 uv=float2(atan2(ray.x,ray.z)/(2*Pi)+.5,acos(clamp(ray.y,-1,1))/Pi);
+        float lod=saturate(roughness)*7;
+        uint level=(uint)lod;
+        return lerp(FilamentEnvironmentMip(uv,level),FilamentEnvironmentMip(uv,min(level+1u,7u)),frac(lod))
+            * WeatherTint(-LightDir.y,LightColor.w) * EnvironmentControls.y;
+    }
     float cloud;
     return WeatherEnvironment(direction,roughness,baseByte,-LightDir.xyz,LightColor.w,RenderOptions,cloud,
         Corrosion.y > 0.5f);
@@ -1638,4 +1662,19 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         // Ordered coverage for alpha-tested glass when MSAA is disabled.
         uint2 pixel = uint2(input.Position.xy);
         uint threshold = ((pixel.x & 1u) ^ (pixel.y & 1u)) * 8u + (pixel.y & 1u) * 4u
-            + (((pixel.x >> 1) ^ (pixel.y >> 1)) & 1u) * 2u + (
+            + (((pixel.x >> 1) ^ (pixel.y >> 1)) & 1u) * 2u + ((pixel.y >> 1) & 1u);
+        clip(coverage - (threshold + 0.5f) / 16.0f);
+    }
+    SceneOutput output;
+    if (RenderOptions.w <= 1.0f) clip(surfaceCoverage - 0.5f);
+    output.Color = float4(min(linearColor, 64000.0f), coverage * surfaceCoverage);
+    float polish = saturate(Finish.y) * (1.0f - smoothstep(0.08f, 0.32f, Finish.z));
+    float metalGloss = metallic * (1.0f-smoothstep(0.25f,0.65f,roughness));
+    float reflectivity = max(max(polish,puddleReflection),metalGloss) * (1-localWeight);
+    float rayRoughness = puddleReflection > polish && puddleReflection > metalGloss ? 0.045f :
+        polish >= metalGloss ? Finish.z : roughness;
+    uint packed = reflectivity > 0 ? ((uint)round(saturate(rayRoughness)*63) << 8u) |
+        (uint)round(saturate(reflectivity)*255) : 0u;
+    output.Geometry = float4(n * (1.0f+(float)packed),input.Position.z);
+    return output;
+}

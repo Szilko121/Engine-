@@ -207,3 +207,22 @@ SZ_TEST(Agriculture_QualitySettingRoundTrip) {
     CHECK(SceneFromJson(loaded.scene,SceneToJson(f.scene),nullptr).ok());
     CHECK(loaded.scene.Find(object->id)->Get<AgriculturalTerrain>()->highResolutionTextures);
 }
+
+SZ_TEST(Scene_PhysicalCameraLightRoundTrip) {
+    Fixture f;
+    auto* object=f.scene.Create("Physical camera");
+    auto* camera=static_cast<Camera*>(f.scene.AddComponent(object,"Camera"));
+    camera->physicalExposure=true;
+    camera->iso=800; camera->aperture=2.8f; camera->shutterSeconds=.004f;
+    camera->exposureCompensation=-1; camera->whiteBalanceKelvin=4300;
+    auto* lamp=f.scene.Create("Physical spot");
+    auto* light=static_cast<Light*>(f.scene.AddComponent(lamp,"Light"));
+    light->physicalUnits=true; light->type=LightType::Spot;
+    light->intensity=1500; light->kelvin=3000; light->innerSpotAngle=12; light->spotAngle=28;
+    auto json=SceneToJson(f.scene);
+    Fixture loaded;
+    CHECK(SceneFromJson(loaded.scene,json).ok());
+    CHECK(Dump(loaded.scene)==Dump(f.scene));
+    CHECK(loaded.scene.Find(object->id)->Get<Camera>()->physicalExposure);
+    CHECK(loaded.scene.Find(lamp->id)->Get<Light>()->physicalUnits);
+}

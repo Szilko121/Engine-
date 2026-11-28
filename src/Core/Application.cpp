@@ -168,7 +168,14 @@ void Application::Init(ID3D12Device* editorDevice)
         if (daylight) m_DaylightSkyOffset = static_cast<UINT>(previousWords * sizeof(uint32_t));
         else texels.resize(previousWords);
     }
-    constexpr size_t detailWords = (2048u * 2048u * 4u - 1u) / 3u;
+    std::ifstream filamentSpecular(assets / "FilamentSpecular.rgb32",std::ios::binary|std::ios::ate);
+    if (filamentSpecular && filamentSpecular.tellg()==524280) {
+        m_FilamentSpecularOffset=static_cast<UINT>(texels.size()*4);
+        texels.resize(texels.size()+524280/4);
+        filamentSpecular.seekg(0);
+        filamentSpecular.read(reinterpret_cast<char*>(texels.data())+m_FilamentSpecularOffset,524280);
+        if(!filamentSpecular) throw std::runtime_error("Incomplete Filament IBL data");
+    }    constexpr size_t detailWords = (2048u * 2048u * 4u - 1u) / 3u;
     std::ifstream detail(assets / "AsphaltDetail.mips", std::ios::binary | std::ios::ate);
     if (detail && detail.tellg() == static_cast<std::streamoff>(detailWords * 4)) {
         const size_t start = texels.size();
@@ -1373,6 +1380,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         };
 
         bool twoSidedMaterial = false;
+        constants.EnvironmentControls={float(m_FilamentSpecularOffset),1.0f,0.0f,0.0f};
         constants.PointDirections=directions;
         constants.PointSpotControls=spots;
         auto surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();
@@ -3062,4 +3070,35 @@ void Application::Run(const std::filesystem::path& capturePath)
         auto* cmd=m_DX12->GetCommandList();
         DrawScene(cmd);
         if (!capturePath.empty() && m_SceneRect.right > m_SceneRect.left && m_SceneRect.bottom > m_SceneRect.top) {
-            m_DX12->CaptureFrame(m_SceneR
+            m_DX12->CaptureFrame(m_SceneRect, capturePath);
+            return;
+        }
+        if (!m_Benchmark) {
+            m_DX12->BindMainRenderTarget();
+            m_ImGui->Render(cmd);
+        }
+        m_DX12->EndFrame();
+        ++presentedFrames;
+        const auto presented = clock::now();
+        const float span = std::chrono::duration<float>(presented-fpsStart).count();
+        if (span >= 0.5f) {
+            m_FrameRate = presentedFrames / span;
+            presentedFrames = 0;
+            fpsStart = presented;
+        }
+        if (m_Benchmark) {
+            ++frames;
+            if (frames == 20) benchmarkStart = clock::now();
+            if (frames == 142) {
+                const double elapsed = std::chrono::duration<double>(clock::now() - benchmarkStart).count();
+                if (!gpuSamples) throw std::runtime_error("No GPU timestamp results");
+                std::cout << "[Benchmark] BMW " << m_DX12->GetWidth() << 'x' << m_DX12->GetHeight()
+                          << ", " << gpuSamples << " GPU samples, " << 122.0 / elapsed << " submitted FPS, "
+                          << gpuMilliseconds / gpuSamples << " ms GPU average" << std::endl;
+                return;
+            }
+        }
+    }
+}
+
+} // namespace MyEngine

@@ -190,6 +190,7 @@ private:
     bool m_PhysicalCamera = false;
     float m_PhysicalCameraEV = 0;
     float m_WhiteBalanceKelvin = 6500;
+    UINT m_FilamentSpecularOffset=0;
     float m_CloudCoverage = 0.65f;
     float m_FrameRate = 0;
     float m_RenderTime = 0.0f;
@@ -261,4 +262,11 @@ private:
     bool m_CityEnabled      = true;
     bool m_SSAOEnabled      = true;
     float m_TotalTime       = 0.0f;
-    std::chrono::steady_clock::time_point m_LastEd
+    std::chrono::steady_clock::time_point m_LastEditorTick{};
+
+    // GTA VI renderelőknek nap adatok (DrawScene-ből töltjük ki)
+    glm::vec3 m_SceneSunDir   = { 0.0f, -1.0f, 0.0f };
+    glm::vec3 m_SceneSunColor = { 1.0f,  0.9f, 0.8f };
+};
+
+} // namespace MyEngine

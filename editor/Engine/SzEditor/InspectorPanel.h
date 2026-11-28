@@ -43,6 +43,7 @@ private:
     char m_componentSearch[64] = {};
     std::string m_materialPath, m_materialError;
     MaterialAssetState m_material;
+    float m_previewYaw=0, m_previewPitch=.2f;
     bool m_materialLoaded = false, m_materialDirty = false;
     std::unordered_map<std::string, MaterialAssetState> m_materialDrafts;
 };

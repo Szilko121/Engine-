@@ -243,7 +243,8 @@ void EditorApp::Initialize(const EditorOptions& o) {
         m_ctx.currentFolder = "Assets/Materials/BMW Palm Showcase";
         m_projectPanel->FocusNextFrame();
     }
-    if (o.startPlaying) m_sceneView->StartPlay(m_ctx);
+    if (m_ctx.scene && (m_ctx.scene->name=="BMW 2002 - Palm Showcase" || m_ctx.scene->name=="Cinematic Car Test"))
+        m_sceneView->UsePalmShowcaseCamera();    if (o.startPlaying) m_sceneView->StartPlay(m_ctx);
     m_initialized = true;
 }
 

@@ -1,0 +1,17 @@
+[    0.000] [INFO ] [Editor] SzEngine Next editor (F1) starting. Log: C:/Users/cseke/Downloads/MyEngine/build/vs2022/UserData/Logs/editor.log
+[    0.014] [WARN ] [RHI] GPU-based validation enabled (slow)
+[    0.081] [INFO ] [RHI] Adapter 0: NVIDIA GeForce RTX 5090 | VRAM 32187 MB | D3D12 FL12_0 ok
+[    0.081] [INFO ] [RHI] Adapter 1: Microsoft Basic Render Driver | VRAM 0 MB | software not usable
+[    0.705] [INFO ] [RHI] Using 'NVIDIA GeForce RTX 5090' | shader model 6_6 | ray tracing tier 1 | mesh shader tier 1 | tearing true | debug layer true
+[    0.736] [INFO ] [RHI] GPU timing: 1000000000 Hz, heap on
+[    0.745] [INFO ] [Shader] DXC loaded, target shader model 6_6
+[    1.416] [INFO ] [Editor] Opened scene 'AgricultureTerrainDemo.szscene' (3 objects)
+[    1.416] [INFO ] [Project] Opened project 'My Project' at C:/Users/cseke/Downloads/MyEngine/Projects/My Project
+[    1.417] [INFO ] [Editor] Opened scene 'BMW 2002 - Palm Showcase.szscene' (102 objects)
+========================================
+  SzEngine Next - DirectX 12
+========================================
+[DX12] Root signature created
+[DX12] HillaireParams CB created (256 bytes)
+[DX12] Context shut down
+[    3.128] [WARN ] [Editor] Recovery scene written to Library/Recovery.szscene

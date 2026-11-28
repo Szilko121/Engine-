@@ -40,7 +40,7 @@ void RegisterBuiltinComponents(ComponentRegistry& r) {
         .Prop("scale", "Scale", &Transform::localScale, PropType::Vec3, 0.01f).Build());
     r.Register(ComponentBuilder<MeshFilter>("MeshFilter", "Rendering")
         .Prop("meshAsset", "Mesh asset", &MeshFilter::meshAsset, PropType::String)
-        .Enum("mesh", "Mesh", &MeshFilter::mesh, {"Cube", "Sphere", "Plane", "Cylinder"}).Build());
+        .Enum("mesh", "Mesh", &MeshFilter::mesh, {"Cube", "Sphere", "Plane", "Cylinder", "PalmTrunk", "PalmCrown", "Hedge"}).Build());
     r.Register(ComponentBuilder<MeshRenderer>("MeshRenderer", "Rendering")
         .Prop("materialAsset", "Material asset", &MeshRenderer::materialAsset, PropType::String)
         .Prop("baseColor", "Base Color", &MeshRenderer::baseColor, PropType::Color).Build());

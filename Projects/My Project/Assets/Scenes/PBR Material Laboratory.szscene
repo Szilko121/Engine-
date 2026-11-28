@@ -1,0 +1,8438 @@
+{
+  "objects": [
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              8,
+              0
+            ],
+            "rotation": [
+              35,
+              210,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Directional",
+            "physicalUnits": true,
+            "spotAngle": 30,
+            "color": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "kelvin": 6500,
+            "intensity": 50000,
+            "sourceAngleDegrees": 0.5357,
+            "range": 10
+          }
+        }
+      ],
+      "active": true,
+      "id": 1,
+      "name": "Sun"
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 2
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 3
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 4
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 5
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 6
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 7
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 8
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 9
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 10
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 11
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R0.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 0",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 12
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 13
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 14
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 15
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 16
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 17
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 18
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 19
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 20
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 21
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 22
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R1.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 0.1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 23
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 24
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 25
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 26
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 27
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 28
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 29
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 30
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 31
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 32
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 33
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R2.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 0.2",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 34
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 35
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 36
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 37
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 38
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 39
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 40
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 41
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 42
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 43
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 44
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R3.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 0.3",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 45
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 46
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 47
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 48
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 49
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 50
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 51
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 52
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 53
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 54
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 55
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              8
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R4.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 0.4",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 56
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 57
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 58
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 59
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 60
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 61
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 62
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 63
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 64
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 65
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 66
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              10
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R5.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 0.5",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 67
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 68
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 69
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 70
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 71
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 72
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 73
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 74
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 75
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 76
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 77
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              12
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R6.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 0.6",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 78
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 79
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 80
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 81
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 82
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 83
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 84
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 85
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 86
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 87
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 88
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              14
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R7.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 0.7",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 89
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 90
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 91
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 92
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 93
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 94
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 95
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 96
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 97
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 98
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 99
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              16
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R8.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 0.8",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 100
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 101
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 102
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 103
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 104
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 105
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 106
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 107
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 108
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 109
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 110
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              18
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R9.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 0.9",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 111
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M0-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 112
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M1-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.1 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 113
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M2-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.2 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 114
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M3-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.3 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 115
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M4-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.4 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 116
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M5-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.5 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 117
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M6-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.6 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 118
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M7-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.7 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 119
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M8-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.8 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 120
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M9-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 0.9 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 121
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              10,
+              1,
+              20
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/M10-R10.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Metallic 1 Roughness 1",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 122
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -10,
+              1,
+              -4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/Plastic.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Plastic",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 123
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -8,
+              1,
+              -4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/Iron.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Iron",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 124
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -6,
+              1,
+              -4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/Aluminum.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Aluminum",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 125
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4,
+              1,
+              -4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/Copper.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Copper",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 126
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2,
+              1,
+              -4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/Gold.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Gold",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 127
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1,
+              -4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/Rubber.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Rubber",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 128
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              1,
+              -4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/Concrete.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Concrete",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 129
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4,
+              1,
+              -4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/Asphalt.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Asphalt",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 130
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              6,
+              1,
+              -4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/Painted Metal.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Painted Metal",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 131
+    },
+    {
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              8,
+              1,
+              -4
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.8,
+              0.8,
+              0.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "materialAsset": "Assets/Materials/Filament Laboratory/Car Paint.mat"
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "roughness": 0.5,
+            "carPart": "All",
+            "asphalt": false,
+            "wetness": 0,
+            "textureScale": 1,
+            "mesh": "Standard",
+            "metallic": 0
+          }
+        }
+      ],
+      "active": true,
+      "name": "Car Paint",
+      "tag": "Untagged",
+      "layer": 0,
+      "id": 132
+    }
+  ],
+  "version": 1,
+  "format": "szscene",
+  "name": "PBR Material Laboratory"
+}

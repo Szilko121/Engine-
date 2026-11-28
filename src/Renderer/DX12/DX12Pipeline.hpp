@@ -45,6 +45,7 @@ struct FrameCB
     glm::vec4 PbrControls{0.5f,1.0f,1.0f,0.0f};
     glm::vec4 DetailControls{4.0f,1.0f,1.0f,1.0f};
     glm::vec4 AnisotropyControls{};
+    glm::vec4 EnvironmentControls{};
     std::array<glm::vec4,64> PointDirections{};
     std::array<glm::vec4,64> PointSpotControls{};
 };
@@ -98,4 +99,8 @@ private:
 
     // HillaireParams constant buffer (register b2)
     ComPtr<ID3D12Resource> m_HillaireParamsCB;
-    UINT8* m_HillaireParams
+    UINT8* m_HillaireParamsCBMapped = nullptr;
+    HillaireParamsCB m_HillaireParamsData{};
+};
+
+} // namespace MyEngine
