@@ -1008,6 +1008,7 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
         }
     });
     m_native->SetPhysicalAtmosphere(view.physicalAtmosphere);
+    m_native->SetAtmosphereMedium(view.atmosphereRayleigh,view.atmosphereMie,view.atmosphereOzone,view.atmosphereGround);
     m_native->SetSunElevationOverride(view.sunElevationOverride);
     m_native->SetToneMapping(view.toneMapping);
     m_native->SetShadowPassEnabled(view.shadows);
