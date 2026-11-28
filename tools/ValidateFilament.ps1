@@ -2,6 +2,11 @@ param([switch]$SkipBuild)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
+New-Item -ItemType Directory -Path Reports -Force | Out-Null
+# The legacy editor shader copy must not silently diverge from the native renderer.
+if ((Get-FileHash shaders/Scene.hlsl).Hash -ne (Get-FileHash editor/Engine/SzRenderer/Shaders/Scene.hlsl).Hash) {
+ throw "Scene.hlsl copies differ"
+}
 $cmake=((Select-String '^CMAKE_COMMAND:INTERNAL=' build/vs2022/CMakeCache.txt).Line -split '=',2)[1]
 if(!$SkipBuild){
  foreach($configuration in 'Release','Debug'){
@@ -13,9 +18,19 @@ if(!$SkipBuild){
 }
 $executable=Join-Path $root 'build/vs2022/bin/Release/SzEngine Next.exe'
 $project=Join-Path $root 'Projects/My Project'
+function AssertCapture($label,$process,$log,$errors,$capture,[bool]$validate){
+ if($process.ExitCode -ne 0){throw "$label exited $($process.ExitCode)"}
+ if(!(Test-Path -LiteralPath $capture) -or (Get-Item -LiteralPath $capture).Length -le 54){throw "$label did not produce a valid-sized BMP"}
+ $output = (Get-Content -LiteralPath $log -Raw) + "`n" + (Get-Content -LiteralPath $errors -Raw)
+ if($output -match '(?im)\[ERROR\]|\[DX12 validation\]\s+[1-9][0-9]*\s+errors?'){throw "$label reported runtime errors; see $log and $errors"}
+ if($validate -and $output -notmatch '(?im)\[DX12 validation\]\s+0\s+errors?'){throw "$label has no successful DX12 validation summary"}
+}
 function RunCapture($scene,$label,$extra){
+ $capture = "Reports/phase01-$label.bmp"
+ Remove-Item -LiteralPath $capture -Force -ErrorAction SilentlyContinue
  $arguments="--project `"$project`" --scene `"$project/Assets/Scenes/$scene.szscene`" --gpu-validation --frames 4 --capture `"$root/Reports/phase01-$label.bmp`" $extra"
  $process=Start-Process -FilePath $executable -WindowStyle Hidden -ArgumentList $arguments -RedirectStandardOutput "Reports/phase01-$label.log" -RedirectStandardError "Reports/phase01-$label-errors.log" -PassThru -Wait
+ AssertCapture $label $process "Reports/phase01-$label.log" "Reports/phase01-$label-errors.log" $capture $true
  "$label exit=$($process.ExitCode)"
 }
 foreach($scene in @('BMW 2002 - Palm Showcase','PBR Material Laboratory','Physical Lighting Test','Cinematic Car Test')){
@@ -23,9 +38,12 @@ foreach($scene in @('BMW 2002 - Palm Showcase','PBR Material Laboratory','Physic
 }
 RunCapture 'BMW 2002 - Palm Showcase' 'preview' '--preview-material "Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat"'
 RunCapture 'Physical Lighting Test' 'play' '--play'
+try {
 foreach($mode in 'legacy','filament'){
  if($mode -eq 'legacy'){$env:SZENGINE_LEGACY_PBR='1'}else{Remove-Item Env:SZENGINE_LEGACY_PBR -ErrorAction SilentlyContinue}
  $arguments="--project `"$project`" --scene `"$project/Assets/Scenes/BMW 2002 - Palm Showcase.szscene`" --render-size 1920 1080 --no-debug-layer --no-vsync --frame-stats --frames 300 --capture `"$root/Reports/ab-$mode.bmp`""
+ $capture = "Reports/ab-$mode.bmp"
+ Remove-Item -LiteralPath $capture -Force -ErrorAction SilentlyContinue
  $baseline=& nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits
  $process=Start-Process -FilePath $executable -WindowStyle Hidden -ArgumentList $arguments -RedirectStandardOutput "Reports/ab-$mode.log" -RedirectStandardError "Reports/ab-$mode-errors.log" -PassThru
  $peak=0
@@ -36,6 +54,9 @@ foreach($mode in 'legacy','filament'){
   Start-Sleep -Milliseconds 250
  }
  "$mode baseline adapter MiB=$baseline peak adapter MiB=$peak" | Set-Content "Reports/ab-$mode-memory.txt"
+ AssertCapture $mode $process "Reports/ab-$mode.log" "Reports/ab-$mode-errors.log" $capture $false
  "$mode exit=$($process.ExitCode)"
 }
-Remove-Item Env:SZENGINE_LEGACY_PBR -ErrorAction SilentlyContinue
+} finally {
+ Remove-Item Env:SZENGINE_LEGACY_PBR -ErrorAction SilentlyContinue
+}
