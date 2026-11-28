@@ -15,15 +15,15 @@ class FirstPersonCharacter
 public:
     struct Settings {
     float walk = 5;
-    float sprint = 7.5;
+    float sprint = 7.5f;
     float groundAccel = 20;
     float airAccel = 7;
-    float gravity = 9.81;
+    float gravity = 9.81f;
     float jumpSpeed = 5;
-    float eye = 1.65;
-    float height = 1.8;
-    float radius = 0.3;
-    float look = 0.16;
+    float eye = 1.65f;
+    float height = 1.8f;
+    float radius = 0.3f;
+    float look = 0.16f;
     } settings;
     struct Bounds { glm::vec3 Min, Max; };
     void Reset(glm::vec3 spawn, std::vector<Bounds> boxes) {
