@@ -263,7 +263,11 @@ const std::vector<SceneRenderer::BMWSlot>& SceneRenderer::BMWSlots()
 
 std::vector<SceneRenderer::BMWSlot> SceneRenderer::BMWSlotsFor(const std::string& sceneName, const std::string& paintOverride)
 {
-    auto slots = BMWSlots();
+    return ApplyBMWPaintOverride(BMWSlots(),sceneName,paintOverride);
+}
+
+std::vector<SceneRenderer::BMWSlot> SceneRenderer::ApplyBMWPaintOverride(std::vector<BMWSlot> slots, const std::string& sceneName, const std::string& paintOverride)
+{
     const bool showcase = sceneName=="BMW 2002 - Palm Showcase" || sceneName=="Cinematic Car Test";
     const std::string paint = !paintOverride.empty() ? paintOverride : showcase ?
         "Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat" : "";
