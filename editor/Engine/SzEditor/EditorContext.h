@@ -54,6 +54,7 @@ struct EditorContext {
     ProjectInfo project;
     AssetDatabase assets;
     int renderWidth=0,renderHeight=0;
+    int toneMapping = 1;
     int nativeMsaa = 4;                                // native viewport MSAA (1, 2, 4 or 8)
     bool nativeShadows = true;                         // native shadow cascade pass
     fs::path scenePath;                                // empty: untitled
