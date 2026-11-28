@@ -20,15 +20,15 @@ class MeshFilter : public Component { public: std::string meshAsset; BuiltinMesh
 class MeshRenderer : public Component { public: std::string materialAsset; Vec4 baseColor{0.8f, 0.8f, 0.8f, 1.0f}; };
 class CharacterController : public Component { public:
     float walk = 5;
-    float sprint = 7.5;
+    float sprint = 7.5f;
     float groundAccel = 20;
     float airAccel = 7;
-    float gravity = 9.81;
+    float gravity = 9.81f;
     float jumpSpeed = 5;
-    float eye = 1.65;
-    float height = 1.8;
-    float radius = 0.3;
-    float look = 0.16;
+    float eye = 1.65f;
+    float height = 1.8f;
+    float radius = 0.3f;
+    float look = 0.16f;
 };
 class GameScript : public Component { public: std::string className="Spin"; bool native=false; };
 class Camera : public Component {
