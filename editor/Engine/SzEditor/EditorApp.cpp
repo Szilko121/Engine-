@@ -893,8 +893,8 @@ void EditorApp::ExportWindows(bool launch) {
         const auto assetsRoot = m_ctx.project.root/"Assets";
         for (const auto& entry : fs::recursive_directory_iterator(assetsRoot)) {
             if (!entry.is_regular_file() || (entry.path().extension() != ".mat" && entry.path().extension() != ".szmesh")) continue;
-            const auto relative = entry.path().lexically_relative(assetsRoot);
-            const auto destination = fs::path("SzData/Assets")/relative;
+            const auto assetRelative = entry.path().lexically_relative(assetsRoot);
+            const auto destination = fs::path("SzData/Assets")/assetRelative;
             fs::create_directories((staging/destination).parent_path());
             copy(entry.path(),destination);
         }
