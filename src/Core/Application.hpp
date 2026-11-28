@@ -133,6 +133,7 @@ public:
     void ApplyTimePreset(int preset);
     void ApplyReferenceLighting();
     void SetGraphicsProfile(int profile) { m_GraphicsProfile = profile; }
+    void SetToneMapping(int mode) { m_ToneMapping = mode >= 0 && mode <= 3 ? mode : 1; }
     // Editor viewport controls (offscreen path only).
     void SetEditorSampleCount(UINT count);
     void SetShadowPassEnabled(bool enabled) { m_ShadowsEnabled = enabled; }
@@ -215,6 +216,7 @@ private:
     UINT m_FilamentSpecularOffset=0;
     float m_IBLIntensity=1, m_IBLRotation=0;
     bool m_LegacyPBR=false;
+    int m_ToneMapping=1; // Legacy=0, AgX Neutral=1, Punchy=2, Golden=3
     float m_CloudCoverage = 0.65f;
     float m_FrameRate = 0;
     float m_RenderTime = 0.0f;
