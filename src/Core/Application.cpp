@@ -1537,7 +1537,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     m_Pipeline.DrawToneMap(cmd, m_DX12->GetDevice(), m_DX12->GetSceneColorSrvHeap(), viewProj,
         {viewport.TopLeftX, viewport.TopLeftY, width, height},
         {m_PhysicalCamera ? m_PhysicalCameraEV : m_ExposureEV,
-            static_cast<float>(m_GraphicsProfile) + m_WhiteBalanceKelvin/100000.0f, 0.65f,
+            static_cast<float>(m_GraphicsProfile) + m_WhiteBalanceKelvin/100000.0f, 0.40f,
             m_PalmShowcaseMode ? 3.0f : (m_GraphicsDemo ? 2.0f : 1.0f)},
         glm::vec4(cameraPosition, m_Camera.IsOrthographic() ? 0.0f : 1.0f),
         m_ViewHistory ? m_PreviousViewProj : viewProj,
