@@ -10,12 +10,27 @@ foreach($shader in 'Scene.hlsl','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMa
  }
 }
 $cmake=((Select-String '^CMAKE_COMMAND:INTERNAL=' build/vs2022/CMakeCache.txt).Line -split '=',2)[1]
+# Windows PowerShell 5.1 can turn redirected native stderr into a
+# terminating NativeCommandError even when CMake exits successfully.
+# Redirect the child process streams directly and check its actual exit code.
+function InvokeBuildTool([string]$exe,[string[]]$toolArgs,[string]$log,[string]$label) {
+ $stdout = Join-Path $root $log
+ $stderr = [IO.Path]::ChangeExtension($stdout,'stderr.log')
+ Write-Host "$label ..."
+ $p = Start-Process -FilePath $exe -ArgumentList $toolArgs -WorkingDirectory $root -NoNewWindow -PassThru -Wait -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+ $p.WaitForExit()
+ $exitCode = $p.ExitCode
+ if($null -eq $exitCode -or $exitCode -ne 0) {
+  Get-Content -LiteralPath $stdout -Tail 40
+  Get-Content -LiteralPath $stderr -Tail 40
+  throw "$label failed (exit code: $exitCode). See $stdout and $stderr"
+ }
+ Write-Host "$label exit=0"
+}
 if(!$SkipBuild){
  foreach($configuration in 'Release','Debug'){
-  & $cmake --build build/vs2022 --config $configuration --target SzEditorApp SzTests *> "Reports/final-phase01-$configuration-build.log"
-  if($LASTEXITCODE){throw "Build failed for $configuration"}
-  & (Join-Path (Split-Path $cmake) ctest.exe) --test-dir build/vs2022 -C $configuration --output-on-failure *> "Reports/final-phase01-$configuration-test.log"
-  if($LASTEXITCODE){throw "Tests failed for $configuration"}
+  InvokeBuildTool $cmake @('--build','build/vs2022','--config',$configuration,'--target','SzEditorApp','SzTests') "Reports/final-phase01-$configuration-build.log" "$configuration build"
+  InvokeBuildTool (Join-Path (Split-Path $cmake) ctest.exe) @('--test-dir','build/vs2022','-C',$configuration,'--output-on-failure') "Reports/final-phase01-$configuration-test.log" "$configuration tests"
  }
 }
 $executable=Join-Path $root 'build/vs2022/bin/Release/SzEngine Next.exe'
