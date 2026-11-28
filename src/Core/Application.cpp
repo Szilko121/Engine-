@@ -1375,7 +1375,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             cameraView, glm::vec4(entity.Roughness, entity.Metallic, atmosphereAltitude, skyStyle),
             glm::vec4(entity.Asphalt ? 1.0f : 0.0f, entity.Wetness, entity.TextureScale, 0.0f),
             {}, {1.0f, 1.0f, 0.0f, 0.0f}, {}, renderOptions, lampLeft, lampRight, lampDirection,
-            glm::vec4(cameraPosition, 1.0f), glm::vec4(cameraForward, environment), reflectionCarInverse, {m_MaterialDetailOffset,traceAddress ? 1u : 0u,pointCount,m_Scene.HasDaylightLook() ? 1u : 0u}, positions, colors
+            glm::vec4(cameraPosition, m_ShadowsEnabled ? 1.0f : 0.0f), glm::vec4(cameraForward, environment), reflectionCarInverse, {m_MaterialDetailOffset,traceAddress ? 1u : 0u,pointCount,m_Scene.HasDaylightLook() ? 1u : 0u}, positions, colors
         };
 
         bool twoSidedMaterial = false;
