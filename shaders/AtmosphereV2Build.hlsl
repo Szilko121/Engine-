@@ -125,7 +125,7 @@ void CS_Aerial(uint3 p:SV_DispatchThreadID)
     float3 d=SzAtmoDir((float2(p.xy)+0.5f)/float2(SZ_AW,SZ_AH));
     float r=SZ_R+clamp(SunAndAltitude.w,0.002f,99.9f);
     float q=float(p.z)/(SZ_AD-1u);
-    Integral s=March(r,d,SunAndAltitude.xyz,100*q*q,24,true,false);
+    Integral s=March(r,d,SunAndAltitude.xyz,100*q*q*q,24,true,false);
     uint stride=SZ_AW*SZ_AH,i=p.y*SZ_AW+p.x;
     Put(SZ_A+2*p.z*stride+i,s.L);Put(SZ_A+(2*p.z+1)*stride+i,s.T);
 }
