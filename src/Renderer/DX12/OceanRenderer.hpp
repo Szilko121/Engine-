@@ -7,6 +7,7 @@
 #include "Renderer/DX12/DX12Context.hpp"
 #include "Renderer/DX12/DX12ShaderCompiler.hpp"
 #include <glm/glm.hpp>
+#include "Renderer/DX12/SampledGraphicsPipeline.hpp"
 #include <array>
 #include <vector>
 
@@ -68,6 +69,7 @@ public:
     bool Init(DX12Context& ctx, ID3D12Device* device,
               ID3D12RootSignature* /*unused*/, UINT sampleCount);
     void Shutdown();
+    void SelectSampleCount(UINT count) { m_OceanPSO.Select(count); }
 
     // Frissíti a hullám CPU animációt és feltölti a GPU-ra
     void Update(float deltaTime);
@@ -98,7 +100,7 @@ private:
 
     // PSO, shader
     ComPtr<ID3D12RootSignature> m_OwnRootSig;
-    ComPtr<ID3D12PipelineState> m_OceanPSO;
+    SampledGraphicsPipeline m_OceanPSO;
     ComPtr<ID3D12PipelineState> m_OceanWireframePSO;
 
     // Mesh (ocean patch)
