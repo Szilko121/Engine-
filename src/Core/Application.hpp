@@ -154,6 +154,7 @@ public:
     void SetShadowPassEnabled(bool enabled) { m_ShadowsEnabled = enabled; }
     void SetInstancingEnabled(bool enabled){m_EnableInstancing=enabled;}
     void SetMotionDebug(bool enabled){m_MotionDebug=enabled;}
+    void SetGBufferDebug(int mode){m_GBufferDebug=glm::clamp(mode,0,8);}
 
     // GTA VI renderer toggles
     void SetOceanEnabled(bool e) { m_OceanEnabled = e; }
@@ -210,6 +211,7 @@ private:
     bool m_EnableTracing = true, m_Bloom = true, m_MotionBlur = true;
     bool m_EnableInstancing=true;
     bool m_MotionDebug=false;
+    int m_GBufferDebug=0;
     bool m_GraphicsDemo = false;
     bool m_PalmShowcaseMode = false;
     struct MotionObject {glm::mat4 model{1};const DX12Mesh* mesh=nullptr;Entity::Mesh geometry=Entity::Mesh::Cube;unsigned hidden=0;};

@@ -91,8 +91,8 @@ private:
     ComPtr<ID3D12Resource>            m_SceneColor;
     ComPtr<ID3D12Resource>            m_ResolvedSceneColor;
     ComPtr<ID3D12DescriptorHeap>      m_SceneColorSrv;
-    ComPtr<ID3D12Resource>            m_SceneGeometry,m_SceneMotion;
-    D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneMotionRtv{};
+    ComPtr<ID3D12Resource>            m_SceneGeometry,m_SceneMotion,m_SceneAlbedo,m_SceneMaterial;
+    D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneMotionRtv{},m_SceneAlbedoRtv{},m_SceneMaterialRtv{};
     D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneGeometryRtv{};
     D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneColorRtv{};
     ComPtr<ID3D12CommandAllocator>    m_CommandAllocators[FrameCount];
@@ -103,8 +103,8 @@ private:
 
     struct OffscreenTargets {
         ComPtr<ID3D12DescriptorHeap> rtv,dsv,srv;
-        ComPtr<ID3D12Resource> depth,color,resolved,geometry,motion;
-        D3D12_CPU_DESCRIPTOR_HANDLE geometryRtv{},colorRtv{},motionRtv{};
+        ComPtr<ID3D12Resource> depth,color,resolved,geometry,motion,albedo,material;
+        D3D12_CPU_DESCRIPTOR_HANDLE geometryRtv{},colorRtv{},motionRtv{},albedoRtv{},materialRtv{};
         UINT width=0,height=0,samples=0;
     };
     OffscreenTargets TakeOffscreenTargets();

@@ -34,6 +34,7 @@ struct RenderView {
     int msaa = 4;                                       // native viewport MSAA (1/2/4/8)
     bool shadows = true;
     bool motionDebug=false;
+    int gBufferDebug=0;
     bool instancing = true;                                // native shadow cascade pass
     const std::vector<u64>* selected = nullptr;          // object ids drawn with a highlight overlay
     const std::vector<LineVertex>* lines = nullptr;      // editor gizmos; the native pipeline depth-tests the grid

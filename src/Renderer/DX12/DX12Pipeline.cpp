@@ -157,7 +157,9 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     psoDesc.DSVFormat = DXGI_FORMAT_D32_FLOAT;
     psoDesc.InputLayout = { inputLayout, _countof(inputLayout) };
     psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-    psoDesc.NumRenderTargets = 3;
+    psoDesc.NumRenderTargets = 5;
+    psoDesc.RTVFormats[3] = DX12Context::SceneColorFormat;
+    psoDesc.RTVFormats[4] = DXGI_FORMAT_R32G32B32A32_FLOAT;
     psoDesc.RTVFormats[1] = DXGI_FORMAT_R32G32B32A32_FLOAT;
     psoDesc.RTVFormats[2] = DX12Context::SceneColorFormat;
     psoDesc.RTVFormats[0] = DX12Context::SceneColorFormat;
@@ -214,6 +216,8 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     psoDesc.RTVFormats[0] = DX12Context::SceneColorFormat;
     psoDesc.RTVFormats[1] = DXGI_FORMAT_UNKNOWN;
     psoDesc.RTVFormats[2] = DXGI_FORMAT_UNKNOWN;
+    psoDesc.RTVFormats[3] = DXGI_FORMAT_UNKNOWN;
+    psoDesc.RTVFormats[4] = DXGI_FORMAT_UNKNOWN;
     psoDesc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
     psoDesc.RasterizerState.DepthBias = D3D12_DEFAULT_DEPTH_BIAS;
     psoDesc.RasterizerState.DepthBiasClamp = D3D12_DEFAULT_DEPTH_BIAS_CLAMP;
@@ -233,15 +237,19 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     }
     std::cout << "[DX12] Sky PSO created" << std::endl;
 
-    D3D12_DESCRIPTOR_RANGE postRanges[]{range, range,range};
+    D3D12_DESCRIPTOR_RANGE postRanges[]{range, range,range,range,range};
     postRanges[0].BaseShaderRegister = 2;
     postRanges[1].BaseShaderRegister = m_SceneGeometryRegister;
     postRanges[1].OffsetInDescriptorsFromTableStart = 1;
     postRanges[2].BaseShaderRegister=sampleCount>1?13:12;
     postRanges[2].OffsetInDescriptorsFromTableStart=2;
+    postRanges[3].BaseShaderRegister=sampleCount>1?15:14;
+    postRanges[3].OffsetInDescriptorsFromTableStart=3;
+    postRanges[4].BaseShaderRegister=sampleCount>1?17:16;
+    postRanges[4].OffsetInDescriptorsFromTableStart=4;
     D3D12_ROOT_PARAMETER post[3]{};
     post[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-    post[0].DescriptorTable = {3, postRanges};
+    post[0].DescriptorTable = {5, postRanges};
     post[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
     post[1].Constants = {1, 0, 16};
     post[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;

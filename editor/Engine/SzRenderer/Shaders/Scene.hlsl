@@ -33,6 +33,10 @@ Texture2D<float4> SceneGeometry : register(t3);
 Texture2DMS<float4> SceneGeometryMS : register(t4);
 Texture2D<float4> SceneMotion : register(t12);
 Texture2DMS<float4> SceneMotionMS : register(t13);
+Texture2D<float4> SceneAlbedo : register(t14);
+Texture2DMS<float4> SceneAlbedoMS : register(t15);
+Texture2D<float4> SceneMaterial : register(t16);
+Texture2DMS<float4> SceneMaterialMS : register(t17);
 cbuffer DisplayConstants : register(b2)
 {
     float4 DisplayViewport;
@@ -731,16 +735,35 @@ float4 ReadGeometry(int2 pixel, bool multisampled)
     return surface;
 }
 
+struct SurfaceSample {float4 geometry,motion,albedo,material;};
+SurfaceSample ReadSurface(int2 pixel,bool multisampled)
+{
+    SurfaceSample result;
+    result.geometry=float4(0,0,0,1);result.motion=0;result.albedo=0;result.material=float4(0,0,0,1);
+    if(!multisampled){
+        result.geometry=SceneGeometry.Load(int3(pixel,0));
+        result.motion=SceneMotion.Load(int3(pixel,0));
+        result.albedo=SceneAlbedo.Load(int3(pixel,0));
+        result.material=SceneMaterial.Load(int3(pixel,0));
+    }else{
+        uint w,h,samples;SceneGeometryMS.GetDimensions(w,h,samples);
+        [loop] for(uint i=0;i<samples;++i){
+            const float4 g=SceneGeometryMS.Load(pixel,i);
+            if(g.w<result.geometry.w){
+                result.geometry=g;result.motion=SceneMotionMS.Load(pixel,i);
+                result.albedo=SceneAlbedoMS.Load(pixel,i);result.material=SceneMaterialMS.Load(pixel,i);
+            }
+        }
+    }
+    // Aux geometry may have overwritten the original normal/depth attachment.
+    if(result.geometry.w>=1.0f || abs(result.geometry.w-result.material.w)>1e-6f){
+        result.motion=0;result.material.w=1;
+    }
+    return result;
+}
 float4 ReadMotion(int2 pixel,bool multisampled)
 {
-    if(!multisampled)return SceneMotion.Load(int3(pixel,0));
-    uint w,h,samples;SceneGeometryMS.GetDimensions(w,h,samples);
-    float depth=1;float4 motion=0;
-    [loop] for(uint i=0;i<samples;++i){
-        const float d=SceneGeometryMS.Load(pixel,i).w;
-        if(d<depth){depth=d;motion=SceneMotionMS.Load(pixel,i);}
-    }
-    return motion;
+    return ReadSurface(pixel,multisampled).motion;
 }
 
 // Resolve-aware confidence prevents the foreground geometry's AO/SSR from
@@ -914,6 +937,19 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     float3 hdr = SceneHDR.Load(int3(int2(input.position.xy), 0)).rgb;
     int2 first = int2(DisplayViewport.xy), last = first+int2(DisplayViewport.zw)-1;
     float4 surface = ReadGeometry(int2(input.position.xy),multisampled);
+    if(DisplayEffects.y<-1.5f){
+        const SurfaceSample g=ReadSurface(int2(input.position.xy),multisampled);
+        if(g.geometry.w>=1)return float4(.04f,.04f,.04f,1);
+        const int mode=(int)round(-DisplayEffects.y);
+        if(mode==5)return float4(normalize(g.geometry.xyz)*.5f+.5f,1);
+        if(mode==7){float depth=length(WorldFromDepth(input.position.xy,g.geometry.w)-DisplayCamera.xyz);return float4((log2(1+depth)/16.0f).xxx,1);}
+        if(g.material.w>=1)return float4(.65f,0,.65f,1);
+        if(mode==2)return float4(LinearToSrgb(saturate(g.albedo.rgb)),1);
+        if(mode==3)return float4(g.material.xxx,1);
+        if(mode==4)return float4(g.albedo.www,1);
+        if(mode==6)return float4(g.material.yyy,1);
+        return float4(g.material.zzz,1);
+    }
     if(DisplayEffects.y<0){
         if(surface.w>=1.0f)return float4(0.04f,0.04f,0.04f,1);
         const float4 motion=ReadMotion(int2(input.position.xy),multisampled);
@@ -1069,6 +1105,8 @@ struct SceneOutput
     float4 Color : SV_Target0;
     float4 Geometry : SV_Target1;
     float4 Motion : SV_Target2;
+    float4 Albedo : SV_Target3;
+    float4 MaterialData : SV_Target4;
 };
 
 
@@ -1839,6 +1877,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     uint packed = reflectivity > 0 ? ((uint)round(saturate(rayRoughness)*63) << 8u) |
         (uint)round(saturate(reflectivity)*255) : 0u;
     output.Geometry = float4(n * (1.0f+(float)packed),input.Position.z);
+    output.Albedo=float4(max(baseColor,0.0f),saturate(metallic));
+    output.MaterialData=float4(saturate(roughness),saturate(packedPbr.r),coatStrength,input.Position.z);
     output.Motion=0;
     if(input.OldClip.w>0.00001f && input.CurrentClip.w>0.00001f){
         const float2 delta=(input.OldClip.xy/input.OldClip.w-input.CurrentClip.xy/input.CurrentClip.w)*float2(.5f,-.5f);

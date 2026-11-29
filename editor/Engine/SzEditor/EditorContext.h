@@ -61,6 +61,7 @@ struct EditorContext {
     int nativeMsaa = 4;                                // native viewport MSAA (1, 2, 4 or 8)
     bool nativeShadows = true;
     bool nativeMotionDebug=false;
+    int nativeGBufferDebug=0;
     bool nativeInstancing = true;                         // native shadow cascade pass
     fs::path scenePath;                                // empty: untitled
     std::string currentFolder = "Assets";              // Project panel folder

@@ -1699,7 +1699,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             (m_PalmShowcaseMode ? 3.0f : (m_GraphicsDemo ? 2.0f : 1.0f)) + 4.0f*float(m_ToneMapping)},
         glm::vec4(cameraPosition, m_Camera.IsOrthographic() ? 0.0f : 1.0f),
         historyValid ? history.previous : viewProj,
-        {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_MotionDebug ? -1.0f : (m_MotionBlur ? 0.5f : 0.0f),
+        {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_GBufferDebug>=2 ? -float(m_GBufferDebug) : (m_MotionDebug ? -1.0f : (m_MotionBlur ? 0.5f : 0.0f)),
             m_EditorGrid.w > 0.5f ? m_EditorGrid.z : 0.0f});
     history={viewProj,cameraPosition,cameraForward,historyTime,m_Camera.IsOrthographic(),true,std::move(nextObjects)};
     m_DX12->EndSceneComposite();

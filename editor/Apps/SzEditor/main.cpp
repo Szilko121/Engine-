@@ -47,6 +47,7 @@ int main(int argc, char** argv) {
         else if (a == "--no-shadows") { o.shadows = false; o.shadowsExplicit = true; }
         else if (a == "--no-instancing") o.instancing=false;
         else if (a == "--motion-debug") o.motionDebug=true;
+        else if (a == "--gbuffer-debug" && i+1<argc){o.gBufferDebug=std::atoi(argv[++i]);if(o.gBufferDebug<2||o.gBufferDebug>8){CoUninitialize();return 2;}}
         else if (a == "--frames" && i + 1 < argc) o.maxFrames = std::atoi(argv[++i]);
         else if (a == "--sm" && i + 1 < argc) o.shaderModel = argv[++i];
     }

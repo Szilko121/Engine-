@@ -117,6 +117,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
     m_ctx.nativeShadows = o.shadows;
     m_ctx.nativeInstancing=o.instancing;
     m_ctx.nativeMotionDebug=o.motionDebug;
+    m_ctx.nativeGBufferDebug=o.gBufferDebug;
     wchar_t modulePath[MAX_PATH]{};
     GetModuleFileNameW(nullptr,modulePath,MAX_PATH);
     const auto legacyVault = fs::path(modulePath).replace_extension(".szgame");
@@ -788,7 +789,13 @@ void EditorApp::MainMenu() {
         }
         ImGui::MenuItem("Sun shadows",nullptr,&c.nativeShadows);
         ImGui::MenuItem("GPU instancing",nullptr,&c.nativeInstancing);
-        ImGui::MenuItem("Motion vectors (debug)",nullptr,&c.nativeMotionDebug);
+        if(ImGui::BeginMenu("Surface debug")){
+            if(ImGui::MenuItem("Lit",nullptr,!c.nativeMotionDebug&&c.nativeGBufferDebug==0)){c.nativeMotionDebug=false;c.nativeGBufferDebug=0;}
+            if(ImGui::MenuItem("Motion vectors",nullptr,c.nativeMotionDebug)){c.nativeMotionDebug=true;c.nativeGBufferDebug=0;}
+            const char* modes[]={"Base color","Roughness","Metalness","World normal","Material AO","Log distance","Clear coat"};
+            for(int i=0;i<7;++i)if(ImGui::MenuItem(modes[i],nullptr,c.nativeGBufferDebug==i+2)){c.nativeGBufferDebug=i+2;c.nativeMotionDebug=false;}
+            ImGui::EndMenu();
+        }
         if(ImGui::BeginMenu("GPU timings")){
             ImGui::Text("Completed GPU frame: %.3f ms",m_device->GpuFrameMs());
             const auto& counters=m_renderer->Stats();
