@@ -129,7 +129,7 @@ bool OceanRenderer::Init(DX12Context& /*ctx*/, ID3D12Device* device,
     psoDesc.SampleDesc.Count  = sampleCount;
     psoDesc.SampleDesc.Quality= 0;
 
-    if (FAILED(device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&m_OceanPSO))))
+    if (FAILED(m_OceanPSO.Create(device,psoDesc)))
         return false;
 
     BuildGrid(device);

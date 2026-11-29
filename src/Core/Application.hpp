@@ -84,6 +84,24 @@ public:
         m_ExposureEV = showroom ? -0.4f : 0.0f;
         m_CloudCoverage = showroom ? 0.53f : 0.65f;
     }
+    // Dedicated preview context: same PBR pipeline, neutral illumination,
+    // no scene-specific atmosphere, temporal effects or expensive scene DXR.
+    void SetMaterialPreviewLighting() {
+        SetGraphicsDemo(false);
+        SetEditorEnvironment(true);
+        m_MaterialPreviewLighting=true;
+        m_PhysicalCamera=false;
+        m_WhiteBalanceKelvin=6500.0f;
+        m_ExposureEV=0.0f;
+        m_IBLIntensity=1.0f;
+        m_IBLRotation=0.0f;
+        m_Headlights=false;
+        m_Bloom=false;
+        m_MotionBlur=false;
+        m_ViewHistory=false;
+        m_EnableTracing=false;
+        m_ShadowsEnabled=false;
+    }
     void SetEditorIBL(float intensity,float rotation) { m_IBLIntensity=glm::max(intensity,0.0f); m_IBLRotation=glm::radians(rotation); }
     void SetPhysicalCamera(bool enabled,float iso,float aperture,float seconds,float compensation,float kelvin);
     int ResolveEditorMaterial(const std::filesystem::path& path, const MaterialAsset* preview = nullptr);
@@ -115,6 +133,12 @@ public:
     void ApplyTimePreset(int preset);
     void ApplyReferenceLighting();
     void SetGraphicsProfile(int profile) { m_GraphicsProfile = profile; }
+    void SetPhysicalAtmosphere(bool enabled) { m_PhysicalAtmosphere=enabled; }
+    void SetAtmosphereMedium(float rayleigh,float mie,float ozone,float ground) {
+        m_AtmosphereMedium={glm::clamp(rayleigh,0.0f,4.0f),glm::clamp(mie,0.0f,8.0f),glm::clamp(ozone,0.0f,4.0f),glm::clamp(ground,0.0f,0.9f)};
+    }
+    void SetSunElevationOverride(float degrees) { m_SunElevationOverride=degrees; }
+    void SetToneMapping(int mode) { m_ToneMapping = mode >= 0 && mode <= 3 ? mode : 1; }
     // Editor viewport controls (offscreen path only).
     void SetEditorSampleCount(UINT count);
     void SetShadowPassEnabled(bool enabled) { m_ShadowsEnabled = enabled; }
@@ -190,12 +214,17 @@ private:
     std::vector<std::pair<unsigned, std::string>> m_ImportedBaseMaps;
     int m_SelectedMaterial = -1;
     float m_ExposureEV = 0.0f;
+    bool m_MaterialPreviewLighting = false;
     bool m_PhysicalCamera = false;
     float m_PhysicalCameraEV = 0;
     float m_WhiteBalanceKelvin = 6500;
     UINT m_FilamentSpecularOffset=0;
     float m_IBLIntensity=1, m_IBLRotation=0;
     bool m_LegacyPBR=false;
+    bool m_PhysicalAtmosphere=true;
+    glm::vec4 m_AtmosphereMedium{1,1,1,0.18f};
+    float m_SunElevationOverride=-999.0f;
+    int m_ToneMapping=1; // Legacy=0, AgX Neutral=1, Punchy=2, Golden=3
     float m_CloudCoverage = 0.65f;
     float m_FrameRate = 0;
     float m_RenderTime = 0.0f;
@@ -226,6 +255,7 @@ private:
         UINT8* mapped = nullptr;
     };
     std::map<UINT,std::array<std::vector<ConstantPage>,DX12Context::FrameCount>> m_viewConstants;
+    std::map<UINT,std::array<DX12Pipeline::AtmosphereFrame,DX12Context::FrameCount>> m_atmosphereFrames;
 
     Camera m_Camera;
     Camera m_EditorCamera;

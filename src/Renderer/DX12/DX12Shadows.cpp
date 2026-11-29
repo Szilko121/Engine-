@@ -115,8 +115,11 @@ bool DX12Shadows::Create(ID3D12Device* device)
     pso.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
     pso.RasterizerState.FrontCounterClockwise = TRUE;
     pso.RasterizerState.DepthClipEnable = TRUE;
-    pso.RasterizerState.DepthBias = 32;
-    pso.RasterizerState.SlopeScaledDepthBias = 1.0f;
+    // Bound raster bias on nearly edge-on triangles; receiver-plane bias
+    // and a texel-scaled normal offset are applied in Scene.hlsl.
+    pso.RasterizerState.DepthBias = 16;
+    pso.RasterizerState.DepthBiasClamp = 0.0005f;
+    pso.RasterizerState.SlopeScaledDepthBias = 0.75f;
     pso.DepthStencilState.DepthEnable = TRUE;
     pso.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
     pso.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_LESS;

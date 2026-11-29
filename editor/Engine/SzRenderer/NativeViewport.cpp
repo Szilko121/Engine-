@@ -244,10 +244,14 @@ const std::vector<SceneRenderer::BMWSlot>& SceneRenderer::BMWSlots()
 {
     if (!m_bmwSlots.empty()) return m_bmwSlots;
     PrepareNativeBMW();
-    for (const auto& slot : m_native->EditorBMWSlots(m_paintSlots)) {
+    const auto sourceSlots = m_native->EditorBMWSlots({});
+    const auto slots = m_native->EditorBMWSlots(m_paintSlots);
+    for (size_t i=0; i<slots.size(); ++i) {
+        const auto& slot=slots[i];
         const auto relative = fs::path("Assets/Materials") / slot.relativeFile;
         const auto index = m_native->ResolveEditorMaterial(m_projectRoot / relative);
-        m_bmwSlots.push_back({slot.parts,slot.name,PathToUtf8(relative),index});
+        const bool bodyPaint = i<sourceSlots.size() && sourceSlots[i].name.starts_with("body_paint_");
+        m_bmwSlots.push_back({slot.parts,slot.name,PathToUtf8(relative),index,bodyPaint});
     }
     for (int part=0; part<8; ++part) {
         auto& edges = m_bmwPreview[part];
@@ -255,6 +259,26 @@ const std::vector<SceneRenderer::BMWSlot>& SceneRenderer::BMWSlots()
         for (const auto& v : m_native->BMWPreviewEdges(part)) edges.push_back({v.x,v.y,v.z});
     }
     return m_bmwSlots;
+}
+
+std::vector<SceneRenderer::BMWSlot> SceneRenderer::BMWSlotsFor(const std::string& sceneName, const std::string& paintOverride)
+{
+    return ApplyBMWPaintOverride(BMWSlots(),sceneName,paintOverride);
+}
+
+std::vector<SceneRenderer::BMWSlot> SceneRenderer::ApplyBMWPaintOverride(std::vector<BMWSlot> slots, const std::string& sceneName, const std::string& paintOverride)
+{
+    const bool showcase = sceneName=="BMW 2002 - Palm Showcase" || sceneName=="Cinematic Car Test";
+    const std::string paint = !paintOverride.empty() ? paintOverride : showcase ?
+        "Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat" : "";
+    for (auto& slot : slots) {
+        if (slot.bodyPaint && !paint.empty() && paint != slot.path) {
+            slot.path=paint;
+            slot.name=PathToUtf8(PathFromUtf8(paint).stem());
+            slot.material=-1; // resolve this asset, not the daylight override
+        }
+    }
+    return slots;
 }
 
 void SceneRenderer::ReloadBMWMaterial(const std::string& path)
@@ -385,7 +409,9 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
         auto* surface=object.Get<NativeSurface>();
         auto* renderer=object.Get<MeshRenderer>();
         if (!surface || !renderer) return;
-        if (object.name == "Parking lot") {
+        if (surface->mesh==NativeMesh::BMW && surface->carPart==1) {
+            renderer->materialAsset="Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat";
+        } else if (object.name == "Parking lot") {
             object.GetTransform().localScale={78.0f,0.1f,60.0f};
             renderer->baseColor={1.0f,1.0f,1.0f,1.0f};
             renderer->materialAsset=asphaltPath;
@@ -572,17 +598,30 @@ ViewTarget& SceneRenderer::RenderMaterialSphere(const MyEngine::MaterialAsset& m
         m_materialSphereNative->SetEditorSampleCount(4);
     }
     auto& preview=*m_materialSphereNative;
-    preview.SetEditorEnvironment(true);
+    preview.SetMaterialPreviewLighting();
     auto& scene=preview.EditorScene();
     scene.GetEntities().clear();
     auto& sphere=scene.CreateEntity("Material preview");
     sphere.Geometry=MyEngine::Entity::Mesh::Sphere;
     sphere.Material=preview.TemporaryEditorMaterial(material);
     sphere.Transform.Scale=glm::vec3(2.0f);
-    auto& light=scene.CreateEntity("Preview sun");
+    // DrawScene interprets the directional transform as a ray travelling
+    // towards the surface; a negative pitch is a light above the sphere.
+    auto& light=scene.CreateEntity("Studio key");
     light.IsLight=true;
-    light.LightIntensity=3;
-    light.Transform.Rotation={35,210,0};
+    light.LightIntensity=3.5f;
+    light.Transform.Rotation={-45,140,0};
+    light.SourceAngleDegrees=5.0f;
+    const auto addStudioFill=[&](const char* name,glm::vec3 position,float intensity) {
+        auto& fill=scene.CreateEntity(name);
+        fill.IsLight=true;
+        fill.Geometry=MyEngine::Entity::Mesh::PointLight;
+        fill.Transform.Position=position;
+        fill.LightIntensity=intensity;
+        fill.LightRange=12.0f;
+    };
+    addStudioFill("Studio fill",{-3,2,3},12.0f);
+    addStudioFill("Studio rim",{3,2,-3},18.0f);
     const float radius=3.4f;
     const Vec3 position={radius*std::sin(yaw)*std::cos(pitch),radius*std::sin(pitch),-radius*std::cos(yaw)*std::cos(pitch)};
     const auto view=LookAtLH(position,{0,0,0},{0,1,0});
@@ -608,27 +647,31 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
             usesBMW=true;
     });
     if (usesBMW) BMWSlots();
-    std::vector<int> effectiveSlots = m_paintSlots;
-    effectiveSlots.resize(m_bmwSlots.size(), -1);
-    for (size_t i=0; i<m_bmwSlots.size(); ++i) {
-        const auto& slot = m_bmwSlots[i];
-        if (slot.material >= 0) effectiveSlots[i] = slot.material;
-        if (m_hasMaterialPreview && slot.path == m_previewMaterialPath)
-            effectiveSlots[i] = m_native->TemporaryEditorMaterial(*m_previewMaterial);
-    }
-    if ((scene.name=="BMW 2002 - Palm Showcase" || scene.name=="Cinematic Car Test") && !m_projectRoot.empty()) {
-        const std::string relative="Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat";
-        auto [cached,inserted]=m_projectMaterials.try_emplace(relative);
-        if (inserted) cached->second.index=m_native->ResolveEditorMaterial(m_projectRoot/PathFromUtf8(relative));
-        // m_bmwSlots contains the daylight scene's material overrides (blue
-        // paint), so inspect the original model slots when deciding which
-        // sections receive the ivory finish.
-        const auto sourceSlots=m_native->EditorBMWSlots({});
-        if (cached->second.index>=0)
-            for (size_t i=0;i<m_bmwSlots.size();++i)
-                if (i<sourceSlots.size() && sourceSlots[i].name.starts_with("body_paint_"))
-                    effectiveSlots[i]=cached->second.index;
-    }
+    // Resolve materials by the actual scene/object slot path. The same paths
+    // are exposed by BMWSlotsFor to the Inspector.
+    const auto resolveBMWSlot = [&](const BMWSlot& slot, int fallback) {
+        if (m_hasMaterialPreview && m_previewMaterial && slot.path == m_previewMaterialPath)
+            return m_native->TemporaryEditorMaterial(*m_previewMaterial);
+        if (slot.material >= 0) return slot.material;
+        if (m_projectRoot.empty()) return fallback;
+        const auto relative = PathFromUtf8(slot.path).lexically_normal();
+        if (relative.has_root_path() || relative.begin()==relative.end() || *relative.begin()!="Assets")
+            return fallback;
+        auto& cached = m_projectMaterials[slot.path];
+        const auto time = std::chrono::steady_clock::now();
+        if (time >= cached.nextCheck) {
+            cached.nextCheck = time + std::chrono::seconds(1);
+            std::error_code error;
+            const auto file = m_projectRoot/relative;
+            const auto stamp=fs::last_write_time(file,error);
+            if (error) cached.index=-1;
+            else if (cached.index<0 || stamp!=cached.stamp) {
+                cached.index=m_native->ResolveEditorMaterial(file);
+                cached.stamp=stamp;
+            }
+        }
+        return cached.index>=0 ? cached.index : fallback;
+    };
     m_native->SetEditorEnvironment(usesBMW || scene.name=="PBR Material Laboratory" || scene.name=="Physical Lighting Test");
     m_native->SetGraphicsDemo(scene.name=="GraphicsFeaturesDemo" || scene.name=="GTA VI - Leonida Demo");
     m_native->SetPalmShowcaseMode((scene.name=="BMW 2002 - Palm Showcase" || scene.name=="Cinematic Car Test"));
@@ -777,7 +820,10 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
                 }
             }
         }
-        if (!renderer->materialAsset.empty() && !m_projectRoot.empty()) {
+        // BMW meshpack materials are selected per section below. Never set a
+        // whole-mesh material override for these multi-material meshes.
+        const bool multiMaterialBMW = surface && surface->enabled && surface->mesh==NativeMesh::BMW;
+        if (!multiMaterialBMW && !renderer->materialAsset.empty() && !m_projectRoot.empty()) {
             const auto& key = renderer->materialAsset;
             auto& cached = m_projectMaterials[key];
             if (now >= cached.nextCheck) {
@@ -805,7 +851,15 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
             entity.TextureScale=surface->textureScale;
             if (surface->mesh==NativeMesh::BMW) {
                 entity.Geometry=MyEngine::Entity::Mesh::BMW2002;
-                entity.MaterialSlots=effectiveSlots;
+                entity.Material=-1;
+                // An explicit body material is a paint override, not a replacement
+                // for glass, rubber, chrome or the other original model slots.
+                const bool body = surface->carPart==1 || surface->carPart==0;
+                const auto slots=BMWSlotsFor(scene.name,body ? renderer->materialAsset : std::string{});
+                entity.MaterialSlots=m_paintSlots;
+                entity.MaterialSlots.resize(slots.size(),-1);
+                for (size_t i=0; i<slots.size(); ++i)
+                    entity.MaterialSlots[i]=resolveBMWSlot(slots[i],entity.MaterialSlots[i]);
                 if (surface->carPart>0 && surface->carPart<=8)
                     entity.HiddenCarParts=0xffu & ~(1u << (surface->carPart-1));
             }
@@ -952,7 +1006,12 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
                 camera->exposureCompensation,camera->whiteBalanceKelvin);
             foundPhysicalCamera=true;
         }
-    });    m_native->SetShadowPassEnabled(view.shadows);
+    });
+    m_native->SetPhysicalAtmosphere(view.physicalAtmosphere);
+    m_native->SetAtmosphereMedium(view.atmosphereRayleigh,view.atmosphereMie,view.atmosphereOzone,view.atmosphereGround);
+    m_native->SetSunElevationOverride(view.sunElevationOverride);
+    m_native->SetToneMapping(view.toneMapping);
+    m_native->SetShadowPassEnabled(view.shadows);
     const auto vp=glm::make_mat4(view.proj.m)*glm::make_mat4(view.view.m)*MirrorX;
     const auto forward=NativeVector({view.view.at(2,0),view.view.at(2,1),view.view.at(2,2)});
     const float fov=glm::degrees(2.0f*std::atan(1.0f/view.proj.at(1,1)));

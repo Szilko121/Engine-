@@ -123,7 +123,7 @@ bool CityRenderer::CreateRootSignatureAndPSOs(ID3D12Device* device, UINT sampleC
             desc.SampleDesc.Count = sampleCount;
             desc.SampleDesc.Quality = 0;
 
-            device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&m_AsphaltPSO));
+            if(FAILED(m_AsphaltPSO.Create(device,desc))) return false;
         }
     }
 
@@ -150,7 +150,7 @@ bool CityRenderer::CreateRootSignatureAndPSOs(ID3D12Device* device, UINT sampleC
             desc.SampleDesc.Count = sampleCount;
             desc.SampleDesc.Quality = 0;
 
-            device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&m_BuildingPSO));
+            if(FAILED(m_BuildingPSO.Create(device,desc))) return false;
         }
     }
 

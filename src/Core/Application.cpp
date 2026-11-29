@@ -106,12 +106,6 @@ void Application::Init(ID3D12Device* editorDevice)
     if (!m_Shadows.Create(m_DX12->GetDevice()))
         throw std::runtime_error("Shadows failed");
 
-    // Initialize Hillaire atmospheric scattering LUTs
-    // Hillaire atmosphere temporarily disabled - PSO creation crashes
-    // m_Hillaire = std::make_unique<HillaireAtmosphere>();
-    // if (!m_Hillaire->Init(m_DX12->GetDevice(), m_DX12->GetCommandQueue()))
-    //     throw std::runtime_error("Hillaire atmosphere initialization failed");
-
     m_CubeMesh = CreateCubeMeshDX12(m_DX12->GetDevice(), nullptr);
     m_SphereMesh = CreateSphereMeshDX12(m_DX12->GetDevice());
 
@@ -345,14 +339,6 @@ void Application::Init(ID3D12Device* editorDevice)
         else
             std::cout << "[GTA] TerrainRenderer OK (1024×1024 Perlin FBM heightmap)" << std::endl;
 
-        // Initialize Hillaire atmospheric scattering LUTs (uses swap-chain queue or offscreen uploadQueue)
-        if (auto* hillaireQueue = m_DX12->GetCommandQueue() ? m_DX12->GetCommandQueue() : uploadQueue.Get()) {
-            m_Hillaire = std::make_unique<HillaireAtmosphere>();
-            if (!m_Hillaire->Init(device, hillaireQueue)) {
-                std::cout << "[Hillaire] Atmosphere LUT init failed (using analytic fallback)" << std::endl;
-                m_Hillaire.reset();
-            }
-        }
         // Particle
         if (!m_ParticleRenderer.Init(device, sc))
             std::cout << "[GTA] ParticleRenderer init failed (nem végzetes)" << std::endl;
@@ -423,6 +409,7 @@ void Application::Shutdown()
 {
     if (m_DX12) m_DX12->WaitForGpu();
     m_viewConstants.clear();
+    m_atmosphereFrames.clear();
     m_ImGui.reset();
     // GTA VI renderelők leállítása
     m_OceanRenderer.Shutdown();
@@ -1102,6 +1089,27 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             break;
         }
     }
+    if(m_SunElevationOverride>=-90.0f && m_SunElevationOverride<=90.0f) {
+        const float angle=glm::radians(m_SunElevationOverride);
+        glm::vec2 horizontal(lightDir.x,lightDir.z);
+        if(glm::length(horizontal)<0.0001f) horizontal={0,-1};
+        horizontal=glm::normalize(horizontal);
+        lightDir={horizontal.x*glm::cos(angle),-glm::sin(angle),horizontal.y*glm::cos(angle)};
+    }
+    // Physical Earth sky treats the directional light as the extraterrestrial
+    // sun. Its spectrum is neutral in the engine's D65 working space; the LUT
+    // supplies the wavelength-dependent attenuation, not the old sunset tint.
+    // Keep the authored light intensity, direction and disc size unchanged.
+    const bool physicalSky=m_PhysicalAtmosphere && !m_MaterialPreviewLighting;
+    if (physicalSky) lightColor=glm::vec4(1.0f,1.0f,1.0f,lightColor.w);
+    // Auxiliary renderers must bind a PSO matching the actual scene targets,
+    // including when the editor switches MSAA between views.
+    const UINT sceneSamples=m_DX12->GetSceneSampleCount();
+    m_OceanRenderer.SelectSampleCount(sceneSamples);
+    m_ParticleRenderer.SelectSampleCount(sceneSamples);
+    m_CityRenderer.SelectSampleCount(sceneSamples);
+    m_VegetationRenderer.SelectSampleCount(sceneSamples);
+    m_TerrainRenderer.SelectSampleCount(sceneSamples);
     // Nap irány+szín eltárolás a GTA VI rendererek számára
     m_SceneSunDir   = lightDir;
     m_SceneSunColor = glm::vec3(lightColor);
@@ -1146,7 +1154,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             D3D12_HEAP_PROPERTIES heap{}; heap.Type=D3D12_HEAP_TYPE_UPLOAD;
             D3D12_RESOURCE_DESC desc{};
             desc.Dimension=D3D12_RESOURCE_DIMENSION_BUFFER; desc.Width=ConstantPageBytes;
-            desc.Height=desc.DepthOrArraySize=desc.MipLevels=desc.SampleDesc.Count=1;
+            desc.Height=1; desc.DepthOrArraySize=1; desc.MipLevels=1; desc.SampleDesc.Count=1;
             desc.Layout=D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
             const D3D12_RANGE noRead{0,0};
             if (FAILED(m_DX12->GetDevice()->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&desc,
@@ -1229,9 +1237,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             if (parts[part].GetIndexCount() && !(entity.HiddenCarParts & (1u << part))) visit(parts[part]);
     };
     const auto sectionMaterial = [&](const Entity& entity, size_t slot) -> const MaterialAsset& {
-        if (entity.Material >= 0) return m_Materials[entity.Material];
-        const int override = slot < entity.MaterialSlots.size() ? entity.MaterialSlots[slot] : -1;
-        return m_Materials[override >= 0 ? override : m_BMWMaterials[slot].Material];
+        return m_Materials[entity.ResolveMaterialSlot(slot,m_BMWMaterials[slot].Material,m_Materials.size())];
     };
 
     UINT64 traceAddress = 0;
@@ -1321,31 +1327,23 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const auto cameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * m_Camera.GetViewMatrix();
     const auto viewProj = glm::transpose(cameraClip);
     const float atmosphereAltitude = m_Scene.GetAtmosphereAltitudeKm();
-    const float environment = m_SkyMode == 3
+    const float environment = !physicalSky && m_SkyMode == 3
         ? static_cast<float>(m_DaylightSkyOffset) : 0.0f;
+    const float observerAltitude=glm::clamp(atmosphereAltitude+cameraPosition.y*0.001f,0.002f,99.9f);
+    auto& atmosphereFrame=m_atmosphereFrames[viewId][m_DX12->GetFrameIndex()];
+    if(physicalSky && !atmosphereFrame.initialized) std::cout << "[Atmosphere] Physical sky active\n";
+    const auto atmosphere=m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,
+        physicalSky ? glm::vec4(-lightDir,observerAltitude) : glm::vec4(0,1,0,0.002f),
+        physicalSky ? m_AtmosphereMedium : glm::vec4(1,1,1,0.18f));
     auto skyOptions = renderOptions;
     skyOptions.w = m_GraphicsDemo ? 1.0f : 0.0f;
 
-    constexpr float kBottomRadius = 6360.0f;
-    constexpr float kTopRadius = 6420.0f;
-    constexpr float kSunAngularRadius = 0.00935f;
-
-    // Set Hillaire atmosphere constants (register b2)
-    HillaireParamsCB hillaireCB{};
-    hillaireCB.solar_irradiance_sunAngular = glm::vec4(1.78f, 1.78f, 1.78f, kSunAngularRadius);
-    hillaireCB.rayleigh_scattering_pad0 = glm::vec4(5.8e-6f, 13.5e-6f, 33.1e-6f, 0.0f);
-    hillaireCB.mie_scattering_bottom_radius = glm::vec4(3.996e-3f, 3.996e-3f, 3.996e-3f, kBottomRadius);
-    hillaireCB.mie_extinction_top_radius = glm::vec4(4.40e-3f, 4.40e-3f, 4.40e-3f, kTopRadius);
-    hillaireCB.absorption_phase_g = glm::vec4(0.0f, 0.0f, 0.0f, 0.8f);
-    hillaireCB.pad1_dims = glm::vec4(0.0f, 256.0f, 64.0f, 32.0f);
-    hillaireCB.scatter_dims_pad = glm::vec4(256.0f, 8.0f, 32.0f, 0.0f);
-    m_Pipeline.UpdateHillaireParams(hillaireCB);
-
     m_Pipeline.DrawSky(cmd, glm::inverse(viewProj), glm::vec4(-lightDir, sunSinHalfAngle),
-        lightColor, {atmosphereAltitude + m_Camera.GetPosition().y * 0.001f, skyStyle, environment, m_PalmShowcaseMode ? 1.0f : 0.0f},
-        skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,0,0}, m_Hillaire.get());
+        lightColor, {observerAltitude, skyStyle, environment, m_PalmShowcaseMode ? 1.0f : 0.0f},
+        skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,physicalSky ? 1.0f : 0.0f,0}, atmosphere);
     m_DX12->BindSceneRenderTargets();
     m_Pipeline.Bind(cmd);
+    cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kAtmosphereRootSlot,atmosphere);
 
     ID3D12DescriptorHeap* heaps[] = {m_Shadows.GetSrvHeap()};
     cmd->SetDescriptorHeaps(1, heaps);
@@ -1377,11 +1375,12 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             cameraView, glm::vec4(entity.Roughness, entity.Metallic, atmosphereAltitude, skyStyle),
             glm::vec4(entity.Asphalt ? 1.0f : 0.0f, entity.Wetness, entity.TextureScale, 0.0f),
             {}, {1.0f, 1.0f, 0.0f, 0.0f}, {}, renderOptions, lampLeft, lampRight, lampDirection,
-            glm::vec4(cameraPosition, 1.0f), glm::vec4(cameraForward, environment), reflectionCarInverse, {m_MaterialDetailOffset,traceAddress ? 1u : 0u,pointCount,m_Scene.HasDaylightLook() ? 1u : 0u}, positions, colors
+            glm::vec4(cameraPosition, m_ShadowsEnabled ? 1.0f : 0.0f), glm::vec4(cameraForward, environment), reflectionCarInverse, {m_MaterialDetailOffset,traceAddress ? 1u : 0u,pointCount,m_Scene.HasDaylightLook() ? 1u : 0u}, positions, colors
         };
 
         bool twoSidedMaterial = false;
-        constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_LegacyPBR ? -1.0f : 0.0f};
+        constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_MaterialPreviewLighting ? 1.0f : (m_LegacyPBR ? -1.0f : 0.0f)};
+        constants.AtmosphereControls={physicalSky ? 1.0f : 0.0f,atmosphereAltitude,observerAltitude,0.0f};
         constants.PointDirections=directions;
         constants.PointSpotControls=spots;
         auto surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();
@@ -1539,8 +1538,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     m_Pipeline.DrawToneMap(cmd, m_DX12->GetDevice(), m_DX12->GetSceneColorSrvHeap(), viewProj,
         {viewport.TopLeftX, viewport.TopLeftY, width, height},
         {m_PhysicalCamera ? m_PhysicalCameraEV : m_ExposureEV,
-            static_cast<float>(m_GraphicsProfile) + m_WhiteBalanceKelvin/100000.0f, 0.65f,
-            m_PalmShowcaseMode ? 3.0f : (m_GraphicsDemo ? 2.0f : 1.0f)},
+            static_cast<float>(m_GraphicsProfile) + m_WhiteBalanceKelvin/100000.0f, 0.40f,
+            (m_PalmShowcaseMode ? 3.0f : (m_GraphicsDemo ? 2.0f : 1.0f)) + 4.0f*float(m_ToneMapping)},
         glm::vec4(cameraPosition, m_Camera.IsOrthographic() ? 0.0f : 1.0f),
         m_ViewHistory ? m_PreviousViewProj : viewProj,
         {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_MotionBlur ? 0.5f : 0.0f,
@@ -1590,7 +1589,7 @@ const Application::SurfaceBinding* Application::SurfaceFor(const MaterialAsset& 
         heap.Type = D3D12_HEAP_TYPE_UPLOAD;
         D3D12_RESOURCE_DESC desc{};
         desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-        desc.Width = bytes; desc.Height = desc.DepthOrArraySize = desc.MipLevels = desc.SampleDesc.Count = 1;
+        desc.Width = bytes; desc.Height = 1; desc.DepthOrArraySize = 1; desc.MipLevels = 1; desc.SampleDesc.Count = 1;
         desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
         if (FAILED(m_DX12->GetDevice()->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&desc,
             D3D12_RESOURCE_STATE_GENERIC_READ,nullptr,IID_PPV_ARGS(&binding.resource)))) return nullptr;
@@ -1688,7 +1687,7 @@ const Application::SurfaceBinding* Application::SurfaceFor(const MaterialAsset& 
     binding.size = size;
     D3D12_HEAP_PROPERTIES heap{}; heap.Type = D3D12_HEAP_TYPE_UPLOAD;
     D3D12_RESOURCE_DESC desc{}; desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-    desc.Width = totalBytes; desc.Height = desc.DepthOrArraySize = desc.MipLevels = desc.SampleDesc.Count = 1;
+    desc.Width = totalBytes; desc.Height = 1; desc.DepthOrArraySize = 1; desc.MipLevels = 1; desc.SampleDesc.Count = 1;
     desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
     if (FAILED(m_DX12->GetDevice()->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&desc,
         D3D12_RESOURCE_STATE_GENERIC_READ,nullptr,IID_PPV_ARGS(&binding.resource)))) return nullptr;
@@ -1806,7 +1805,7 @@ void Application::ResizeEditorView(UINT width, UINT height)
 void Application::SetEditorSampleCount(UINT count)
 {
     if (count == m_DX12->GetSceneSampleCount()) return;
-    m_DX12->SetSceneSampleCount(count);
+    m_DX12->SetSceneSampleCount(m_DX12->GetSupportedSampleCount(count));
     DX12Pipeline replacement;
     if (!replacement.Create(m_DX12->GetDevice(), m_DX12->GetSceneSampleCount()))
         throw std::runtime_error("Could not rebuild the editor pipeline for the requested MSAA level.");
@@ -2073,6 +2072,7 @@ void Application::DrawUI(float deltaTime)
         if (ImGui::BeginMenu("View")) {
             ImGui::SliderFloat("Exposure (EV)", &m_ExposureEV, -6.0f, 6.0f, "%.2f");
             ImGui::Combo("Graphics Profile", &m_GraphicsProfile, "Performance\0High\0Ultra\0");
+                ImGui::Combo("Tone Mapping", &m_ToneMapping, "Legacy Filmic\0AgX Neutral\0AgX Punchy\0AgX Golden\0");
             if (ImGui::BeginMenu("Anti-Aliasing")) {
                 const UINT samples = m_DX12->GetSceneSampleCount();
                 for (UINT requested : {1u, 2u, 4u, 8u}) {
@@ -2098,7 +2098,13 @@ void Application::DrawUI(float deltaTime)
                 ImGui::EndMenu();
             }
             if (ImGui::BeginMenu("Environment")) {
-                ImGui::Combo("Sky", &m_SkyMode, "Atmosphere\0Volumetric clouds\0Dense volumetric clouds\0HDR panorama\0");
+                ImGui::Checkbox("Hillaire Physical Sky",&m_PhysicalAtmosphere);
+                if(m_PhysicalAtmosphere) {
+                    ImGui::SliderFloat("Rayleigh",&m_AtmosphereMedium.x,0.0f,4.0f);
+                    ImGui::SliderFloat("Mie / aerosols",&m_AtmosphereMedium.y,0.0f,8.0f);
+                    ImGui::SliderFloat("Ozone",&m_AtmosphereMedium.z,0.0f,4.0f);
+                    ImGui::SliderFloat("Ground albedo",&m_AtmosphereMedium.w,0.0f,0.9f);
+                } else ImGui::Combo("Legacy Sky", &m_SkyMode, "Atmosphere\0Volumetric clouds\0Dense volumetric clouds\0HDR panorama\0");
                 if (ImGui::MenuItem("BMW daylight lighting")) ApplyReferenceLighting();
                 ImGui::SliderFloat("Cloud Coverage", &m_CloudCoverage, 0.0f, 1.0f);
                 int preset = m_TimePreset;

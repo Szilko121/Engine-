@@ -1,37 +1,7 @@
 #include "SceneMaterial.hlsli"
 #include "HillaireCommon.hlsli"
 
-// Hillaire atmospheric scattering LUTs (F0). When HillaireAtmosphere is
-// active, these replace the analytic Unreal-derived sky path.
-cbuffer HillaireParams : register(b2)
-{
-    float3 solar_irradiance;
-    float  sun_angular_radius;
-
-    float3 rayleigh_scattering;
-    float  pad0;
-
-    float3 mie_scattering;
-    float  bottom_radius;
-
-    float3 mie_extinction;
-    float  top_radius;
-
-    float3 absorption_extinction;
-    float  mie_phase_function_g;
-    float  pad1;
-
-    int TRANSMITTANCE_TEXTURE_WIDTH;
-    int TRANSMITTANCE_TEXTURE_HEIGHT;
-    int SCATTERING_TEXTURE_R_SIZE;
-    int SCATTERING_TEXTURE_MU_SIZE;
-    int SCATTERING_TEXTURE_MU_S_SIZE;
-    int SCATTERING_TEXTURE_NU_SIZE;
-};
-
-Texture2D<float4> HillaireTransmittanceLUT : register(t7);
-Texture2D<float4> HillaireIrradianceLUT     : register(t8);
-Texture2D<float4> HillaireScatteringLUT     : register(t9);
+#include "AtmosphereV2.hlsli"
 
 // ============================ HANGOLHATÓ ÁLLANDÓK ============================
 // Fotóhoz igazításkor ezeket állítsd (a fotó és a render mért foltjai alapján).
@@ -107,10 +77,16 @@ PSInput VSMain(VSInput input)
 
 static const float Pi = 3.14159265f;
 
-float SampleShadowCascade(float3 world, float3 worldDx, float3 worldDy, float nDotL, uint cascade)
+float SampleShadowCascade(float3 world, float3 worldDx, float3 worldDy, float3 receiverNormal, float nDotL, uint cascade)
 {
     float4x4 light = LightViewProj[cascade];
-    float3 proj = mul(float4(world, 1), light).xyz;
+    uint width, height, slices;
+    ShadowMap.GetDimensions(width, height, slices);
+    const float radius = (cascade == 0u ? 14.0f : cascade == 1u ? 42.0f : 125.0f) * 1.01f;
+    const float texelWorld = 2.0f * radius / max(float(width), 1.0f);
+    // Small receiver-normal offset in world-space texels, increasing at grazing angles.
+    const float normalBias = texelWorld * lerp(0.30f, 0.05f, saturate(nDotL));
+    float3 proj = mul(float4(world + receiverNormal * normalBias, 1), light).xyz;
     float2 uv = proj.xy * float2(0.5f, -0.5f) + 0.5f;
     // Predict receiver depth at each PCF tap, including on grazing surfaces.
     float3 dx = mul(float4(worldDx, 0), light).xyz * float3(0.5f, -0.5f, 1.0f);
@@ -123,21 +99,45 @@ float SampleShadowCascade(float3 world, float3 worldDx, float3 worldDy, float nD
     if (any(uv < 0.0f) || any(uv > 1.0f) || proj.z < 0.0f || proj.z > 1.0f)
         return 1.0f;
 
-    uint width, height, slices;
-    ShadowMap.GetDimensions(width, height, slices);
     float2 texel = 1.0f / float2(width, height);
-    float2 depthPerTexel = clamp(depthGradient * texel, -0.006f, 0.006f);
-    float depth = proj.z - 0.00010f - dot(abs(depthPerTexel), 0.75f.xx);
+    float2 depthPerTexel = clamp(depthGradient * texel, -0.002f, 0.002f);
+    // Match receiver depth at every tap; cap the extra bilinear footprint bias.
+    float depth = proj.z - 0.00004f - min(0.00035f, dot(abs(depthPerTexel), 0.5f.xx));
     float visibility = 0.0f;
     float filterWeight = 0.0f;
-    int filterRadius = (int)RenderOptions.y;
+    int filterRadius = clamp((int)RenderOptions.y + 1, 1, 3);
+    float footprint = max(float(filterRadius), 0.025f / texelWorld);
+    // Compact blocker search estimates a finite-sun penumbra in metres.
+    // Contact shadows remain tight; long caster/receiver gaps widen the PCF kernel.
+    if (RenderOptions.y >= 1.0f && LightDir.w > 0.0f) {
+        const int2 offsets[5] = {int2(0,0),int2(2,0),int2(-2,0),int2(0,2),int2(0,-2)};
+        float blockerGap = 0.0f;
+        float blockerCount = 0.0f;
+        [unroll] for(int i=0;i<5;++i) {
+            int2 pixel = clamp(int2(uv * float2(width,height)) + offsets[i], int2(0,0), int2(width,height)-1);
+            float2 sampleOffset = (float2(pixel)+0.5f) - uv*float2(width,height);
+            float receiver = depth + dot(depthPerTexel,sampleOffset);
+            float caster = ShadowMap.Load(int4(pixel,int(cascade),0));
+            if (caster < receiver) {
+                blockerGap += receiver - caster;
+                blockerCount += 1.0f;
+            }
+        }
+        if (blockerCount > 0.0f) {
+            float separation = blockerGap / blockerCount * (4.0f*radius - 0.1f);
+            float angularRadius = min(LightDir.w / sqrt(max(1.0f-LightDir.w*LightDir.w,0.01f)),0.15f);
+            footprint = max(footprint, separation*angularRadius / texelWorld);
+        }
+    }
+    float tapSpacing = min(footprint, 5.0f) / float(filterRadius);
     [loop]
     for (int y = -filterRadius; y <= filterRadius; ++y)
     {
         [loop]
         for (int x = -filterRadius; x <= filterRadius; ++x) {
-            float2 tap = float2(x, y);
-            float weight = exp(-dot(tap,tap) / max(1.0f,(float)(filterRadius*filterRadius)));
+            float2 kernel = float2(x, y);
+            float2 tap = kernel * tapSpacing;
+            float weight = exp(-dot(kernel,kernel) / max(1.0f,(float)(filterRadius*filterRadius)));
             filterWeight += weight;
             visibility += weight * ShadowMap.SampleCmpLevelZero(ShadowSampler, float3(uv + tap * texel, cascade),
                 depth + dot(depthPerTexel, tap));
@@ -146,18 +146,18 @@ float SampleShadowCascade(float3 world, float3 worldDx, float3 worldDy, float nD
     return visibility / filterWeight;
 }
 
-float SampleShadow(float3 world, float3 worldDx, float3 worldDy, float nDotL)
+float SampleShadow(float3 world, float3 worldDx, float3 worldDy, float3 receiverNormal, float nDotL)
 {
     if (nDotL <= 0.0f) return 0.0f;
     const float distance = length(world - ShadowCameraPosition.xyz);
     if (distance > 125.0f) return 1.0f;
     const uint cascade = distance < 14.0f ? 0u : distance < 42.0f ? 1u : 2u;
-    float visibility = SampleShadowCascade(world, worldDx, worldDy, nDotL, cascade);
+    float visibility = SampleShadowCascade(world, worldDx, worldDy, receiverNormal, nDotL, cascade);
     if (cascade < 2u) {
         const float edge = cascade == 0u ? 14.0f : 42.0f;
         const float blend = smoothstep(edge * 0.87f, edge, distance);
         if (blend > 0.0f)
-            visibility = lerp(visibility, SampleShadowCascade(world, worldDx, worldDy, nDotL, cascade + 1u), blend);
+            visibility = lerp(visibility, SampleShadowCascade(world, worldDx, worldDy, receiverNormal, nDotL, cascade + 1u), blend);
     } else {
         visibility = lerp(visibility, 1.0f, smoothstep(108.0f, 125.0f, distance));
     }
@@ -174,10 +174,16 @@ float3 LinearToSrgb(float3 color)
 
 // Filmic SDR fit. Per-channel curve keeps midtone saturation (like a camera
 // rendering); a mild saturation lift compensates the highlight roll-off.
+// Low two bits retain the old scene style. Higher bits carry the display
+// transform mode without increasing the already full root signature.
+float DisplayStyle() { return fmod(DisplayOptions.w,4.0f); }
+uint DisplayToneMode() { return uint(DisplayOptions.w)/4u; }
+#include "AgXToneMap.hlsli"
+
 float3 FilmicDisplayColor(float3 radiance)
 {
     radiance = max(radiance, 0.0f);
-    float cinematic = DisplayOptions.w > 2.5f ? 0.0f : saturate(DisplayOptions.w - 1.0f);
+    float cinematic = DisplayStyle() > 2.5f ? 0.0f : saturate(DisplayStyle() - 1.0f);
     radiance *= lerp(1.0f.xxx, float3(1.025f, 1.0f, 0.975f), cinematic);
     float3 mapped = saturate(radiance * (2.51f * radiance + 0.03f) /
         (radiance * (2.43f * radiance + 0.59f) + 0.14f));
@@ -190,6 +196,14 @@ float3 FilmicDisplayColor(float3 radiance)
     mapped *= lerp(float3(0.975f, 1.0f, 1.035f), 1.0f.xxx, coolShadows);
     mapped *= lerp(1.0f.xxx, float3(1.045f, 1.012f, 0.955f), warmHighlights);
     return LinearToSrgb(mapped);
+}
+
+float3 DisplayTransform(float3 radiance)
+{
+    uint mode=DisplayToneMode();
+    if(mode==0u) return FilmicDisplayColor(radiance);
+    // UNORM backbuffer, not an sRGB RTV: encode exactly once.
+    return LinearToSrgb(AgxToneMapLinear(radiance,mode));
 }
 
 float CloudCorner(int2 cell)
@@ -580,7 +594,14 @@ float3 FilamentEnvironmentMip(float3 ray,uint level)
         float lod=saturate(roughness)*7;
         uint level=(uint)lod;
         return lerp(FilamentEnvironmentMip(ray,level),FilamentEnvironmentMip(ray,min(level+1u,7u)),frac(lod))
-            * WeatherTint(-LightDir.y,LightColor.w) * EnvironmentControls.y;
+            * (EnvironmentControls.w>0.5f ? 1.0f.xxx : WeatherTint(-LightDir.y,LightColor.w)) * EnvironmentControls.y;
+    }
+    if (EnvironmentControls.w>0.5f) {
+        float3 ray=FilamentEnvironmentDirection(direction);
+        float2 uv=float2(atan2(ray.x,ray.z)/(2*Pi)+.5,acos(clamp(ray.y,-1,1))/Pi);
+        float lod=saturate(roughness)*7;
+        uint level=(uint)lod;
+        return lerp(SamplePanoramaMip(uv,level,baseByte),SamplePanoramaMip(uv,min(level+1u,7u),baseByte),frac(lod))*EnvironmentControls.y;
     }
     float cloud;
     return WeatherEnvironment(direction,roughness,baseByte,-LightDir.xyz,LightColor.w,RenderOptions,cloud,
@@ -596,8 +617,8 @@ float3 DaylightIrradiance(float3 normal, uint baseByte, bool sunset)
     float3 result = 0;
     [unroll] for (uint i = 0; i < 9u; ++i)
         result += basis[i] * asfloat(MaterialTexels.Load3(baseByte + 11184640u + 12u * i));
-    result = max(0, result) * WeatherTint(-LightDir.y,LightColor.w);
-    if (sunset) {
+    result = max(0, result) * (EnvironmentControls.w>0.5f ? 1.0f.xxx : WeatherTint(-LightDir.y,LightColor.w));
+    if (sunset && EnvironmentControls.w < 0.0f) {
         // Warm sunset ambient: lift the shadows toward the amber bounce of the
         // reference photo instead of the cold blue of the daylight sky.
         const float lum = dot(result, float3(0.2126f, 0.7152f, 0.0722f));
@@ -606,54 +627,6 @@ float3 DaylightIrradiance(float3 normal, uint baseByte, bool sunset)
         result = lerp(result, warm * lerp(1.0f, 0.32f, upward), 0.38f);
     }
     return result * EnvironmentControls.y;
-}
-
-// Hillaire LUT-based sky radiance. Replaces the analytic Unreal atmosphere
-// path with precomputed transmittance, irradiance and scattering LUTs.
-float3 HillaireSkyRadiance(float3 ray, float3 sunDir, float3 sunColor, float altitudeKm, float skyStyle)
-{
-    float3 up = float3(0, 1, 0);
-    float r = bottom_radius + altitudeKm;
-    float mu = dot(ray, up);
-    float mu_s = dot(sunDir, up);
-    float nu = dot(ray, sunDir);
-
-    // Transmittance from observer to sun
-    float3 tToSun = GetTransmittanceToSun(
-        HillaireTransmittanceLUT,
-        bottom_radius, top_radius,
-        TRANSMITTANCE_TEXTURE_WIDTH, TRANSMITTANCE_TEXTURE_HEIGHT,
-        r, mu_s, sun_angular_radius);
-
-    // Sample single scattering LUT: layout is (nu*mu_s) x r stored as 2D
-    // uv.x = combined nu/mu_s index, uv.y = r index
-    int nuSize = SCATTERING_TEXTURE_NU_SIZE;
-    int muSSize = SCATTERING_TEXTURE_MU_S_SIZE;
-    int rSize = SCATTERING_TEXTURE_R_SIZE;
-
-    uint nuIdx = (uint)saturate((nu + 1.0f) * 0.5f * float(nuSize - 1));
-    uint muSIdx = (uint)saturate((mu_s + 1.0f) * 0.5f * float(muSSize - 1));
-    // Map altitude to r index (rho/H mapping like transmittance)
-    float H = sqrt(top_radius * top_radius - bottom_radius * bottom_radius);
-    float rho = sqrt(max(0.0f, r * r - bottom_radius * bottom_radius));
-    float xR = rho / H;
-    uint rIdx = (uint)saturate(xR * float(rSize - 1));
-
-    uint combined = muSIdx * uint(nuSize) + nuIdx;
-    float2 scatterUV = float2(
-        (float(combined) + 0.5f) / float(nuSize * muSSize),
-        (float(rIdx) + 0.5f) / float(rSize));
-    float3 scatter = HillaireScatteringLUT.SampleLevel(sampler_linear_clamp, scatterUV, 0).rgb;
-
-    // Apply phase functions at render time for angular precision
-    float rayleighPhase = RayleighPhaseFunction(nu);
-    float miePhase = MiePhaseFunction(mie_phase_function_g, nu);
-
-    // Combine: scattering * phase * transmittance_to_sun * solar_irradiance
-    float3 sky = scatter * rayleighPhase * tToSun * solar_irradiance;
-
-    // Tone down based on skyStyle (0=analytic fallback, 1=hillaire)
-    return sky;
 }
 
 struct SkyVertex { float4 position : SV_Position; float2 clip : TEXCOORD0; };
@@ -671,7 +644,18 @@ float4 SkyPS(SkyVertex i) : SV_Target
     float4 b = mul(float4(i.clip,0.9,1), InverseViewProjection);
     float3 ray = normalize(b.xyz/b.w-a.xyz/a.w);
     float3 color;
-    if (SkyObserver.z > 0) {
+    if (SkyEnvironment.z > 0.5f) {
+        float3 solar=SrgbToLinear(saturate(SkyColor.rgb))*max(SkyColor.w,0.0f);
+        color=SzAtmoSky(ray)*solar;
+        float r=SZ_R+SkyObserver.x;
+        float radius=max(SkySun.w,0.0001f),angle=length(ray-SkySun.xyz);
+        float edge=max(fwidth(angle),0.00002f);
+        float disk=1.0f-smoothstep(max(radius-edge,0.0f),radius+edge,angle);
+        if(SkySun.w>0.0f && disk>0 && SzAtmoGround(r,ray.y)>=SzAtmoTop(r,ray.y)) {
+            float solidAngle=2.0f*SZ_PI*(radius*radius/(1.0f+sqrt(saturate(1.0f-radius*radius))));
+            color+=disk*SzAtmoSunT(r,ray.y)*solar/max(solidAngle,1e-8f);
+        }
+    } else if (SkyObserver.z > 0) {
         float cloud;
         float c=cos(SkyEnvironment.y),s=sin(SkyEnvironment.y);
         float3 environmentRay=float3(c*ray.x-s*ray.z,ray.y,s*ray.x+c*ray.z);
@@ -686,20 +670,9 @@ float4 SkyPS(SkyVertex i) : SV_Target
             color += disk * transmission * SrgbToLinear(SkyColor.rgb) * SkyColor.w *
                 exp(-8*cloud) / (Pi*radius*radius);
         }
-    } else if (SkyObserver.y >= 0.0f) {
-        color = HillaireSkyRadiance(ray, SkySun.xyz, SrgbToLinear(SkyColor.rgb) * SkyColor.w,
-            SkyObserver.x, SkyObserver.y);
-        float radius = max(0.0001f, SkySun.w);
-        float angle = length(ray - SkySun.xyz);
-        float edge = max(0.0001f, fwidth(angle));
-        float disk = 1.0f - smoothstep(radius - edge, radius + edge, angle);
-        if (SkySun.w > 0.0f && disk > 0.0f && SkySun.y > -radius) {
-            float3 transmission = SunTransmittance(ObserverInAtmosphere(SkyObserver.x), SkySun.xyz);
-            color += disk * transmission * SrgbToLinear(SkyColor.rgb) * SkyColor.w / (Pi * radius * radius);
-        }
     } else {
         color = SkyRadiance(ray, SkySun.xyz, SrgbToLinear(SkyColor.rgb) * SkyColor.w,
-            SkySun.w, 0.0f, SkyObserver.x, -SkyObserver.y - 1.0f, SkyOptions);
+            SkySun.w, 0.0f, SkyObserver.x, SkyObserver.y, SkyOptions);
     }
     // The warm sunset grade lives inside WeatherEnvironment so the sky and the
     // reflections the car shows from the same panorama match exactly.
@@ -717,6 +690,24 @@ float4 ReadGeometry(int2 pixel, bool multisampled)
         if (candidate.w < surface.w) surface = candidate;
     }
     return surface;
+}
+
+// Resolve-aware confidence prevents the foreground geometry's AO/SSR from
+// being applied at full strength to uncovered background samples.
+float GeometryCoverage(int2 pixel, bool multisampled, float4 nearestSurface)
+{
+    if (!multisampled || nearestSurface.w>=1.0f) return 1.0f;
+    if (dot(nearestSurface.xyz,nearestSurface.xyz)<0.1f) return 0.0f;
+    uint w,h,samples;
+    SceneGeometryMS.GetDimensions(w,h,samples);
+    float3 normal = normalize(nearestSurface.xyz);
+    float count = 0.0f;
+    [loop] for(uint i=0;i<samples;++i) {
+        float4 g=SceneGeometryMS.Load(pixel,i);
+        if(g.w>=1.0f || dot(g.xyz,g.xyz)<0.1f) continue;
+        if(abs(g.w-nearestSurface.w)<0.0005f && dot(normal,normalize(g.xyz))>0.7f) count+=1.0f;
+    }
+    return count/max(float(samples),1.0f);
 }
 
 float3 WorldFromDepth(float2 pixel, float depth)
@@ -828,11 +819,52 @@ float4 TraceGlossySurface(float2 pixel, bool multisampled)
     return 0;
 }
 
+// Spatial edge AA fallback for 1x rendering. Direction is estimated in
+// compressed exposure-adjusted luminance, with bilinear HDR samples along
+// the edge. MSAA modes retain their hardware color resolve.
+float AALuminance(float3 hdr)
+{
+    float luma = max(0.0f,dot(hdr,float3(0.2126f,0.7152f,0.0722f)))*exp2(DisplayOptions.x);
+    return luma/(1.0f+luma);
+}
+float3 AARead(int2 p,int2 first,int2 last)
+{
+    return SceneHDR.Load(int3(clamp(p,first,last),0)).rgb;
+}
+float3 AABilinear(float2 p,int2 first,int2 last)
+{
+    int2 q=int2(floor(p));
+    float2 f=frac(p);
+    return lerp(lerp(AARead(q,first,last),AARead(q+int2(1,0),first,last),f.x),
+                lerp(AARead(q+int2(0,1),first,last),AARead(q+int2(1,1),first,last),f.x),f.y);
+}
+float3 SpatialEdgeAA(int2 p,float3 center,int2 first,int2 last)
+{
+    float nw=AALuminance(AARead(p+int2(-1,-1),first,last));
+    float ne=AALuminance(AARead(p+int2(1,-1),first,last));
+    float sw=AALuminance(AARead(p+int2(-1,1),first,last));
+    float se=AALuminance(AARead(p+int2(1,1),first,last));
+    float m=AALuminance(center);
+    float lo=min(m,min(min(nw,ne),min(sw,se)));
+    float hi=max(m,max(max(nw,ne),max(sw,se)));
+    if(hi-lo<max(0.035f,hi*0.125f)) return center;
+    float2 dir=float2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));
+    float reduce=max((nw+ne+sw+se)*0.03125f,0.008f);
+    dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+reduce),-2.0f,2.0f);
+    float3 a=AABilinear(float2(p)-dir*0.25f,first,last);
+    float3 b=AABilinear(float2(p)+dir*0.25f,first,last);
+    float3 filtered=(a+b)*0.5f;
+    float l=AALuminance(filtered);
+    return (l<lo || l>hi) ? center : lerp(center,filtered,0.75f);
+}
+
 float4 DisplayScene(SkyVertex input, bool multisampled)
 {
     float3 hdr = SceneHDR.Load(int3(int2(input.position.xy), 0)).rgb;
     int2 first = int2(DisplayViewport.xy), last = first+int2(DisplayViewport.zw)-1;
     float4 surface = ReadGeometry(int2(input.position.xy),multisampled);
+    float coverageConfidence = GeometryCoverage(int2(input.position.xy),multisampled,surface);
+    if (!multisampled) hdr = SpatialEdgeAA(int2(input.position.xy),hdr,first,last);
     if (DisplayEffects.y>0 && surface.w<1) {
         float3 world = WorldFromDepth(input.position.xy,surface.w);
         float4 previous = mul(float4(world,1),PreviousViewProjection);
@@ -855,14 +887,15 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     }
     float3 bounce;
     float occlusion = ContactOcclusion(input.position.xy, multisampled, bounce);
-    hdr = hdr * (1.0f - occlusion * DisplayOptions.z) + bounce * saturate(hdr) * 0.45f;
-    if (DisplayOptions.w > 0.5f) {
+    hdr = hdr * (1.0f - occlusion * DisplayOptions.z * coverageConfidence)
+        + bounce * saturate(hdr) * (0.45f * coverageConfidence);
+    if (DisplayStyle() > 0.5f) {
         const float4 reflection = TraceGlossySurface(input.position.xy, multisampled);
-        hdr = lerp(hdr, reflection.rgb, reflection.a * (DisplayOptions.w > 2.5f ? 0.12f : 1.0f));
+        hdr = lerp(hdr, reflection.rgb, reflection.a * coverageConfidence * (DisplayStyle() > 2.5f ? 0.12f : 1.0f));
     }
     if(DisplayEffects.x>0) {
         float3 glow=0;
-        float cinematic = DisplayOptions.w > 2.5f ? 0.0f : saturate(DisplayOptions.w - 1.0f);
+        float cinematic = DisplayStyle() > 2.5f ? 0.0f : saturate(DisplayStyle() - 1.0f);
         float totalWeight=0;
         [unroll] for(int i=0;i<24;i++) {
             float angle=i*2.399963f;
@@ -884,8 +917,8 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     // Keep the target car sharp while giving distant parts of the camera view
     // a restrained optical defocus. Depth boundaries are excluded to prevent
     // foreground/background color bleeding at silhouettes.
-    const bool palmShowcase = DisplayOptions.w > 2.5f;
-    bool cameraEffects = DisplayOptions.w > 1.5f && !palmShowcase;
+    const bool palmShowcase = DisplayStyle() > 2.5f;
+    bool cameraEffects = DisplayStyle() > 1.5f && !palmShowcase;
     const float focusDistance = palmShowcase ? 9.0f : 8.5f;
     const float focusRange = palmShowcase ? 24.0f : 12.0f;
     const float maximumDefocus = palmShowcase ? 2.0f : 4.5f;
@@ -953,7 +986,7 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     float3 neutral=float3(1,.9965,.9806);
     float3 balance=neutral/illuminant;
     balance/=max(dot(balance,float3(.2126,.7152,.0722)),.001);
-    float3 color = FilmicDisplayColor(hdr * balance * exposure);
+    float3 color = DisplayTransform(hdr * balance * exposure);
     if (cameraEffects) {
         float edge = saturate(length(lensOffset) * 0.94f);
         float caPixels = 0.00015f * DisplayViewport.z * edge;
@@ -961,8 +994,8 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
             float2 radial = normalize(lensOffset + 1e-5f) * caPixels;
             int2 redPixel = clamp(int2(input.position.xy + radial), first, last);
             int2 bluePixel = clamp(int2(input.position.xy - radial), first, last);
-            color.r = lerp(color.r, FilmicDisplayColor(SceneHDR.Load(int3(redPixel, 0)).rgb * exposure).r, 0.50f);
-            color.b = lerp(color.b, FilmicDisplayColor(SceneHDR.Load(int3(bluePixel, 0)).rgb * exposure).b, 0.50f);
+            color.r = lerp(color.r, DisplayTransform(SceneHDR.Load(int3(redPixel, 0)).rgb * balance * exposure).r, 0.50f);
+            color.b = lerp(color.b, DisplayTransform(SceneHDR.Load(int3(bluePixel, 0)).rgb * balance * exposure).b, 0.50f);
         }
         float vignette = 1.0f - 0.20f * smoothstep(0.20f, 0.92f, dot(lensOffset, lensOffset));
         color *= vignette;
@@ -1066,15 +1099,32 @@ float WaterSkyVisibility(float3 world, float3 ray)
 }
 
 #include "FilamentPBR.hlsli"
-float3 HeadlightRadiance(float4 lamp, float3 worldPosition, float3 n, float3 v,
-    float3 diffuse, float3 f0, float roughness)
+// Attenuate the base at each light direction before adding the coat lobe.
+float CoatLightTransmission(float3 v, float3 l, float strength)
+{
+    float3 sum = v + l;
+    float3 h = sum * rsqrt(max(dot(sum,sum), 1e-8));
+    return 1.0f - strength * F_Schlick(0.04f.xxx, saturate(dot(v,h))).r;
+}
+float3 LayeredDirectLight(float3 n, float3 coatNormal, float3 v, float3 l,
+    float3 diffuse, float3 f0, float roughness, float coatRoughness, float strength, float radius)
+{
+    float3 base = FilamentSurfaceLobe(n,v,l,diffuse,f0,roughness,radius);
+    if (strength <= 0.0f) return base;
+    return base * CoatLightTransmission(v,l,strength)
+         + strength * FilamentCoatLobe(coatNormal,v,l,coatRoughness);
+}
+float3 HeadlightRadiance(float4 lamp, float3 worldPosition, float3 n, float3 coatNormal, float3 v,
+    float3 diffuse, float3 f0, float roughness, float coatRoughness, float coatStrength)
 {
     float3 toLamp = lamp.xyz - worldPosition;
-    float distanceSquared = max(dot(toLamp, toLamp), 0.12f);
-    float3 l = toLamp * rsqrt(distanceSquared);
+    float rawDistanceSquared = dot(toLamp,toLamp);
+    if (rawDistanceSquared <= 1e-8f) return 0;
+    float distanceSquared = max(rawDistanceSquared, 0.12f);
+    float3 l = toLamp * rsqrt(rawDistanceSquared);
     float alignment = dot(-l, HeadlightDirection.xyz);
     float cone = smoothstep(0.82f, 0.97f, alignment);
-    return FilamentSurfaceLobe(n, v, l, diffuse, f0, roughness, 0.015f)
+    return LayeredDirectLight(n,coatNormal,v,l,diffuse,f0,roughness,coatRoughness,coatStrength,0.015f)
         * float3(1.0f, 0.79f, 0.56f) * (lamp.w * cone / distanceSquared);
 }
 
@@ -1382,19 +1432,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         }
     }
     packedPbr.r *= saturate(PbrControls.y);
-    float3 normalDx = ddx(n), normalDy = ddy(n);
-    roughness = FilterSurfaceRoughness(roughness,normalDx,normalDy);
-    // Screen-space specular anti-aliasing: when the reflected direction moves
-    // quickly inside a pixel (thin chrome trim, tight wheel-arch lips) widen
-    // the lobe so the sun reflection cannot break into single-pixel fireflies.
-    {
-        const float3 viewDir = normalize(CameraPosition.xyz - input.WorldPos);
-        const float3 reflected = reflect(-viewDir, n);
-        const float3 reflectedDx = ddx(reflected), reflectedDy = ddy(reflected);
-        const float variance = 0.12f * (dot(reflectedDx,reflectedDx) + dot(reflectedDy,reflectedDy));
-        roughness = sqrt(saturate(roughness * roughness + min(variance, 0.12f)));
-    }
-    roughness = max(roughness, 0.035f);
+    // Filter the final shading normal after procedural surface perturbations.
     float2 asphaltUV = input.WorldPos.xz * max(SurfaceControls.z, 0.01f) * 0.42f;
     float footprint = max(length(ddx(asphaltUV)), length(ddy(asphaltUV)));
     if (SurfaceControls.x < -1.5f) {
@@ -1474,6 +1512,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         }
     }
     float3 v = normalize(CameraPosition.xyz - input.WorldPos * CameraPosition.w);
+    roughness = FilterSurfaceRoughness(roughness,ddx(n),ddy(n));
+    float3 reflected = reflect(-v,n);
+    float3 reflectedDx = ddx(reflected), reflectedDy = ddy(reflected);
+    float specVariance = min(0.12f,0.12f*(dot(reflectedDx,reflectedDx)+dot(reflectedDy,reflectedDy)));
+    roughness = max(0.035f,sqrt(saturate(roughness*roughness+specVariance)));
     float3 l = -LightDir.xyz;
     float nDotV = saturate(dot(n, v));
     float nDotL = saturate(dot(n, l));
@@ -1484,26 +1527,37 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     f0=lerp(f0,coatedF0,saturate(Finish.y));
     bool thinLeaf = Foliage.y > 0 && (((uint)MaterialFlags.x & 1u) != 0);
     float geometricNoL = dot(geometricNormal, l);
-    float shadow = SampleShadow(input.WorldPos, worldDx, worldDy, thinLeaf ? abs(geometricNoL) : saturate(geometricNoL));
+    float3 receiverNormal = thinLeaf && geometricNoL<0.0f ? -geometricNormal : geometricNormal;
+    float shadow = SampleShadow(input.WorldPos, worldDx, worldDy, receiverNormal, thinLeaf ? abs(geometricNoL) : saturate(geometricNoL));
 #if USE_INLINE_DXR
-    if (MaterialAtlas.y && nDotL>0) {
+    // CSM owns the long-distance sun visibility. DXR adds only short contact
+    // occlusion and never multiplies two full-strength sun shadow solutions.
+    if (ShadowCameraPosition.w>0.5f && MaterialAtlas.y && nDotL>0 && shadow>0.01f && dot(faceNormal,l)>0) {
         uint blocker; float distance;
-        if (TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,l),l,120,blocker,distance))
-            shadow *= smoothstep(0,0.45f,distance)*0.2f;
+        if (TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,l),l,0.60f,blocker,distance)) {
+            float contact = smoothstep(0.012f,0.035f,distance) * (1.0f-smoothstep(0.12f,0.60f,distance));
+            shadow = min(shadow, 1.0f-contact);
+        }
     }
 #endif
     float3 radiance = SrgbToLinear(saturate(LightColor.rgb)) * LightColor.a;
     float altitudeKm = Material.z + input.WorldPos.y * 0.001f;
-    float3 sunlight = SunTransmittance(ObserverInAtmosphere(altitudeKm), l);
+    const bool studio = EnvironmentControls.w > 0.5f;
+    const bool physicalAtmosphere=AtmosphereControls.x>0.5f;
+    float3 sunlight = studio ? 1.0f.xxx : physicalAtmosphere ?
+        SzAtmoSunT(SZ_R+altitudeKm,l.y) : SunTransmittance(ObserverInAtmosphere(altitudeKm), l);
     // Keep golden-hour low-elevation sunbeams rich and luminous instead of crushing
     // blue/green channels at grazing horizon angles.
-    sunlight = max(sunlight, float3(0.32f, 0.26f, 0.20f) * saturate(l.y * 6.0f + 0.45f));
+    if (!physicalAtmosphere && Corrosion.y > 0.5f && EnvironmentControls.w < 0.0f)
+        sunlight = max(sunlight, float3(0.32f, 0.26f, 0.20f) * saturate(l.y * 6.0f + 0.45f));
     float3 directLight = radiance * sunlight * shadow;
-    float3 direct = FilamentSurfaceLobe(n, v, l, baseColor * (1.0f - metallic), f0, roughness, LightDir.w)
-        * directLight;
-
-    const float coatRoughness = FilterSurfaceRoughness(clamp(Finish.z, 0.042f, 1.0f), normalDx, normalDy, kCoatVarianceCap);
-    float3 localCoat = 0;
+    const float coatStrength = saturate(Finish.y) * (1.0f - saturate(rust));
+    float coatRoughness = FilterSurfaceRoughness(clamp(Finish.z, 0.042f, 1.0f), ddx(coatNormal), ddy(coatNormal), kCoatVarianceCap);
+    float3 coatRay = reflect(-v,coatNormal);
+    float3 coatRayDx = ddx(coatRay), coatRayDy = ddy(coatRay);
+    float coatVariance = min(0.035f,0.06f*(dot(coatRayDx,coatRayDx)+dot(coatRayDy,coatRayDy)));
+    coatRoughness = sqrt(saturate(coatRoughness*coatRoughness+coatVariance));
+    float3 direct = LayeredDirectLight(n,coatNormal,v,l,baseColor*(1.0f-metallic),f0,roughness,coatRoughness,coatStrength,LightDir.w) * directLight;
     [loop] for(uint k=0;k<MaterialAtlas.z;k++) {
         float3 offset=PointPositions[k].xyz-input.WorldPos;
         float d2=max(dot(offset,offset),0.001f);
@@ -1523,18 +1577,16 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         if(attenuation <= 0 || (!thinLeaf && dot(n,toLight)<=0)) continue;
 #if USE_INLINE_DXR
         uint blocker; float distance;
-        if(MaterialAtlas.y && TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,toLight),toLight,max(0.003f,sqrt(d2)-0.006f),blocker,distance)) continue;
+        if(ShadowCameraPosition.w>0.5f && MaterialAtlas.y && TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,toLight),toLight,max(0.003f,sqrt(d2)-0.006f),blocker,distance)) continue;
 #endif
         float3 pointRadiance = SrgbToLinear(PointColors[k].rgb)*attenuation;
-        direct += FilamentSurfaceLobe(n,v,toLight,baseColor*(1-metallic),f0,roughness,0.005f)*pointRadiance;
-        if (thinLeaf) direct += Foliage.y * baseColor * pointRadiance * LeafScattering(n,v,toLight);
-        if (Finish.y > 0)
-            localCoat += FilamentCoatLobe(coatNormal,v,toLight,coatRoughness)*pointRadiance;
+        direct += LayeredDirectLight(n,coatNormal,v,toLight,baseColor*(1-metallic),f0,roughness,coatRoughness,coatStrength,0.005f)*pointRadiance;
+        if (thinLeaf) direct += Foliage.y * baseColor * pointRadiance * LeafScattering(n,v,toLight) * CoatLightTransmission(v,toLight,coatStrength);
     }
     if (HeadlightLeft.w > 0.0f) {
         float3 diffuse = baseColor * (1.0f - metallic);
-        direct += HeadlightRadiance(HeadlightLeft, input.WorldPos, n, v, diffuse, f0, roughness);
-        direct += HeadlightRadiance(HeadlightRight, input.WorldPos, n, v, diffuse, f0, roughness);
+        direct += HeadlightRadiance(HeadlightLeft, input.WorldPos, n, coatNormal, v, diffuse, f0, roughness, coatRoughness, coatStrength);
+        direct += HeadlightRadiance(HeadlightRight, input.WorldPos, n, coatNormal, v, diffuse, f0, roughness, coatRoughness, coatStrength);
     }
 
     // Analytic sky and ground fill for the demo's untextured materials.
@@ -1545,10 +1597,10 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     const float3 skyScale = saturate(radiance) * TwilightWeight(l.y);
     const uint panorama = (uint)ShadowCameraForward.w;
     const float3 reflection = FilamentReflectedVector(n,v,roughness);
-    float3 reflectedSky = panorama
-        ? DaylightEnvironment(reflection, roughness, panorama)
+    float3 reflectedSky = physicalAtmosphere ? SzAtmoSpec(reflection,roughness)*radiance*EnvironmentControls.y :
+        panorama ? DaylightEnvironment(reflection, roughness, panorama)
         : SkyRadiance(reflection, l, radiance, 0, roughness, altitudeKm, Material.w, RenderOptions);
-    if (panorama && (Finish.y > 0 || metallic > 0.5f))
+    if (!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w < 0.0f && (Finish.y > 0 || metallic > 0.5f))
         reflectedSky = ParkingReflection(input.WorldPos, reflection, roughness, panorama, l, radiance, reflectedSky);
     float3 localReflection = 0;
     float localWeight = 0;
@@ -1559,7 +1611,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float cone=Finish.y>0.1f ? Finish.z*Finish.z : roughness*roughness;
         cone=clamp(cone,0.004f,0.18f);
         int taps=RenderOptions.y<0.5f ? 1 : RenderOptions.y<1.5f ? 4 : 8;
-        float3 fill=panorama ? DaylightIrradiance(n,panorama,Corrosion.y>0.5f) : sky*skyScale;
+        float3 fill=physicalAtmosphere ? SzAtmoDiffuse(n)*radiance*EnvironmentControls.y :
+            panorama ? DaylightIrradiance(n,panorama,Corrosion.y>0.5f) : sky*skyScale;
         [loop] for(int tap=0;tap<taps;tap++) {
             float angle=tap*2.399963f;
             float radius=taps==1 ? 0 : cone*sqrt((tap+0.5f)/taps);
@@ -1583,7 +1636,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 environmentFresnel = lerp(f0, grazing, pow(1.0f - nDotV, 5.0f));
     diffuseFill *= 1.0f - environmentFresnel;
     float3 specularFill = lerp(reflectedSky,skyTint,roughness*roughness) * environmentFresnel;
-    if (panorama) {
+    if (physicalAtmosphere) {
+        diffuseFill=baseColor*(1.0f-metallic)*(1.0f-environmentFresnel)
+            *SzAtmoDiffuse(n)*radiance*EnvironmentControls.y;
+        specularFill=reflectedSky*FilamentEnvironmentWeight(f0,roughness,nDotV);
+    } else if (panorama) {
         diffuseFill = baseColor * (1.0f - metallic) * (1.0f - environmentFresnel)
             * DaylightIrradiance(n, panorama, Corrosion.y>0.5f) * kSkyDiffuseScale;
         // Split-sum environment BRDF approximation for GGX (Lazarov).
@@ -1598,7 +1655,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             specularFill *= underCar;
         }
     }
-    if (softParkingLight) {
+    // The old hand-tuned parking fill is retained only for the legacy A/B mode.
+    if (!physicalAtmosphere && softParkingLight && EnvironmentControls.w < 0.0f) {
         float skyExposure = saturate(n.y * 0.5f + 0.5f);
         float3 skylight = lerp(float3(.12,.099,.086),float3(.34,.35,.38),skyExposure);
         if (Corrosion.y > 0.5f) {
@@ -1627,36 +1685,30 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     }
     float3 transmitted = Foliage.y * baseColor * directLight * transmission;
     if (thinLeaf) {
-        float3 oppositeSky = panorama ? DaylightIrradiance(-n, panorama, Corrosion.y>0.5f) * kSkyDiffuseScale
+        float3 oppositeSky = physicalAtmosphere ? SzAtmoDiffuse(-n)*radiance*EnvironmentControls.y :
+            panorama ? DaylightIrradiance(-n, panorama, Corrosion.y>0.5f) * kSkyDiffuseScale
                                       : max(GetSkySHDiffuse(-n.xzy), 0.0f) * skyScale;
         transmitted += Foliage.y * baseColor * packedPbr.r * oppositeSky;
     }
-    if (((uint)MaterialFlags.x & 16u) != 0) diffuseFill = max(diffuseFill, baseColor * float3(.25,.27,.30));
+    if (!physicalAtmosphere && ((uint)MaterialFlags.x & 16u) != 0) diffuseFill = max(diffuseFill, baseColor * float3(.25,.27,.30));
     float3 linearColor = direct + transmitted + packedPbr.r * diffuseFill
         + specularFill * FilamentSpecularAO(nDotV, packedPbr.r, roughness);
-    if (Finish.y > 0.0f) {
-        // Filament layered clear coat with IOR 1.5 and geometric top normal.
-        // for direct light and nDotV Fresnel for indirect environment reflections.
-        float coatStrength = saturate(Finish.y) * (1.0f - rust);
-        float3 halfSum = v + l;
-        float3 halfVec = halfSum * rsqrt(max(dot(halfSum,halfSum),1e-8));
-        float vDotH = saturate(dot(v, halfVec));
-        float coatDirectFresnel = F_Schlick(0.04f.xxx, vDotH).r;
+    if (coatStrength > 0.0f) {
+        // Direct lighting is already layered per light. Evaluate the coat's
+        // environment independently of the base normal and reflection ray.
         float coatNoV = max(saturate(dot(coatNormal,v)),0.0001);
         float coatFresnel = F_Schlick(0.04f.xxx, coatNoV).r;
         float3 coatReflection = reflect(-v,coatNormal);
-        float3 coatDirect = FilamentSurfaceLobe(n, v, l, 0, 0.04f.xxx, coatRoughness, LightDir.w) * directLight;
-        float3 coatEnvironment = (panorama ? DaylightEnvironment(coatReflection, coatRoughness, panorama) :
-            SkyRadiance(reflection, l, radiance, 0, coatRoughness, altitudeKm, Material.w, RenderOptions));
-        if (panorama) coatEnvironment = ParkingReflection(input.WorldPos, reflection, coatRoughness, panorama, l, radiance, coatEnvironment);
-        coatEnvironment = lerp(coatEnvironment, localReflection, localWeight * 0.72f);
-        coatDirect = FilamentCoatLobe(coatNormal, v, l, coatRoughness) * directLight;
-        float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV, packedPbr.r, coatRoughness);
-        float coatDirectTransmit = 1.0f - coatStrength * coatDirectFresnel;
+        float3 coatEnvironment = physicalAtmosphere ? SzAtmoSpec(coatReflection,coatRoughness)*radiance*EnvironmentControls.y :
+            panorama ? DaylightEnvironment(coatReflection,coatRoughness,panorama) :
+            SkyRadiance(coatReflection,l,radiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions);
+        if (!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w < 0.0f) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
+        // Base-layer local DXR samples are not valid for a different coat normal.
+        float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV,packedPbr.r,coatRoughness);
         float coatIndirectTransmit = 1.0f - coatStrength * coatFresnel;
-        linearColor = (direct + transmitted) * coatDirectTransmit
+        linearColor = direct + transmitted * CoatLightTransmission(v,l,coatStrength)
             + (packedPbr.r * diffuseFill + specularFill * FilamentSpecularAO(nDotV,packedPbr.r,roughness)) * coatIndirectTransmit
-            + (coatDirect + localCoat + coatIndirect) * coatStrength;
+            + coatIndirect * coatStrength;
     }
     if (panorama && puddleReflection > 0) {
         float skyVis = WaterSkyVisibility(input.WorldPos, reflection);
@@ -1665,14 +1717,6 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         waterSky = lerp(waterSky, localReflection, localWeight * 0.4f);
         linearColor = lerp(linearColor, (direct + diffuseFill) * 0.65f * (1-waterFresnel)
             + waterSky * waterFresnel, puddleReflection * skyVis);
-    }
-    // Golden-hour atmospheric aerial perspective for distant skyline and coastal geometry.
-    if (Corrosion.y > 0.5f && CameraPosition.w > 0.5f) {
-        float viewDist = length(CameraPosition.xyz - input.WorldPos);
-        float aerial = (1.0f - exp(-max(0.0f, viewDist - 14.0f) * 0.011f)) * 0.72f;
-        float3 horizonHaze = panorama ? DaylightEnvironment(normalize(input.WorldPos - CameraPosition.xyz), 0.25f, panorama)
-                                      : float3(0.75f, 0.48f, 0.28f) * saturate(radiance);
-        linearColor = lerp(linearColor, horizonHaze, aerial);
     }
     float opacity = Color.a < 1.0f ? Color.a * textureAlpha : 1.0f;
     float coverage = opacity;
@@ -1683,6 +1727,30 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         linearColor = (reflectedSky * fresnel + baseColor * diffuseFill * opacity) / max(coverage,0.001f);
     }
     linearColor += emission;
+    // Legacy HDR mode uses a clear-air, single-layer approximation instead
+    // of the former 0.011/m artistic fog (roughly 91 m extinction length).
+    // Apply atmospheric transport once, after the glass and emissive terms.
+    if (!physicalAtmosphere && Corrosion.y > 0.5f && CameraPosition.w > 0.5f) {
+        float3 delta=input.WorldPos-ShadowCameraPosition.xyz;
+        float distance=length(delta);
+        if(distance>0.01f) {
+            // Sea-level Rayleigh plus aerosol extinction in inverse kilometres.
+            float3 extinction=float3(0.010242f,0.017998f,0.037540f);
+            float3 airT=exp(-extinction*(distance*0.001f));
+            float3 airL=panorama ? DaylightEnvironment(delta/distance,0.25f,panorama) :
+                SkyRadiance(delta/distance,l,radiance,0,0.25f,altitudeKm,Material.w,RenderOptions);
+            linearColor=linearColor*airT+max(airL,0.0f)*(1.0f-airT);
+        }
+    }
+    if(physicalAtmosphere) {
+        float3 delta=input.WorldPos-ShadowCameraPosition.xyz;
+        float distance=length(delta);
+        if(distance>0.01f){
+            float3 inscatter,transmittance;
+            SzAtmoAerial(delta/distance,distance*0.001f,inscatter,transmittance);
+            linearColor=linearColor*transmittance+inscatter*radiance;
+        }
+    }
     if (Color.a < 1.0f && RenderOptions.w <= 1.0f) {
         // Ordered coverage for alpha-tested glass when MSAA is disabled.
         uint2 pixel = uint2(input.Position.xy);
@@ -1697,7 +1765,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float metalGloss = metallic * (1.0f-smoothstep(0.25f,0.65f,roughness));
     float reflectivity = max(max(polish,puddleReflection),metalGloss) * (1-localWeight);
     float rayRoughness = puddleReflection > polish && puddleReflection > metalGloss ? 0.045f :
-        polish >= metalGloss ? Finish.z : roughness;
+        polish >= metalGloss ? coatRoughness : roughness;
     uint packed = reflectivity > 0 ? ((uint)round(saturate(rayRoughness)*63) << 8u) |
         (uint)round(saturate(reflectivity)*255) : 0u;
     output.Geometry = float4(n * (1.0f+(float)packed),input.Position.z);

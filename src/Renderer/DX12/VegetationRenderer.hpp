@@ -7,6 +7,7 @@
 #include "Renderer/DX12/DX12Context.hpp"
 #include "Renderer/DX12/DX12ShaderCompiler.hpp"
 #include <glm/glm.hpp>
+#include "Renderer/DX12/SampledGraphicsPipeline.hpp"
 #include <vector>
 #include <string>
 
@@ -58,6 +59,7 @@ public:
 
     bool Init(ID3D12Device* device, ID3D12RootSignature* /*rootSig_unused*/, UINT sampleCount);
     void Shutdown();
+    void SelectSampleCount(UINT count) { m_TreePSO.Select(count); m_GrassPSO.Select(count); }
 
     void AddTree(const TreeInstance& tree) { m_Trees.push_back(tree); m_Dirty = true; }
     void AddGrass(const GrassInstance& g)  { m_Grass.push_back(g);   m_Dirty = true; }
@@ -87,8 +89,8 @@ private:
     void UploadVegCB(float time, const glm::mat4& viewProj = glm::mat4(1.0f));
 
     // PSO
-    ComPtr<ID3D12PipelineState> m_TreePSO;
-    ComPtr<ID3D12PipelineState> m_GrassPSO;
+    SampledGraphicsPipeline m_TreePSO;
+    SampledGraphicsPipeline m_GrassPSO;
     ComPtr<ID3D12PipelineState> m_BillboardPSO;
 
     // Tree quad LOD0 mesh

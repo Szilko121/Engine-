@@ -104,6 +104,10 @@ void EditorApp::Initialize(const EditorOptions& o) {
     Logger::Get().SetFile(m_logFile);
     SZ_INFO("Editor", "SzEngine Next editor (F1) starting. Log: {}", m_logFile);
     m_vsync = o.vsync;
+    m_automationRun = o.maxFrames>=0 || !o.capturePath.empty();
+    m_ctx.physicalAtmosphere = o.atmosphereMode != 0;
+    m_ctx.sunElevationOverride = o.sunElevationOverride;
+    m_ctx.toneMapping = o.toneMapping >= 0 ? o.toneMapping : 1;
     m_ctx.nativeMsaa = o.msaa > 0 ? o.msaa : 4;
     m_ctx.nativeShadows = o.shadows;
     wchar_t modulePath[MAX_PATH]{};
@@ -184,7 +188,9 @@ void EditorApp::Initialize(const EditorOptions& o) {
     m_initialized = true;
         return;
     }
-    LoadPrefs();
+    if(!m_automationRun) LoadPrefs();
+    if (o.toneMapping >= 0) m_ctx.toneMapping = o.toneMapping;
+    if (o.atmosphereMode >= 0) m_ctx.physicalAtmosphere = o.atmosphereMode==1;
     const fs::path defaultProject=fs::path(SZ_EDITOR_DEFAULT_PROJECT)/"My Project";
     fs::path proj = !o.projectPath.empty() ? o.projectPath : (m_lastProjectPath.empty() ? fs::path() : PathFromUtf8(m_lastProjectPath));
     if (o.projectPath.empty() && !proj.empty()) {
@@ -256,7 +262,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
 void EditorApp::Shutdown() {
     if (!m_initialized) return;
     m_device->WaitIdle();
-    if (!m_playerBuild) {
+    if (!m_playerBuild && !m_automationRun) {
         m_imgui.SaveIni(GetUserDataDir() / "Current.ini");
         SavePrefs();
     }
@@ -307,6 +313,13 @@ void EditorApp::Frame(const fs::path& capture) {
 
     ID3D12GraphicsCommandList* cmd = m_device->Cmd();
     for (auto& r : m_ctx.viewRequests) {
+        r.view.physicalAtmosphere = m_ctx.physicalAtmosphere;
+        r.view.atmosphereRayleigh=m_ctx.atmosphereRayleigh;
+        r.view.atmosphereMie=m_ctx.atmosphereMie;
+        r.view.atmosphereOzone=m_ctx.atmosphereOzone;
+        r.view.atmosphereGround=m_ctx.atmosphereGround;
+        r.view.sunElevationOverride = m_ctx.sunElevationOverride;
+        r.view.toneMapping = m_ctx.toneMapping;
         r.view.lines = &r.lines;
         r.view.selected = r.useSelection ? &m_ctx.selection.ids : nullptr;
         m_renderer->Render(r.scene ? *r.scene : *m_ctx.scene, r.view, *r.target);
@@ -678,6 +691,35 @@ void EditorApp::MainMenu() {
         ImGui::MenuItem("Scripts (phase F7)", nullptr, false, false);
         ImGui::EndMenu();
     }
+    if (ImGui::BeginMenu("Rendering")) {
+        if (ImGui::BeginMenu("Atmosphere")) {
+            if(ImGui::MenuItem("Hillaire - Physical Sky",nullptr,c.physicalAtmosphere)) c.physicalAtmosphere=true;
+            if(ImGui::MenuItem("Legacy / HDR environment",nullptr,!c.physicalAtmosphere)) c.physicalAtmosphere=false;
+            ImGui::Separator();
+            bool overrideSun=c.sunElevationOverride>=-90.0f;
+            if(ImGui::Checkbox("Preview sun elevation",&overrideSun))
+                c.sunElevationOverride=overrideSun ? 15.0f : -999.0f;
+            if(overrideSun) ImGui::SliderFloat("Elevation (deg)",&c.sunElevationOverride,-18.0f,90.0f,"%.1f");
+            ImGui::TextDisabled("Off = scene Directional Light");
+            ImGui::Separator();
+            ImGui::SliderFloat("Rayleigh",&c.atmosphereRayleigh,0.0f,4.0f,"%.2f");
+            ImGui::SliderFloat("Mie / aerosols",&c.atmosphereMie,0.0f,8.0f,"%.2f");
+            ImGui::SliderFloat("Ozone",&c.atmosphereOzone,0.0f,4.0f,"%.2f");
+            ImGui::SliderFloat("Ground albedo",&c.atmosphereGround,0.0f,0.9f,"%.2f");
+            if(ImGui::MenuItem("Reset Earth atmosphere")){
+                c.atmosphereRayleigh=c.atmosphereMie=c.atmosphereOzone=1.0f;
+                c.atmosphereGround=0.18f;
+            }
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("Tone Mapping")) {
+            const char* modes[] = {"Legacy Filmic", "AgX Neutral", "AgX Punchy", "AgX Golden"};
+            for (int i=0;i<4;++i)
+                if (ImGui::MenuItem(modes[i],nullptr,c.toneMapping==i)) c.toneMapping=i;
+            ImGui::EndMenu();
+        }
+        ImGui::EndMenu();
+    }
     if (ImGui::BeginMenu("Window")) {
         if (ImGui::BeginMenu("General")) { for (auto& p : m_panels) ImGui::MenuItem(p->Title(), nullptr, &p->open); ImGui::EndMenu(); }
         ImGui::MenuItem("Rendering (phase F3+)", nullptr, false, false);
@@ -893,8 +935,8 @@ void EditorApp::ExportWindows(bool launch) {
         const auto assetsRoot = m_ctx.project.root/"Assets";
         for (const auto& entry : fs::recursive_directory_iterator(assetsRoot)) {
             if (!entry.is_regular_file() || (entry.path().extension() != ".mat" && entry.path().extension() != ".szmesh")) continue;
-            const auto relative = entry.path().lexically_relative(assetsRoot);
-            const auto destination = fs::path("SzData/Assets")/relative;
+            const auto assetRelative = entry.path().lexically_relative(assetsRoot);
+            const auto destination = fs::path("SzData/Assets")/assetRelative;
             fs::create_directories((staging/destination).parent_path());
             copy(entry.path(),destination);
         }
@@ -1038,9 +1080,17 @@ void EditorApp::LoadPrefs() {
     if (!j) { SZ_WARN("Editor", "editor_prefs.json is corrupt and was ignored: {}", j.error()); return; }
     m_lastProjectPath = j.value().Get("lastProject").AsString();
     if (j.value().Find("vsync")) m_vsync = j.value().Get("vsync").AsBool(true);
+    m_ctx.toneMapping = std::clamp(j.value().Get("toneMapping").AsInt(1),0,3);
+    m_ctx.physicalAtmosphere = j.value().Get("physicalAtmosphere").AsBool(true);
+    m_ctx.atmosphereRayleigh=std::clamp(float(j.value().Get("atmosphereRayleigh").AsNumber(1.0)),0.0f,4.0f);
+    m_ctx.atmosphereMie=std::clamp(float(j.value().Get("atmosphereMie").AsNumber(1.0)),0.0f,8.0f);
+    m_ctx.atmosphereOzone=std::clamp(float(j.value().Get("atmosphereOzone").AsNumber(1.0)),0.0f,4.0f);
+    m_ctx.atmosphereGround=std::clamp(float(j.value().Get("atmosphereGround").AsNumber(0.18)),0.0f,0.9f);
 }
 void EditorApp::SavePrefs() const {
-    Json j = Json::MakeObject(); j.Set("lastProject", m_lastProjectPath); j.Set("vsync", m_vsync);
+    Json j = Json::MakeObject(); j.Set("lastProject", m_lastProjectPath); j.Set("vsync", m_vsync); j.Set("toneMapping", m_ctx.toneMapping); j.Set("physicalAtmosphere", m_ctx.physicalAtmosphere);
+    j.Set("atmosphereRayleigh",m_ctx.atmosphereRayleigh);j.Set("atmosphereMie",m_ctx.atmosphereMie);
+    j.Set("atmosphereOzone",m_ctx.atmosphereOzone);j.Set("atmosphereGround",m_ctx.atmosphereGround);
     WriteTextFileAtomic(GetUserDataDir() / "editor_prefs.json", j.Dump(2));
 }
 } // namespace sz::editor

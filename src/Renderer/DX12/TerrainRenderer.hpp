@@ -7,6 +7,7 @@
 #include "Renderer/DX12/DX12Context.hpp"
 #include "Renderer/DX12/DX12ShaderCompiler.hpp"
 #include <glm/glm.hpp>
+#include "Renderer/DX12/SampledGraphicsPipeline.hpp"
 #include <vector>
 #include <array>
 #include <functional>
@@ -56,6 +57,7 @@ public:
     bool Init(ID3D12Device* device, ID3D12GraphicsCommandList* cmdList,
               ID3D12RootSignature* rootSig, UINT sampleCount);
     void Shutdown();
+    void SelectSampleCount(UINT count) { m_TerrainPSO.Select(count); }
 
     // Procedurális heightmap generálás
     void GenerateHeightmap(UINT resolution = 1024,
@@ -87,7 +89,7 @@ private:
     void UploadTerrainCB(const glm::mat4& viewProj = glm::mat4(1.0f));
 
     // PSO (Hull+Domain shader tesszellálással)
-    ComPtr<ID3D12PipelineState> m_TerrainPSO;
+    SampledGraphicsPipeline m_TerrainPSO;
     ComPtr<ID3D12PipelineState> m_TerrainWirePSO;
     ComPtr<ID3D12PipelineState> m_TerrainShadowPSO;
 

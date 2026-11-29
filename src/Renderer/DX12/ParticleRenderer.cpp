@@ -153,7 +153,7 @@ bool ParticleRenderer::CreateRootSignatureAndPSOs(ID3D12Device* device, UINT sam
             desc.SampleDesc.Count   = sampleCount;
             desc.SampleDesc.Quality = 0;
 
-            device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&m_RainPSO));
+            if(FAILED(m_RainPSO.Create(device,desc))) return false;
         }
     }
 
@@ -190,7 +190,7 @@ bool ParticleRenderer::CreateRootSignatureAndPSOs(ID3D12Device* device, UINT sam
             desc.SampleDesc.Count = sampleCount;
             desc.SampleDesc.Quality = 0;
 
-            device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&m_SmokePSO));
+            if(FAILED(m_SmokePSO.Create(device,desc))) return false;
         }
     }
 
@@ -228,7 +228,7 @@ bool ParticleRenderer::CreateRootSignatureAndPSOs(ID3D12Device* device, UINT sam
             desc.SampleDesc.Count = sampleCount;
             desc.SampleDesc.Quality = 0;
 
-            device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&m_SparkPSO));
+            if(FAILED(m_SparkPSO.Create(device,desc))) return false;
         }
     }
 

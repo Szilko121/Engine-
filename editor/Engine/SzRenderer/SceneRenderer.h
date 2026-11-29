@@ -27,6 +27,10 @@ struct RenderView {
     Mat4 view = Mat4::Identity(), proj = Mat4::Identity();
     Vec3 cameraPos{};
     bool wireframe = false;
+    bool physicalAtmosphere = true;
+    float atmosphereRayleigh=1.0f, atmosphereMie=1.0f, atmosphereOzone=1.0f, atmosphereGround=0.18f;
+    float sunElevationOverride = -999.0f;
+    int toneMapping = 1;                                // 0=Legacy, 1=AgX Neutral, 2=Punchy, 3=Golden
     int msaa = 4;                                       // native viewport MSAA (1/2/4/8)
     bool shadows = true;                                // native shadow cascade pass
     const std::vector<u64>* selected = nullptr;          // object ids drawn with a highlight overlay
@@ -45,8 +49,11 @@ public:
     ViewTarget& AcquireTarget(u32 viewId, UINT width, UINT height);
     void Render(const Scene& scene, const RenderView& view, ViewTarget& target);   // records into Device::Cmd()
     void SetProjectRoot(const fs::path& root) { m_projectRoot = root; m_bmwSlots.clear(); m_projectMaterials.clear(); m_projectMeshes.clear(); }
-    struct BMWSlot { unsigned parts; std::string name, path; int material; };
+    struct BMWSlot { unsigned parts; std::string name, path; int material; bool bodyPaint = false; };
     const std::vector<BMWSlot>& BMWSlots();
+    // Resolve exactly the same slot paths for the renderer and the Inspector.
+    std::vector<BMWSlot> BMWSlotsFor(const std::string& sceneName, const std::string& paintOverride = {});
+    static std::vector<BMWSlot> ApplyBMWPaintOverride(std::vector<BMWSlot> slots, const std::string& sceneName, const std::string& paintOverride);
     void ReloadBMWMaterial(const std::string& path);
     const std::vector<Vec3>& BMWPreview(int part) const { return m_bmwPreview.at(part); }
     const std::vector<Vec3>& MeshPreview(const MeshFilter& mesh) const;

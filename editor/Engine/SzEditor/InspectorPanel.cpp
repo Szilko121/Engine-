@@ -156,8 +156,10 @@ void InspectorPanel::DrawProperty(EditorContext& c, GameObject* o, int ci, Compo
             std::string inherited = "Alapértelmezett felület";
             if (const auto* surface = o->Get<NativeSurface>(); c.renderer && surface && surface->enabled && surface->mesh == NativeMesh::BMW) {
                 size_t count = 0;
-                for (const auto& slot : c.renderer->BMWSlots()) {
+                const bool body = surface->carPart==1 || surface->carPart==0;
+                for (const auto& slot : c.renderer->BMWSlotsFor(c.scene->name)) {
                     if (surface->carPart > 0 && surface->carPart <= 8 && !(slot.parts & (1u << (surface->carPart-1)))) continue;
+                    if (body && !slot.bodyPaint) continue;
                     if (!count++) inherited = slot.name;
                 }
                 if (count > 1) inherited += " (+" + std::to_string(count-1) + ")";
@@ -776,24 +778,31 @@ void InspectorPanel::OnGui(EditorContext& c) {
         ImGui::Spacing();
     }
     ImGui::Separator();
-    struct SharedMaterial { std::string path, name; std::vector<std::string> users; };
+    struct SharedMaterial { std::string path, name; std::vector<std::string> users; bool bodyPaint=false; };
     std::vector<SharedMaterial> materials;
     const auto collect = [&](auto&& self, GameObject* node) -> void {
-        const auto add = [&](const std::string& path, const std::string& name) {
+        const auto add = [&](const std::string& path, const std::string& name, bool bodyPaint=false) {
             auto found=std::find_if(materials.begin(),materials.end(),[&](const SharedMaterial& material){return material.path==path;});
-            if (found==materials.end()) { materials.push_back({path,name,{node->name}}); }
-            else if (std::find(found->users.begin(),found->users.end(),node->name)==found->users.end()) found->users.push_back(node->name);
+            if (found==materials.end()) { materials.push_back({path,name,{node->name},bodyPaint}); }
+            else {
+                found->bodyPaint |= bodyPaint;
+                if (std::find(found->users.begin(),found->users.end(),node->name)==found->users.end()) found->users.push_back(node->name);
+            }
         };
         if (const auto* renderer=node->Get<MeshRenderer>()) {
-            if (!renderer->materialAsset.empty()) add(renderer->materialAsset,PathToUtf8(PathFromUtf8(renderer->materialAsset).stem()));
-            else if (const auto* surf=node->Get<NativeSurface>(); c.renderer && surf && surf->enabled && surf->mesh==NativeMesh::BMW) {
-                for (const auto& slot : c.renderer->BMWSlots())
-                    if (surf->carPart < 1 || surf->carPart > 8 || (slot.parts & (1u << (surf->carPart-1)))) add(slot.path,slot.name);
+            if (const auto* surf=node->Get<NativeSurface>(); c.renderer && surf && surf->enabled && surf->mesh==NativeMesh::BMW) {
+                const bool body=surf->carPart==1 || surf->carPart==0;
+                for (const auto& slot : c.renderer->BMWSlotsFor(c.scene->name,body ? renderer->materialAsset : std::string{}))
+                    if (surf->carPart < 1 || surf->carPart > 8 || (slot.parts & (1u << (surf->carPart-1))))
+                        add(slot.path,slot.name,slot.bodyPaint);
+            } else if (!renderer->materialAsset.empty()) {
+                add(renderer->materialAsset,PathToUtf8(PathFromUtf8(renderer->materialAsset).stem()));
             }
         }
         for (auto* child:node->children) self(self,child);
     };
     collect(collect,o);
+    std::stable_partition(materials.begin(),materials.end(),[](const SharedMaterial& material){return material.bodyPaint;});
     bool showingMaterial = false;
     const std::string heading = "Anyagok (" + std::to_string(materials.size()) + ")###assignedMaterials";
     if (!materials.empty() && ImGui::CollapsingHeader(heading.c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -810,6 +819,7 @@ void InspectorPanel::OnGui(EditorContext& c) {
         }
         if (const auto* asset = c.assets.FindByPath(selected->path)) {
             ImGui::TextDisabled("%zu objektum használja", selected->users.size());
+            if (selected->bodyPaint) ImGui::TextUnformatted("Karosszéria fényezése / Paint Color");
             DrawMaterialAsset(c, *asset);
             showingMaterial = true;
         } else ImGui::TextDisabled("Hiányzó anyag: %s", selected->path.c_str());

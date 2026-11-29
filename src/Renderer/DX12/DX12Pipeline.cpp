@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <iostream>
 #include <cstring>
+#include <utility>
 
 namespace MyEngine
 {
@@ -26,30 +27,12 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
 
     m_SceneGeometryRegister = sampleCount > 1 ? 4 : 3;
 
-    // Hillaire LUT SRV descriptor table: 3 SRVs at t7, t8, t9
-    D3D12_DESCRIPTOR_RANGE hillaireRanges[3]{};
-    hillaireRanges[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-    hillaireRanges[0].NumDescriptors = 1;
-    hillaireRanges[0].BaseShaderRegister = 7;
-    hillaireRanges[0].RegisterSpace = 0;
-    hillaireRanges[0].OffsetInDescriptorsFromTableStart = 0;
-    hillaireRanges[1].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-    hillaireRanges[1].NumDescriptors = 1;
-    hillaireRanges[1].BaseShaderRegister = 8;
-    hillaireRanges[1].RegisterSpace = 0;
-    hillaireRanges[1].OffsetInDescriptorsFromTableStart = 1;
-    hillaireRanges[2].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-    hillaireRanges[2].NumDescriptors = 1;
-    hillaireRanges[2].BaseShaderRegister = 9;
-    hillaireRanges[2].RegisterSpace = 0;
-    hillaireRanges[2].OffsetInDescriptorsFromTableStart = 2;
-
     D3D12_FEATURE_DATA_D3D12_OPTIONS5 caps{};
     D3D12_FEATURE_DATA_SHADER_MODEL model{D3D_SHADER_MODEL_6_5};
     SupportsTrace = SUCCEEDED(device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5,&caps,sizeof(caps))) &&
         caps.RaytracingTier >= D3D12_RAYTRACING_TIER_1_1 &&
         SUCCEEDED(device->CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL,&model,sizeof(model))) && model.HighestShaderModel >= D3D_SHADER_MODEL_6_5;
-    D3D12_ROOT_PARAMETER params[8]{};
+    D3D12_ROOT_PARAMETER params[7]{};
     params[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
     params[4].Descriptor.ShaderRegister = 5;
     params[4].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
@@ -70,16 +53,9 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     params[1].DescriptorTable.pDescriptorRanges = &range;
     params[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
-    // Hillaire LUT descriptor table (root slot 6)
-    params[6].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-    params[6].DescriptorTable.NumDescriptorRanges = 3;
-    params[6].DescriptorTable.pDescriptorRanges = hillaireRanges;
+    params[6].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
+    params[6].Descriptor.ShaderRegister = 10;
     params[6].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-
-    // Hillaire atmosphere constants CBV at b2 (root slot 7)
-    params[7].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
-    params[7].Descriptor.ShaderRegister = 2;
-    params[7].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
 
     D3D12_STATIC_SAMPLER_DESC samplers[2]{};
     samplers[0].Filter = D3D12_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
@@ -102,7 +78,7 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     samplers[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
 
     D3D12_ROOT_SIGNATURE_DESC rsDesc{};
-    rsDesc.NumParameters = 8;
+    rsDesc.NumParameters = 7;
     rsDesc.pParameters = params;
     rsDesc.NumStaticSamplers = 2;
     rsDesc.pStaticSamplers = samplers;
@@ -118,38 +94,27 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
         return false;
     }
     m_SkyRootSignature = m_RootSignature;
-    // Geometry uses the shadow heap. Do not retain the sky LUT table there.
-    rsDesc.NumParameters = 6;
-    rsDesc.NumStaticSamplers = 1;
-    if (FAILED(D3D12SerializeRootSignature(&rsDesc, D3D_ROOT_SIGNATURE_VERSION_1, &sigBlob, &errBlob)) ||
-        FAILED(device->CreateRootSignature(0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),
-                                            IID_PPV_ARGS(&m_RootSignature)))) return false;
-    std::cout << "[DX12] Root signature created" << std::endl;
-
-    // Create HillaireParams constant buffer (register b2)
-    {
-        D3D12_HEAP_PROPERTIES heap{}; heap.Type = D3D12_HEAP_TYPE_UPLOAD;
-        D3D12_RESOURCE_DESC rd{};
-        rd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-        rd.Width = (sizeof(HillaireParamsCB) + 255) & ~255;
-        rd.Height = 1; rd.DepthOrArraySize = 1; rd.MipLevels = 1;
-        rd.SampleDesc.Count = 1; rd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-        if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &rd,
-            D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&m_HillaireParamsCB))))
-        {
-            std::cerr << "[DX12] Failed to create HillaireParams CB" << std::endl;
-            return false;
-        }
-        void* data = nullptr;
-        const D3D12_RANGE readRange{0, 0};
-        if (FAILED(m_HillaireParamsCB->Map(0, &readRange, &data)))
-        {
-            std::cerr << "[DX12] Failed to map HillaireParams CB" << std::endl;
-            return false;
-        }
-        m_HillaireParamsCBMapped = static_cast<UINT8*>(data);
-        std::cout << "[DX12] HillaireParams CB created (" << rd.Width << " bytes)" << std::endl;
+    // Both sky and material shaders read the same per-view raw LUT buffer.
+    D3D12_ROOT_PARAMETER atmo[2]{};
+    atmo[0].ParameterType=D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+    atmo[0].Constants={0,0,8};
+    atmo[1].ParameterType=D3D12_ROOT_PARAMETER_TYPE_UAV;
+    atmo[1].Descriptor.ShaderRegister=0;
+    D3D12_ROOT_SIGNATURE_DESC atmoDesc{2,atmo,0,nullptr,D3D12_ROOT_SIGNATURE_FLAG_NONE};
+    if(FAILED(D3D12SerializeRootSignature(&atmoDesc,D3D_ROOT_SIGNATURE_VERSION_1,
+        sigBlob.ReleaseAndGetAddressOf(),errBlob.ReleaseAndGetAddressOf())) ||
+       FAILED(device->CreateRootSignature(0,sigBlob->GetBufferPointer(),sigBlob->GetBufferSize(),
+        IID_PPV_ARGS(&m_AtmosphereComputeRoot)))) return false;
+    const wchar_t* entries[]={L"CS_Trans",L"CS_Multi",L"CS_Sky",L"CS_Diffuse",L"CS_Spec",L"CS_Aerial"};
+    for(UINT i=0;i<6;++i){
+        const auto blob=CompileShader("#include \"/Project/AtmosphereV2Build.hlsl\"\n",entries[i],L"cs_6_0");
+        if(!blob) return false;
+        D3D12_COMPUTE_PIPELINE_STATE_DESC p{};
+        p.pRootSignature=m_AtmosphereComputeRoot.Get();
+        p.CS={blob->GetBufferPointer(),blob->GetBufferSize()};
+        if(FAILED(device->CreateComputePipelineState(&p,IID_PPV_ARGS(&m_AtmosphereComputePSO[i])))) return false;
     }
+    std::cout << "[Atmosphere] Six LUT compute pipelines ready\n";
 
     const std::string shader = std::string(SupportsTrace ? "#define USE_INLINE_DXR 1\n" : "") + lightingSource + "\n#include \"/Project/SurfaceResponse.hlsli\"\n#include \"/Project/Scene.hlsl\"\n";
     auto vsBlob = CompileShader(shader.c_str(), L"VSMain", L"vs_6_0");
@@ -178,7 +143,9 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     // depth bias prevents those duplicate surfaces from z-fighting into the
     // visible diagonal line pattern, without changing the actual silhouette.
     psoDesc.RasterizerState.DepthBias = 16;
-    psoDesc.RasterizerState.DepthBiasClamp = 0.0f;
+    // Preserve the existing shell workaround, but prevent unbounded depth
+    // shifts at grazing angles across all visible scene geometry.
+    psoDesc.RasterizerState.DepthBiasClamp = 0.00005f;
     psoDesc.RasterizerState.SlopeScaledDepthBias = 2.5f;
     psoDesc.DepthStencilState.DepthEnable = TRUE;
     psoDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
@@ -304,16 +271,52 @@ void DX12Pipeline::DrawToneMap(ID3D12GraphicsCommandList* cmd, ID3D12Device* dev
     cmd->DrawInstanced(3, 1, 0, 0);
 }
 
-void DX12Pipeline::UpdateHillaireParams(const HillaireParamsCB& params)
+D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommandList* cmd,ID3D12Device* device,
+    AtmosphereFrame& frame,glm::vec4 key,glm::vec4 medium) const
 {
-    m_HillaireParamsData = params;
-    memcpy(m_HillaireParamsCBMapped, &m_HillaireParamsData, sizeof(HillaireParamsCB));
+    // Match AtmosphereV2.hlsli: one float4 per LUT texel.
+    constexpr UINT64 bytes=16ull*(256*64+32*32+192*108+32*16+64*32*4+2*32*16*24);
+    const auto difference=glm::abs(key-frame.key);
+    const bool rebuildMedium=!frame.initialized || glm::length(medium-frame.medium)>0.0001f;
+    if(!rebuildMedium && glm::length(glm::vec3(difference))<0.0005f && difference.w<0.002f)
+        return frame.buffer->GetGPUVirtualAddress();
+    if(!frame.buffer){
+        D3D12_HEAP_PROPERTIES heap{};heap.Type=D3D12_HEAP_TYPE_DEFAULT;
+        D3D12_RESOURCE_DESC d{};d.Dimension=D3D12_RESOURCE_DIMENSION_BUFFER;d.Width=bytes;
+        d.Height=d.DepthOrArraySize=d.MipLevels=d.SampleDesc.Count=1;
+        d.Layout=D3D12_TEXTURE_LAYOUT_ROW_MAJOR;d.Flags=D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
+        if(FAILED(device->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&d,
+            D3D12_RESOURCE_STATE_UNORDERED_ACCESS,nullptr,IID_PPV_ARGS(&frame.buffer))))
+            throw std::runtime_error("Atmosphere LUT buffer allocation failed");
+    }
+    D3D12_RESOURCE_BARRIER transition{};transition.Type=D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+    transition.Transition={frame.buffer.Get(),D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,
+        D3D12_RESOURCE_STATE_COMMON,D3D12_RESOURCE_STATE_UNORDERED_ACCESS};
+    // Buffers decay to COMMON at command-list execution boundaries; finish
+    // each update in COMMON and let subsequent read-only SRV use promote it.
+    if(frame.initialized)cmd->ResourceBarrier(1,&transition);
+    cmd->SetComputeRootSignature(m_AtmosphereComputeRoot.Get());
+    cmd->SetComputeRoot32BitConstants(0,4,&key,0);
+    cmd->SetComputeRoot32BitConstants(0,4,&medium,4);
+    cmd->SetComputeRootUnorderedAccessView(1,frame.buffer->GetGPUVirtualAddress());
+    const UINT groups[6][3]={{32,8,1},{4,4,1},{24,14,1},{4,2,1},{8,4,4},{4,2,24}};
+    D3D12_RESOURCE_BARRIER uav{};uav.Type=D3D12_RESOURCE_BARRIER_TYPE_UAV;uav.UAV.pResource=frame.buffer.Get();
+    for(UINT i=rebuildMedium?0u:2u;i<6;++i){
+        cmd->SetPipelineState(m_AtmosphereComputePSO[i].Get());
+        cmd->Dispatch(groups[i][0],groups[i][1],groups[i][2]);
+        cmd->ResourceBarrier(1,&uav);
+    }
+    std::swap(transition.Transition.StateBefore,transition.Transition.StateAfter);
+    cmd->ResourceBarrier(1,&transition);
+    if(!frame.initialized) std::cout << "[Atmosphere] View LUTs generated\n";
+    frame.initialized=true;frame.key=key;frame.medium=medium;
+    return frame.buffer->GetGPUVirtualAddress();
 }
 
 void DX12Pipeline::DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inverseViewProjection,
                            glm::vec4 sunDirection, glm::vec4 sunColor, glm::vec4 observer, glm::vec4 renderOptions,
                            D3D12_GPU_VIRTUAL_ADDRESS materialTexels, glm::vec4 environmentSettings,
-                           const HillaireAtmosphere* hillaire) const
+                           D3D12_GPU_VIRTUAL_ADDRESS atmosphere) const
 {
     cmd->SetGraphicsRootSignature(m_SkyRootSignature.Get());
     cmd->SetPipelineState(m_SkyPSO.Get());
@@ -325,22 +328,7 @@ void DX12Pipeline::DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inve
     cmd->SetGraphicsRoot32BitConstants(2, 4, &environmentSettings, 32);
     cmd->SetGraphicsRootShaderResourceView(3, materialTexels);
 
-    // Bind HillaireParams constant buffer (register b2)
-    if (m_HillaireParamsCB) {
-        cmd->SetGraphicsRootConstantBufferView(kHillaireCBRootSlot,
-            m_HillaireParamsCB->GetGPUVirtualAddress());
-    }
-
-    // Bind Hillaire LUT SRVs if available; otherwise encode analytic sky fallback in observer.y.
-    if (hillaire && hillaire->IsReady()) {
-        ID3D12DescriptorHeap* heaps[] = { hillaire->GetSRVHeap() };
-        cmd->SetDescriptorHeaps(1, heaps);
-        cmd->SetGraphicsRootDescriptorTable(kHillaireLUTRootSlot, hillaire->GetTransmittanceSRV());
-    } else {
-        observer.y = -1.0f - observer.y;
-    }
-    cmd->SetGraphicsRoot32BitConstants(2, 4, &observer, 24);
-
+    cmd->SetGraphicsRootShaderResourceView(kAtmosphereRootSlot,atmosphere);
     cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     cmd->DrawInstanced(3, 1, 0, 0);
 }

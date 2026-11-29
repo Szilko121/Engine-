@@ -7,6 +7,7 @@
 #include <d3d12.h>
 #include <wrl.h>
 #include <glm/glm.hpp>
+#include "Renderer/DX12/SampledGraphicsPipeline.hpp"
 #include <vector>
 #include <array>
 
@@ -98,6 +99,7 @@ public:
                 const glm::vec3& lightDir,
                 const glm::vec3& lightColor);
     void Shutdown();
+    void SelectSampleCount(UINT count) { m_RainPSO.Select(count); m_SmokePSO.Select(count); m_SparkPSO.Select(count); }
 
     void AddEmitter(const ParticleEmitter& emitter) { m_Emitters.push_back(emitter); }
     void ClearEmitters() { m_Emitters.clear(); }
@@ -110,9 +112,9 @@ private:
     void UploadCB();
 
     ComPtr<ID3D12RootSignature> m_RootSig;
-    ComPtr<ID3D12PipelineState> m_RainPSO;
-    ComPtr<ID3D12PipelineState> m_SmokePSO;
-    ComPtr<ID3D12PipelineState> m_SparkPSO;
+    SampledGraphicsPipeline m_RainPSO;
+    SampledGraphicsPipeline m_SmokePSO;
+    SampledGraphicsPipeline m_SparkPSO;
 
     // Particle instance buffer (upload heap, double-buffered)
     static constexpr UINT MaxParticles = 16384;

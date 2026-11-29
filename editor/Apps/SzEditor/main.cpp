@@ -24,6 +24,21 @@ int main(int argc, char** argv) {
         else if (a == "--no-vsync") { o.vsync = false; o.vsyncExplicit = true; }
         else if (a == "--vsync") { o.vsync = true; o.vsyncExplicit = true; }
         else if (a == "--frame-stats") o.frameStats = true;
+        else if (a == "--atmosphere" && i+1<argc) {
+            const std::string mode=argv[++i];
+            if(mode=="physical") o.atmosphereMode=1;
+            else if(mode=="legacy") o.atmosphereMode=0;
+            else { CoUninitialize(); return 2; }
+        }
+        else if (a == "--sun-elevation" && i+1<argc) o.sunElevationOverride=std::clamp(float(std::atof(argv[++i])),-90.0f,90.0f);
+        else if (a == "--tonemap" && i + 1 < argc) {
+            const std::string mode=argv[++i];
+            if(mode=="legacy") o.toneMapping=0;
+            else if(mode=="agx") o.toneMapping=1;
+            else if(mode=="punchy") o.toneMapping=2;
+            else if(mode=="golden") o.toneMapping=3;
+            else { CoUninitialize(); return 2; }
+        }
         else if (a == "--msaa" && i + 1 < argc) { o.msaa = std::atoi(argv[++i]); o.msaaExplicit = true; }
         else if (a == "--no-shadows") { o.shadows = false; o.shadowsExplicit = true; }
         else if (a == "--frames" && i + 1 < argc) o.maxFrames = std::atoi(argv[++i]);

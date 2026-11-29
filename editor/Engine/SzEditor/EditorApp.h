@@ -19,6 +19,9 @@ struct EditorOptions {
     bool debugLayer = false, gpuValidation = false, vsync = true, vsyncExplicit = false;
     int maxFrames = -1;             // --frames N: exit after N frames (smoke test)
     bool frameStats = false;        // --frame-stats: per-frame timing CSV + summary in the log
+    int atmosphereMode = -1;     // --atmosphere physical|legacy
+    float sunElevationOverride = -999.0f;
+    int toneMapping = -1;          // --tonemap legacy|agx|punchy|golden; -1 uses preference
     int msaa = 4;                   // --msaa N: native viewport sample count (1/2/4/8)
     bool msaaExplicit = false;
     bool shadows = true;            // --no-shadows: skip the native shadow cascades
@@ -37,6 +40,7 @@ private:
     bool m_playerBuild = false;
     void ExportWindows(bool launch);
     bool m_captureFailed = false;
+    bool m_automationRun = false;
     void BuildUi();
     void AddUiTiming(const char* name, double ms);
     void RecordFrameStats(double frameMs, double uiMs, double recordMs, double presentMs, double gpuMs);
