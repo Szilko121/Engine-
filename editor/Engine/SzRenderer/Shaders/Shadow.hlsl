@@ -29,6 +29,16 @@ ShadowInput VSMain(float3 pos : POSITION, float2 uv : TEXCOORD0, float4 color : 
     return output;
 }
 
+ShadowInput VSInstanced(float3 pos:POSITION,float2 uv:TEXCOORD0,float4 color:COLOR0,
+    float4 m0:INSTANCE0,float4 m1:INSTANCE1,float4 m2:INSTANCE2,float4 m3:INSTANCE3)
+{
+    const float4 world=m0*pos.x+m1*pos.y+m2*pos.z+m3;
+    ShadowInput output;
+    output.Position=mul(world,LightViewProj);
+    output.UV=uv;
+    output.Blend=float2(pos.y,color.a);
+    return output;
+}
 uint MipOffset(uint size, uint level)
 {
     uint pixels = size * size;

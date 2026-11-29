@@ -32,7 +32,8 @@ struct RenderView {
     float sunElevationOverride = -999.0f;
     int toneMapping = 1;                                // 0=Legacy, 1=AgX Neutral, 2=Punchy, 3=Golden
     int msaa = 4;                                       // native viewport MSAA (1/2/4/8)
-    bool shadows = true;                                // native shadow cascade pass
+    bool shadows = true;
+    bool instancing = true;                                // native shadow cascade pass
     const std::vector<u64>* selected = nullptr;          // object ids drawn with a highlight overlay
     const std::vector<LineVertex>* lines = nullptr;      // editor gizmos; the native pipeline depth-tests the grid
     struct Grid { float centerX = 0, centerZ = 0, spacing = 1; bool enabled = false; } grid;

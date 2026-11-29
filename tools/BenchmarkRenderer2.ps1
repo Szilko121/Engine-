@@ -1,4 +1,4 @@
-param([string]$Project='', [string]$Scene='', [int[]]$StressObjects=@(1000,10000,100000), [int]$WarmupFrames=120, [int]$Samples=300, [int]$Repetitions=3, [int[]]$MSAA=@(1,4), [switch]$SkipBuild)
+param([string]$Project='', [string]$Scene='', [int[]]$StressObjects=@(1000,10000,100000), [int]$WarmupFrames=120, [int]$Samples=300, [int]$Repetitions=3, [int[]]$MSAA=@(1,4), [switch]$SkipBuild, [switch]$CompareInstancing)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
@@ -56,6 +56,9 @@ foreach($aa in $MSAA){
         foreach($count in $StressObjects){
             if($count -lt 1 -or $count -gt 250000){throw "Invalid stress object count $count"}
             $results+=Run-Case ("stress-{0}-{1}x-run{2}" -f $count,$aa,$rep) "--stress-objects $count" $aa
+            if($CompareInstancing){
+                $results+=Run-Case ("stress-{0}-{1}x-noinst-run{2}" -f $count,$aa,$rep) "--stress-objects $count --no-instancing" $aa
+            }
         }
     }
 }

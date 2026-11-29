@@ -19,7 +19,7 @@ public:
     bool Create(ID3D12Device* device);
     void BeginShadowPass(ID3D12GraphicsCommandList* cmd);
     void BindMaterial(ID3D12GraphicsCommandList* cmd, D3D12_GPU_VIRTUAL_ADDRESS materialTexels,
-                      glm::vec4 maskParameters, bool twoSided, bool vertexCoverage) const;
+                      glm::vec4 maskParameters, bool twoSided, bool vertexCoverage,bool instanced=false) const;
     void BindCascade(ID3D12GraphicsCommandList* cmd, UINT cascade);
     void EndShadowPass(ID3D12GraphicsCommandList* cmd);
 
@@ -37,6 +37,7 @@ private:
     ComPtr<ID3D12RootSignature>  m_ShadowRootSig;
     ComPtr<ID3D12PipelineState>  m_ShadowPSO;
     ComPtr<ID3D12PipelineState>  m_ShadowTwoSidedPSO;
+    ComPtr<ID3D12PipelineState>  m_InstancedPSO,m_InstancedTwoSidedPSO;
 
     D3D12_CPU_DESCRIPTOR_HANDLE m_ShadowDsv[CascadeCount]{};
     D3D12_GPU_DESCRIPTOR_HANDLE m_ShadowSrvGpu{};

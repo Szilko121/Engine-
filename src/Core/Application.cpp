@@ -1271,7 +1271,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     endGpu(traceTiming);
     const auto shadowTiming=beginGpu("CSM shadows");
     m_Shadows.BeginShadowPass(cmd);
-    const auto bindShadowMaterial = [&](const MaterialAsset* material) {
+    const auto bindShadowMaterial = [&](const MaterialAsset* material,bool instanced=false) {
         glm::vec4 maskParameters(0.0f);
         bool twoSided = material && material->TwoSided;
         if (material && m_HornbeamSurfaceOffset && m_HornbeamResolution && material->UseAlbedo &&
@@ -1289,36 +1289,65 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                 maskParameters = {float(maps->offset >> 12),float(maps->offset & 4095),float(maps->size),material->AlphaCutoff};
             }
         }
-        m_Shadows.BindMaterial(cmd, shadowMaps, maskParameters, twoSided, material && material->VertexCoverage);
+        m_Shadows.BindMaterial(cmd, shadowMaps, maskParameters, twoSided, material && material->VertexCoverage,instanced);
     };
     if (m_ShadowsEnabled) {
     for (UINT cascade = 0; cascade < DX12Shadows::CascadeCount; ++cascade) {
         m_Shadows.BindCascade(cmd, cascade);
         const auto lightClip = glm::transpose(lightVP[cascade]);
         const auto shadowDraw=[&](const DX12Mesh& mesh){++m_renderCounters.shadowDraws;mesh.Draw(cmd);};
-        visitVisible(lightClip,[&](const Entity& entity,const glm::mat4& model) {
-            const ShadowConstants constants{lightVP[cascade], glm::transpose(model)};
-            bindConstants(constants);
-            if (entity.Geometry == Entity::Mesh::BMW2002) {
-                for (size_t slot = 0; slot < m_BMWMaterials.size(); ++slot) {
-                    const auto& material = sectionMaterial(entity, slot);
-                    bindShadowMaterial(&material);
-                    if (material.Opacity >= 1.0f)
-                        eachVisiblePart(entity,slot,shadowDraw);
-                }
-            } else if (entity.Material < 0) {
-                bindShadowMaterial(nullptr);
-                shadowDraw(meshFor(entity));
-            } else {
-                const auto& material = m_Materials[entity.Material];
-                const bool hornbeamMask = material.UseAlbedo && material.AlbedoLayer >= 65529 && material.AlbedoLayer <= 65532;
-                const bool oldFoliage = material.AlbedoLayer == 65534 || material.AlbedoLayer == 65532 || material.AlbedoLayer == 65529;
-                if (material.Opacity >= 1.0f && (hornbeamMask || !oldFoliage)) {
-                    bindShadowMaterial(&material);
-                    shadowDraw(meshFor(entity));
-                }
+        const DX12Mesh* pendingMesh=nullptr;
+        const MaterialAsset* pendingMaterial=nullptr;
+        std::vector<glm::mat4> transforms;
+        static_assert(sizeof(glm::mat4)==64);
+        constexpr size_t maxShadowInstances=4096;
+        const auto flushShadows=[&]{
+            if(transforms.empty())return;
+            bindConstants(ShadowConstants{lightVP[cascade],glm::transpose(transforms.front())});
+            if(transforms.size()==1){
+                bindShadowMaterial(pendingMaterial);
+                shadowDraw(*pendingMesh);
+            }else{
+                const UINT count=static_cast<UINT>(transforms.size()),bytes=count*64;
+                const D3D12_VERTEX_BUFFER_VIEW vb{uploadBytes(transforms.data(),bytes),bytes,64};
+                bindShadowMaterial(pendingMaterial,true);
+                ++m_renderCounters.shadowDraws;
+                pendingMesh->DrawInstanced(cmd,vb,count);
             }
+            transforms.clear();pendingMesh=nullptr;pendingMaterial=nullptr;
+        };
+        visitVisible(lightClip,[&](const Entity& entity,const glm::mat4& model) {
+            if(entity.Geometry==Entity::Mesh::BMW2002){
+                flushShadows();
+                bindConstants(ShadowConstants{lightVP[cascade],glm::transpose(model)});
+                for(size_t slot=0;slot<m_BMWMaterials.size();++slot){
+                    const auto& material=sectionMaterial(entity,slot);
+                    if(material.Opacity<1.0f)continue;
+                    bindShadowMaterial(&material);
+                    eachVisiblePart(entity,slot,shadowDraw);
+                }
+                return;
+            }
+            const MaterialAsset* material=entity.Material<0?nullptr:&m_Materials[entity.Material];
+            if(material){
+                const bool hornbeamMask=material->UseAlbedo && material->AlbedoLayer>=65529 && material->AlbedoLayer<=65532;
+                const bool oldFoliage=material->AlbedoLayer==65534 || material->AlbedoLayer==65532 || material->AlbedoLayer==65529;
+                if(material->Opacity<1.0f || (!hornbeamMask&&oldFoliage))return;
+            }
+            const auto& mesh=meshFor(entity);
+            if(!m_EnableInstancing || !mesh.GetIndexCount()){
+                flushShadows();
+                bindConstants(ShadowConstants{lightVP[cascade],glm::transpose(model)});
+                bindShadowMaterial(material);
+                shadowDraw(mesh);
+                return;
+            }
+            if(pendingMesh!=&mesh || pendingMaterial!=material || transforms.size()>=maxShadowInstances){
+                flushShadows();pendingMesh=&mesh;pendingMaterial=material;
+            }
+            transforms.push_back(model);
         });
+        flushShadows();
     }
     } else {
         // Even with shadow casting disabled, initialize every cascade to the

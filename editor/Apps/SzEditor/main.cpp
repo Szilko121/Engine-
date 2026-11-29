@@ -44,6 +44,7 @@ int main(int argc, char** argv) {
         }
         else if (a == "--msaa" && i + 1 < argc) { o.msaa = std::atoi(argv[++i]); o.msaaExplicit = true; }
         else if (a == "--no-shadows") { o.shadows = false; o.shadowsExplicit = true; }
+        else if (a == "--no-instancing") o.instancing=false;
         else if (a == "--frames" && i + 1 < argc) o.maxFrames = std::atoi(argv[++i]);
         else if (a == "--sm" && i + 1 < argc) o.shaderModel = argv[++i];
     }

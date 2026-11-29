@@ -136,14 +136,29 @@ bool DX12Shadows::Create(ID3D12Device* device)
     if (FAILED(device->CreateGraphicsPipelineState(&pso, IID_PPV_ARGS(&m_ShadowTwoSidedPSO))))
         return false;
 
+    const auto instanceVS=CompileShader(shader.c_str(),L"VSInstanced",L"vs_6_0");
+    if(!instanceVS)return false;
+    const D3D12_INPUT_ELEMENT_DESC instanceLayout[]={
+        layout[0],layout[1],layout[2],layout[3],
+        {"INSTANCE",0,DXGI_FORMAT_R32G32B32A32_FLOAT,1,0,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",1,DXGI_FORMAT_R32G32B32A32_FLOAT,1,16,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",2,DXGI_FORMAT_R32G32B32A32_FLOAT,1,32,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",3,DXGI_FORMAT_R32G32B32A32_FLOAT,1,48,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1}
+    };
+    pso.InputLayout={instanceLayout,_countof(instanceLayout)};
+    pso.VS={instanceVS->GetBufferPointer(),instanceVS->GetBufferSize()};
+    if(FAILED(device->CreateGraphicsPipelineState(&pso,IID_PPV_ARGS(&m_InstancedTwoSidedPSO))))return false;
+    pso.RasterizerState.CullMode=D3D12_CULL_MODE_BACK;
+    if(FAILED(device->CreateGraphicsPipelineState(&pso,IID_PPV_ARGS(&m_InstancedPSO))))return false;
+
     std::cout << "[DX12] " << CascadeCount << " shadow cascades (" << ShadowMapSize << "x" << ShadowMapSize << ")\n";
     return true;
 }
 
 void DX12Shadows::BindMaterial(ID3D12GraphicsCommandList* cmd, D3D12_GPU_VIRTUAL_ADDRESS materialTexels,
-                               glm::vec4 maskParameters, bool twoSided, bool vertexCoverage) const
+                               glm::vec4 maskParameters, bool twoSided, bool vertexCoverage,bool instanced) const
 {
-    cmd->SetPipelineState(twoSided ? m_ShadowTwoSidedPSO.Get() : m_ShadowPSO.Get());
+    cmd->SetPipelineState(instanced?(twoSided?m_InstancedTwoSidedPSO.Get():m_InstancedPSO.Get()):(twoSided?m_ShadowTwoSidedPSO.Get():m_ShadowPSO.Get()));
     cmd->SetGraphicsRootShaderResourceView(1, materialTexels);
     cmd->SetGraphicsRoot32BitConstants(2, 4, &maskParameters, 0);
     cmd->SetGraphicsRoot32BitConstant(2, vertexCoverage ? 1u : 0u, 4);
