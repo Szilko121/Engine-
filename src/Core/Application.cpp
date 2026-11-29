@@ -26,20 +26,13 @@ struct RenderBounds {
     bool alwaysVisible = false;
 };
 
-bool IntersectsClipVolume(const RenderBounds& bounds, const glm::mat4& clipFromWorld)
+Visibility::Frustum ExtractFrustum(const glm::mat4& clipFromWorld)
 {
-    if (bounds.alwaysVisible) return true;
-    if (bounds.min.x > bounds.max.x) return false;
-    const glm::vec3 center = (bounds.min+bounds.max)*0.5f;
-    const glm::vec3 extent = (bounds.max-bounds.min)*0.5f;
-    const glm::mat4 rows = glm::transpose(clipFromWorld);
-    for (const auto& plane : {rows[3]+rows[0], rows[3]-rows[0], rows[3]+rows[1],
-                              rows[3]-rows[1], rows[2], rows[3]-rows[2]}) {
-        const glm::vec3 normal(plane);
-        if (glm::dot(normal,center)+plane.w+glm::dot(glm::abs(normal),extent) < -0.001f)
-            return false;
-    }
-    return true;
+    const glm::mat4 r=glm::transpose(clipFromWorld);
+    const glm::vec4 p[]={r[3]+r[0],r[3]-r[0],r[3]+r[1],r[3]-r[1],r[2],r[3]-r[2]};
+    Visibility::Frustum f{};
+    for(unsigned i=0;i<6;++i)f[i]={p[i].x,p[i].y,p[i].z,p[i].w};
+    return f;
 }
 
 // Rounded trim is appended in model space so each instance casts and receives shadows.
@@ -409,6 +402,8 @@ void Application::Shutdown()
 {
     if (m_DX12) m_DX12->WaitForGpu();
     m_viewConstants.clear();
+    m_visibilityViews.clear();
+    m_visibilityBounds.clear();
     m_atmosphereFrames.clear();
     m_ImGui.reset();
     // GTA VI renderelők leállítása
@@ -1188,20 +1183,18 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         glm::mat4 model;
         RenderBounds bounds;
     };
-    constexpr size_t itemsPerGroup = 32;
     const auto& entities = m_Scene.GetEntities();
     std::vector<RenderItem> items;
     items.reserve(entities.size());
-    std::vector<RenderBounds> groups;
-    groups.reserve((entities.size()+itemsPerGroup-1)/itemsPerGroup);
+    auto& visibility=m_visibilityViews[viewId];
+    auto& spatialBounds=m_visibilityBounds[viewId];
+    spatialBounds.clear(); spatialBounds.reserve(entities.size());
     for (const auto& entity : entities) {
         if (!drawable(entity)) continue;
-        if (items.size()%itemsPerGroup == 0) groups.emplace_back();
         const auto model = entity.ModelMatrix();
-        auto& group = groups.back();
         RenderBounds bounds;
         if (entity.Geometry == Entity::Mesh::BMW2002) {
-            bounds.alwaysVisible = group.alwaysVisible = true;
+            bounds.alwaysVisible = true;
         } else {
             const auto& mesh = meshFor(entity);
             const auto localCenter = (mesh.BoundsMax()+mesh.BoundsMin())*0.5f;
@@ -1211,18 +1204,18 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                 glm::abs(glm::vec3(model[1]))*localExtent.y + glm::abs(glm::vec3(model[2]))*localExtent.z;
             bounds.min = center-extent;
             bounds.max = center+extent;
-            group.min = glm::min(group.min,bounds.min);
-            group.max = glm::max(group.max,bounds.max);
         }
         items.push_back({&entity,model,bounds});
+        spatialBounds.push_back({{bounds.min.x,bounds.min.y,bounds.min.z},{bounds.max.x,bounds.max.y,bounds.max.z},bounds.alwaysVisible});
     }
+    visibility.Update(spatialBounds);
+    m_renderCounters={};m_renderCounters.candidates=items.size();
     const auto visitVisible = [&](const glm::mat4& clip, const auto& visit) {
-        for (size_t group=0; group<groups.size(); ++group) {
-            if (!IntersectsClipVolume(groups[group],clip)) continue;
-            const size_t end = std::min(items.size(),(group+1)*itemsPerGroup);
-            for (size_t i=group*itemsPerGroup; i<end; ++i)
-                if (IntersectsClipVolume(items[i].bounds,clip)) visit(*items[i].entity,items[i].model);
-        }
+        const auto& visible=visibility.Query(ExtractFrustum(clip));
+        m_renderCounters.cullingNodes+=visibility.Stats().testedNodes;
+        m_renderCounters.cullingTests+=visibility.Stats().testedObjects;
+        for(const auto i:visible)visit(*items[i].entity,items[i].model);
+        return visible.size();
     };
     glm::mat4 reflectionCarInverse(0.0f);
     for (const auto& object : m_Scene.GetEntities()) {
@@ -1257,6 +1250,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                 instances.push_back({&meshFor(entity),transform,entity.Material < 0 ? entity.Color : m_Materials[entity.Material].Color});
             }
         }
+        m_renderCounters.rayInstances=instances.size();
         traceAddress = m_TraceScene.Build(m_DX12->GetDevice(),cmd,m_DX12->GetFrameIndex(),instances,viewId);
     }
     m_Shadows.BeginShadowPass(cmd);
@@ -1284,6 +1278,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     for (UINT cascade = 0; cascade < DX12Shadows::CascadeCount; ++cascade) {
         m_Shadows.BindCascade(cmd, cascade);
         const auto lightClip = glm::transpose(lightVP[cascade]);
+        const auto shadowDraw=[&](const DX12Mesh& mesh){++m_renderCounters.shadowDraws;mesh.Draw(cmd);};
         visitVisible(lightClip,[&](const Entity& entity,const glm::mat4& model) {
             const ShadowConstants constants{lightVP[cascade], glm::transpose(model)};
             bindConstants(constants);
@@ -1292,18 +1287,18 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                     const auto& material = sectionMaterial(entity, slot);
                     bindShadowMaterial(&material);
                     if (material.Opacity >= 1.0f)
-                        eachVisiblePart(entity,slot,[&](const DX12Mesh& mesh) { mesh.Draw(cmd); });
+                        eachVisiblePart(entity,slot,shadowDraw);
                 }
             } else if (entity.Material < 0) {
                 bindShadowMaterial(nullptr);
-                meshFor(entity).Draw(cmd);
+                shadowDraw(meshFor(entity));
             } else {
                 const auto& material = m_Materials[entity.Material];
                 const bool hornbeamMask = material.UseAlbedo && material.AlbedoLayer >= 65529 && material.AlbedoLayer <= 65532;
                 const bool oldFoliage = material.AlbedoLayer == 65534 || material.AlbedoLayer == 65532 || material.AlbedoLayer == 65529;
                 if (material.Opacity >= 1.0f && (hornbeamMask || !oldFoliage)) {
                     bindShadowMaterial(&material);
-                    meshFor(entity).Draw(cmd);
+                    shadowDraw(meshFor(entity));
                 }
             }
         });
@@ -1368,7 +1363,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const glm::vec4 cameraView = m_Camera.IsOrthographic()
         ? glm::vec4(-m_Camera.GetForward(), 0.0f)
         : glm::vec4(m_Camera.GetPosition(), 1.0f);
-    visitVisible(cameraClip,[&](const Entity& entity,const glm::mat4& model) {
+    m_renderCounters.visible=visitVisible(cameraClip,[&](const Entity& entity,const glm::mat4& model) {
         FrameCB constants{
             glm::transpose(model), viewProj, lightVP, glm::inverse(model),
             glm::vec4(entity.Color, 1.0f), glm::vec4(lightDir, sunSinHalfAngle), lightColor,
@@ -1391,6 +1386,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             cmd->SetGraphicsRootShaderResourceView(5, surfaceBuffer);
             if (twoSidedMaterial) m_Pipeline.BindTwoSided(cmd);
             else cmd->SetPipelineState(m_Pipeline.GetPSO());
+            ++m_renderCounters.surfaceDraws;
+            m_renderCounters.surfaceTriangles+=mesh.GetIndexCount()/3;
             mesh.Draw(cmd);
         };
         const auto bindMaterial = [&](const MaterialAsset& material, glm::vec3 tint) {

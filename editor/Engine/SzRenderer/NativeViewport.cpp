@@ -1018,6 +1018,12 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
     const glm::vec4 editorGrid(view.grid.centerX, view.grid.centerZ, view.grid.spacing, view.grid.enabled ? 1.0f : 0.0f);
     m_native->RenderEditorView(m_dev.Cmd(),m_dev.FrameIndex(),width,height,target.color->rtv.cpu,
         vp,NativeVector(view.cameraPos),forward,fov,std::abs(view.proj.at(3,3))>0.5f,editorGrid,target.id);
-    m_stats.objects=static_cast<u32>(native.GetEntities().size());
+    const auto& counters=m_native->LastRenderCounters();
+    m_stats.objects=native.GetEntities().size();
+    m_stats.drawCalls=counters.surfaceDraws;
+    m_stats.triangles=counters.surfaceTriangles;
+    m_stats.candidates=counters.candidates; m_stats.visible=counters.visible;
+    m_stats.shadowDraws=counters.shadowDraws; m_stats.rayInstances=counters.rayInstances;
+    m_stats.cullingNodes=counters.cullingNodes; m_stats.cullingTests=counters.cullingTests;
 }
 }

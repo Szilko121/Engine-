@@ -189,6 +189,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
         return;
     }
     if(!m_automationRun) LoadPrefs();
+    if(o.vsyncExplicit) m_vsync=o.vsync;
     if (o.toneMapping >= 0) m_ctx.toneMapping = o.toneMapping;
     if (o.atmosphereMode >= 0) m_ctx.physicalAtmosphere = o.atmosphereMode==1;
     const fs::path defaultProject=fs::path(SZ_EDITOR_DEFAULT_PROJECT)/"My Project";
@@ -692,6 +693,13 @@ void EditorApp::MainMenu() {
         ImGui::EndMenu();
     }
     if (ImGui::BeginMenu("Rendering")) {
+        ImGui::MenuItem("VSync (display refresh limit)",nullptr,&m_vsync);
+        if(ImGui::BeginMenu("MSAA")){
+            for(int n:{1,2,4,8}){std::string label=std::to_string(n)+"x";if(ImGui::MenuItem(label.c_str(),nullptr,c.nativeMsaa==n))c.nativeMsaa=n;}
+            ImGui::EndMenu();
+        }
+        ImGui::MenuItem("Sun shadows",nullptr,&c.nativeShadows);
+        ImGui::Separator();
         if (ImGui::BeginMenu("Atmosphere")) {
             if(ImGui::MenuItem("Hillaire - Physical Sky",nullptr,c.physicalAtmosphere)) c.physicalAtmosphere=true;
             if(ImGui::MenuItem("Legacy / HDR environment",nullptr,!c.physicalAtmosphere)) c.physicalAtmosphere=false;
@@ -826,9 +834,11 @@ void EditorApp::StatusBar() {
     }
     ImGui::SetCursorPos(ImVec2(8, 2));
     ImGui::TextUnformatted(m_lastStatus.empty() ? "Ready" : m_lastStatus.c_str());
-    char right[200];
-    std::snprintf(right, sizeof right, "Errors %zu  Warnings %zu  |  Objects %zu  |  Draw calls %u  |  Editor %.0f FPS  |  %s", log.Count(LogLevel::Error), log.Count(LogLevel::Warn),
-                  m_ctx.scene->Count(), m_renderer->Stats().drawCalls, ImGui::GetIO().Framerate, m_device->Info().name.c_str());
+    char right[256];
+    std::snprintf(right,sizeof right,"Objects %zu | Visible %llu | Draws %llu | GPU %.2f ms | %.0f FPS | %s",
+        m_ctx.scene->Count(),static_cast<unsigned long long>(m_renderer->Stats().visible),
+        static_cast<unsigned long long>(m_renderer->Stats().drawCalls),m_device->GpuFrameMs(),
+        ImGui::GetIO().Framerate,m_vsync?"VSync ON":"VSync OFF");
     ImGui::SameLine(ImGui::GetWindowWidth() - ImGui::CalcTextSize(right).x - 12);
     ImGui::TextDisabled("%s", right);
     ImGui::End();

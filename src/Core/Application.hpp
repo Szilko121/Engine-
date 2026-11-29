@@ -2,6 +2,7 @@
 
 #include "Core/Window.hpp"
 #include "Renderer/DX12/DX12TraceScene.hpp"
+#include "Renderer/Visibility/SpatialIndex.hpp"
 #include "Renderer/DX12/DX12Context.hpp"
 #include "Renderer/DX12/DX12Mesh.hpp"
 #include "Renderer/DX12/DX12Pipeline.hpp"
@@ -116,6 +117,10 @@ public:
     bool CanBatchEditorMaterial(int index) const {
         return index >= 0 && index != m_editorPreviewIndex && m_Materials[index].Opacity >= 1.0f;
     }
+    struct RenderCounters {
+        std::size_t candidates=0,visible=0,surfaceDraws=0,surfaceTriangles=0,shadowDraws=0,rayInstances=0,cullingNodes=0,cullingTests=0;
+    };
+    const RenderCounters& LastRenderCounters()const{return m_renderCounters;}
     Scene& EditorScene() { return m_Scene; }
     const Camera& EditorCamera() const { return m_Camera; }
     void RenderEditorView(ID3D12GraphicsCommandList* command, UINT frame, UINT width, UINT height,
@@ -190,6 +195,9 @@ private:
     std::unique_ptr<ImGuiLayerDX12> m_ImGui;
 
     DX12TraceScene m_TraceScene;
+    std::map<UINT,Visibility::SpatialIndex> m_visibilityViews;
+    std::map<UINT,std::vector<Visibility::Bounds>> m_visibilityBounds;
+    RenderCounters m_renderCounters;
     bool m_EnableTracing = true, m_Bloom = true, m_MotionBlur = true;
     bool m_GraphicsDemo = false;
     bool m_PalmShowcaseMode = false;
