@@ -1,7 +1,12 @@
-param([switch]$SkipBuild, [switch]$BenchmarkOnly)
+param([switch]$SkipBuild, [switch]$BenchmarkOnly, [string]$CaptureFilter='')
+if($BenchmarkOnly -and $CaptureFilter){throw 'Use BenchmarkOnly or CaptureFilter, not both.'}
+$script:matchedCaptures=0
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
+if(Get-Process -Name 'SzEngine Next' -ErrorAction SilentlyContinue){
+ throw 'Close all SzEngine Next editor instances before validation (save your project first).'
+}
 New-Item -ItemType Directory -Path Reports -Force | Out-Null
 # The editor shader copies must not silently diverge from the native renderer.
 foreach($shader in 'Scene.hlsl','AtmosphereV2.hlsli','AtmosphereV2Build.hlsl','AgXToneMap.hlsli','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMaterial.hlsli','HillaireCommon.hlsli'){
@@ -39,13 +44,19 @@ function AssertCapture($label,$process,$log,$errors,$capture,[bool]$validate){
  $process.WaitForExit()
  $exitCode = $process.ExitCode
  if($null -eq $exitCode){throw "$label exit code unavailable; see $log and $errors"}
- if($exitCode -ne 0){throw "$label exited $exitCode; see $log and $errors"}
+ if($exitCode -ne 0){
+  Get-Content -LiteralPath $log -Tail 40
+  Get-Content -LiteralPath $errors -Tail 80
+  throw "$label exited $exitCode; see $log and $errors"
+ }
  if(!(Test-Path -LiteralPath $capture) -or (Get-Item -LiteralPath $capture).Length -le 54){throw "$label did not produce a valid-sized BMP"}
  $output = (Get-Content -LiteralPath $log -Raw) + "`n" + (Get-Content -LiteralPath $errors -Raw)
  if($output -match '(?im)\[ERROR\]|\[DX12 validation\]\s+[1-9][0-9]*\s+errors?'){throw "$label reported runtime errors; see $log and $errors"}
  if($validate -and $output -notmatch '(?im)\[DX12 validation\]\s+0\s+errors?'){throw "$label has no successful DX12 validation summary"}
 }
 function RunCapture($scene,$label,$extra){
+ if($CaptureFilter -and $label -notlike $CaptureFilter){return}
+ $script:matchedCaptures++
  $capture = "Reports/phase01-$label.bmp"
  Remove-Item -LiteralPath $capture -Force -ErrorAction SilentlyContinue
  $arguments="--project `"$project`" --scene `"$project/Assets/Scenes/$scene.szscene`" --gpu-validation --frames 4 --capture `"$root/Reports/phase01-$label.bmp`" $extra"
@@ -79,6 +90,11 @@ foreach($sun in @(-12,-4,2,15,60,89)){
 RunCapture 'BMW 2002 - Palm Showcase' 'atmosphere-legacy' '--atmosphere legacy --tonemap agx --msaa 4 --render-size 1920 1080'
 RunCapture 'PBR Material Laboratory' 'atmosphere-lab' '--atmosphere physical --sun-elevation 35 --tonemap agx'
 RunCapture 'Physical Lighting Test' 'atmosphere-play' '--atmosphere physical --sun-elevation 35 --play'
+}
+if($CaptureFilter){
+ if($script:matchedCaptures -eq 0){throw "No capture matched $CaptureFilter"}
+ Write-Host "$script:matchedCaptures selected capture(s) completed"
+ return
 }
 try {
 foreach($mode in 'legacy','filament'){
