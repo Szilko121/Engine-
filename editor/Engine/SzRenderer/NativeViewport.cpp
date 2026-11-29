@@ -1023,5 +1023,6 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
     m_stats.shadowDraws=counters.shadowDraws; m_stats.rayInstances=counters.rayInstances;
     m_stats.cullingNodes=counters.cullingNodes; m_stats.cullingTests=counters.cullingTests;
     m_stats.constantBytes=counters.constantBytes;
+    m_stats.activeLights=counters.activeLights; m_stats.lightReferences=counters.lightReferences; m_stats.lightGridFullScan=counters.lightGridFullScan;
 }
 }

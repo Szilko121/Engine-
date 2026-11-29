@@ -1585,20 +1585,33 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float coatVariance = min(0.035f,0.06f*(dot(coatRayDx,coatRayDx)+dot(coatRayDy,coatRayDy)));
     coatRoughness = sqrt(saturate(coatRoughness*coatRoughness+coatVariance));
     float3 direct = LayeredDirectLight(n,coatNormal,v,l,baseColor*(1.0f-metallic),f0,roughness,coatRoughness,coatStrength,LightDir.w) * directLight;
-    [loop] for(uint k=0;k<MaterialAtlas.z;k++) {
-        float3 offset=PointPositions[k].xyz-input.WorldPos;
+    const uint4 lightGrid=SceneLights.Load4(0); // total, columns, rows, tile size
+    const uint4 lightOffsets=SceneLights.Load4(16); // viewport origin, tile headers, indices
+    const uint2 localPixel=uint2(max(input.Position.xy-float2(lightOffsets.xy),0.0f));
+    const uint2 tile=min(localPixel/lightGrid.w,lightGrid.yz-1u);
+    const uint2 lightList=SceneLights.Load2(lightOffsets.z+8u*(tile.y*lightGrid.y+tile.x));
+    const bool fullScan=lightList.y==0xffffffffu;
+    const uint listCount=fullScan?lightGrid.x:lightList.y;
+    [loop] for(uint listIndex=0;listIndex<listCount;listIndex++) {
+        const uint k=fullScan?listIndex:SceneLights.Load(lightOffsets.w+4u*(lightList.x+listIndex));
+        const uint lightAddress=32u+64u*k;
+        const float4 lightPosition=asfloat(SceneLights.Load4(lightAddress));
+        const float4 lightColor=asfloat(SceneLights.Load4(lightAddress+16u));
+        const float4 lightDirection=asfloat(SceneLights.Load4(lightAddress+32u));
+        const float4 lightSpot=asfloat(SceneLights.Load4(lightAddress+48u));
+        float3 offset=lightPosition.xyz-input.WorldPos;
         float d2=max(dot(offset,offset),0.001f);
-        float attenuation=PointPositions[k].w/max(d2,0.04f);
-        const float range = PointColors[k].w;
+        float attenuation=lightPosition.w/max(d2,0.04f);
+        const float range = lightColor.w;
         if (range > 0.0f) {
             float factor=d2/(range*range);
             float smoothFactor=saturate(1-factor*factor);
             attenuation*=smoothFactor*smoothFactor;
         }
         float3 toLight=offset*rsqrt(d2);
-        if (PointDirections[k].w>0) {
-            float angular=saturate((dot(-toLight,PointDirections[k].xyz)-PointSpotControls[k].y)/
-                max(PointSpotControls[k].x-PointSpotControls[k].y,.0001));
+        if (lightDirection.w>0) {
+            float angular=saturate((dot(-toLight,lightDirection.xyz)-lightSpot.y)/
+                max(lightSpot.x-lightSpot.y,.0001));
             attenuation*=angular*angular;
         }
         if(attenuation <= 0 || (!thinLeaf && dot(n,toLight)<=0)) continue;
@@ -1606,7 +1619,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         uint blocker; float distance;
         if(ShadowCameraPosition.w>0.5f && MaterialAtlas.y && TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,toLight),toLight,max(0.003f,sqrt(d2)-0.006f),blocker,distance)) continue;
 #endif
-        float3 pointRadiance = SrgbToLinear(PointColors[k].rgb)*attenuation;
+        float3 pointRadiance = SrgbToLinear(lightColor.rgb)*attenuation;
         direct += LayeredDirectLight(n,coatNormal,v,toLight,baseColor*(1-metallic),f0,roughness,coatRoughness,coatStrength,0.005f)*pointRadiance;
         if (thinLeaf) direct += Foliage.y * baseColor * pointRadiance * LeafScattering(n,v,toLight) * CoatLightTransmission(v,toLight,coatStrength);
     }

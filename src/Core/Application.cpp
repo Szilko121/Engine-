@@ -1,4 +1,5 @@
 #include "Renderer/DX12/PhysicalLighting.hpp"
+#include "Renderer/Lighting/TileLights.hpp"
 #include "Core/PackagedPath.hpp"
 #include "Core/Application.hpp"
 #include "Editor/Icons.h"
@@ -402,6 +403,7 @@ void Application::Shutdown()
 {
     if (m_DX12) m_DX12->WaitForGpu();
     m_viewConstants.clear();
+    m_lightUploads.clear();
     m_visibilityViews.clear();
     m_visibilityBounds.clear();
     m_viewHistory.clear();
@@ -1398,22 +1400,60 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     cmd->SetGraphicsRootShaderResourceView(3, m_MaterialTexels->GetGPUVirtualAddress());
 
     if (m_Pipeline.SupportsTrace) cmd->SetGraphicsRootShaderResourceView(4,traceAddress);
-    std::array<glm::vec4,64> positions{}, colors{}, directions{}, spots{};
-    unsigned pointCount=0;
+    const UINT lightWidth=static_cast<UINT>(width),lightHeight=static_cast<UINT>(height);
+    std::vector<SceneLightRecord> lights;
+    std::vector<Lighting::Rect> lightBounds;
     for (const auto& light:m_Scene.GetEntities()) {
         if (!light.Visible || !light.IsLight || light.Geometry!=Entity::Mesh::PointLight || light.LightIntensity<=0) continue;
         const float outerCos=std::cos(glm::radians(std::clamp(light.OuterSpotAngle,.1f,179.0f)*.5f));
         const float innerCos=std::cos(glm::radians(std::clamp(light.InnerSpotAngle,0.0f,light.OuterSpotAngle)*.5f));
         const float solidAngle=light.Spot ? 6.2831853f*(1-outerCos) : 12.5663706f;
-        float intensity=light.LightIntensity * (light.PhysicalUnits ? .0001f/std::max(solidAngle,.0001f) : 1.0f);
-        positions[pointCount]={light.Transform.Position,intensity};
-        directions[pointCount]={light.LightDirection,light.Spot ? 1.0f : 0.0f};
-        spots[pointCount]={innerCos,outerCos,0,0};
-        colors[pointCount]={light.Color*(light.PhysicalUnits ? TemperatureRGB(light.Kelvin) : glm::vec3(1)),light.LightRange};
-        if (++pointCount==positions.size()) break;
+        const float intensity=light.LightIntensity*(light.PhysicalUnits?.0001f/std::max(solidAngle,.0001f):1.0f);
+        const auto position=light.Transform.Position;
+        Lighting::Rect bounds=Lighting::FullRect(lightWidth,lightHeight);
+        if(light.LightRange>0&&std::isfinite(light.LightRange)){
+            std::array<Lighting::ClipPoint,8> corners{};
+            const float radius=light.LightRange;
+            for(unsigned i=0;i<8;++i){
+                const glm::vec3 corner=position+glm::vec3(i&1?radius:-radius,i&2?radius:-radius,i&4?radius:-radius);
+                const glm::vec4 clip=cameraClip*glm::vec4(corner,1);
+                corners[i]={clip.x,clip.y,clip.z,clip.w};
+            }
+            bounds=Lighting::ProjectBounds(corners,lightWidth,lightHeight);
+        }
+        if(bounds.empty)continue;
+        lights.push_back({{position,intensity},{light.Color*(light.PhysicalUnits?TemperatureRGB(light.Kelvin):glm::vec3(1)),light.LightRange},
+            {light.LightDirection,light.Spot?1.0f:0.0f},{innerCos,outerCos,0,0}});
+        lightBounds.push_back(bounds);
     }
-    const SceneLightCB lights{positions,colors,directions,spots};
-    cmd->SetGraphicsRootConstantBufferView(DX12Pipeline::kSceneLightsRootSlot,uploadConstants(lights));
+    const auto grid=Lighting::BuildTileLists(lightWidth,lightHeight,lightBounds);
+    const UINT64 tileOffset=32ull+sizeof(SceneLightRecord)*lights.size();
+    const UINT64 indexOffset=tileOffset+sizeof(Lighting::Tile)*grid.tiles.size();
+    const UINT64 totalBytes=indexOffset+sizeof(uint32_t)*grid.indices.size();
+    if(totalBytes>0xfffffff0ull)throw std::runtime_error("Light buffer exceeds raw GPU address range");
+    const UINT pointCount=static_cast<UINT>(lights.size());
+    const std::array<uint32_t,8> lightHeader={pointCount,grid.columns,grid.rows,Lighting::TileSize,
+        static_cast<UINT>(m_SceneRect.left),static_cast<UINT>(m_SceneRect.top),static_cast<UINT>(tileOffset),static_cast<UINT>(indexOffset)};
+    auto& upload=m_lightUploads[viewId][m_DX12->GetFrameIndex()];
+    if(!upload.buffer||upload.buffer->GetDesc().Width<totalBytes){
+        D3D12_HEAP_PROPERTIES heap{};heap.Type=D3D12_HEAP_TYPE_UPLOAD;
+        D3D12_RESOURCE_DESC desc{};desc.Dimension=D3D12_RESOURCE_DIMENSION_BUFFER;
+        desc.Width=(totalBytes+65535ull)&~65535ull;desc.Height=1;desc.DepthOrArraySize=1;desc.MipLevels=1;
+        desc.SampleDesc.Count=1;desc.Layout=D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+        if(upload.buffer&&upload.mapped)upload.buffer->Unmap(0,nullptr);
+        upload.mapped=nullptr;
+        if(FAILED(m_DX12->GetDevice()->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&desc,D3D12_RESOURCE_STATE_GENERIC_READ,
+            nullptr,IID_PPV_ARGS(upload.buffer.ReleaseAndGetAddressOf()))))throw std::runtime_error("Light buffer allocation failed");
+        const D3D12_RANGE noRead{0,0};
+        if(FAILED(upload.buffer->Map(0,&noRead,reinterpret_cast<void**>(&upload.mapped))))throw std::runtime_error("Light buffer map failed");
+    }
+    std::memcpy(upload.mapped,lightHeader.data(),sizeof(lightHeader));
+    if(!lights.empty())std::memcpy(upload.mapped+32,lights.data(),lights.size()*sizeof(SceneLightRecord));
+    std::memcpy(upload.mapped+tileOffset,grid.tiles.data(),grid.tiles.size()*sizeof(Lighting::Tile));
+    if(!grid.indices.empty())std::memcpy(upload.mapped+indexOffset,grid.indices.data(),grid.indices.size()*sizeof(uint32_t));
+    cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kSceneLightsRootSlot,upload.buffer->GetGPUVirtualAddress());
+    m_renderCounters.activeLights=lights.size();m_renderCounters.lightReferences=grid.indices.size();
+    m_renderCounters.lightGridFullScan=grid.fullScan?1:0;
     const glm::vec4 cameraView = m_Camera.IsOrthographic()
         ? glm::vec4(-m_Camera.GetForward(), 0.0f)
         : glm::vec4(m_Camera.GetPosition(), 1.0f);

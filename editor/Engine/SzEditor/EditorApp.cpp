@@ -782,6 +782,8 @@ void EditorApp::MainMenu() {
             ImGui::Text("Camera visibility: %llu / %llu",static_cast<unsigned long long>(counters.visible),static_cast<unsigned long long>(counters.candidates));
             ImGui::Text("Shadow draws: %llu | DXR instances: %llu",static_cast<unsigned long long>(counters.shadowDraws),static_cast<unsigned long long>(counters.rayInstances));
             ImGui::Text("Draw constants: %.2f KiB",double(counters.constantBytes)/1024.0);
+            ImGui::Text("Visible lights: %llu | Tile references: %llu",static_cast<unsigned long long>(counters.activeLights),static_cast<unsigned long long>(counters.lightReferences));
+            if(counters.lightGridFullScan)ImGui::TextUnformatted("Light grid budget exceeded: full scan fallback");
             ImGui::Text("Cull nodes: %llu | object tests: %llu",static_cast<unsigned long long>(counters.cullingNodes),static_cast<unsigned long long>(counters.cullingTests));
             ImGui::Separator();
             for(const auto& pass:m_device->GpuPassTimings())ImGui::Text("%s: %.3f ms",pass.name.c_str(),pass.ms);

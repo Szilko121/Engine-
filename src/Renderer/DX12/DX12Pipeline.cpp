@@ -57,8 +57,8 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     params[6].Descriptor.ShaderRegister = 10;
     params[6].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
-    params[7].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
-    params[7].Descriptor.ShaderRegister = 3;
+    params[7].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
+    params[7].Descriptor.ShaderRegister = 11;
     params[7].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
     D3D12_STATIC_SAMPLER_DESC samplers[2]{};

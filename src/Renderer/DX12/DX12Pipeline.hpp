@@ -47,14 +47,11 @@ struct FrameCB
     glm::vec4 AtmosphereControls{};
 };
 
-// View-global light data. Bound once at b3 rather than copied for every draw.
-struct SceneLightCB {
-    std::array<glm::vec4,64> PointPositions{};
-    std::array<glm::vec4,64> PointColors{};
-    std::array<glm::vec4,64> PointDirections{};
-    std::array<glm::vec4,64> PointSpotControls{};
+// 64-byte raw light record; shader reads four float4 values at t11.
+struct SceneLightRecord {
+    glm::vec4 position{},color{},direction{},spot{};
 };
-static_assert(sizeof(SceneLightCB)==4096);
+static_assert(sizeof(SceneLightRecord)==64);
 static_assert(sizeof(FrameCB)<1024);
 
 // Hillaire atmosphere constants (register b2) - must match cbuffer HillaireParams in Scene.hlsl

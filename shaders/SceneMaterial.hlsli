@@ -32,13 +32,7 @@ cbuffer FrameCB : register(b0)
     float4 EnvironmentControls;
     float4 AtmosphereControls;
 };
-cbuffer SceneLightCB : register(b3)
-{
-    float4 PointPositions[64];
-    float4 PointColors[64];
-    float4 PointDirections[64];
-    float4 PointSpotControls[64];
-};
+ByteAddressBuffer SceneLights : register(t11);
 ByteAddressBuffer SurfaceMaps : register(t6);
 ByteAddressBuffer MaterialTexels : register(t1);
 float3 SrgbToLinear(float3 color)

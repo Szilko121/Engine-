@@ -119,7 +119,7 @@ public:
         return index >= 0 && index != m_editorPreviewIndex && m_Materials[index].Opacity >= 1.0f;
     }
     struct RenderCounters {
-        std::size_t candidates=0,visible=0,surfaceDraws=0,surfaceTriangles=0,shadowDraws=0,rayInstances=0,cullingNodes=0,cullingTests=0,constantBytes=0;
+        std::size_t candidates=0,visible=0,surfaceDraws=0,surfaceTriangles=0,shadowDraws=0,rayInstances=0,cullingNodes=0,cullingTests=0,constantBytes=0,activeLights=0,lightReferences=0,lightGridFullScan=0;
     };
     const RenderCounters& LastRenderCounters()const{return m_renderCounters;}
     void SetExternalGpuProfiler(std::function<UINT(const std::string&)> begin,std::function<void(UINT)> end){
@@ -276,6 +276,7 @@ private:
         UINT8* mapped = nullptr;
     };
     std::map<UINT,std::array<std::vector<ConstantPage>,DX12Context::FrameCount>> m_viewConstants;
+    std::map<UINT,std::array<ConstantPage,DX12Context::FrameCount>> m_lightUploads;
     std::map<UINT,std::array<DX12Pipeline::AtmosphereFrame,DX12Context::FrameCount>> m_atmosphereFrames;
 
     Camera m_Camera;
