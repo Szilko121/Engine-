@@ -120,7 +120,7 @@ bool VegetationRenderer::Init(ID3D12Device* device,
         psoDesc.SampleDesc.Count  = sampleCount;
         psoDesc.SampleDesc.Quality= 0;
 
-        if (FAILED(device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&m_TreePSO))))
+        if (FAILED(m_TreePSO.Create(device,psoDesc)))
             return false;
     }
 
@@ -158,7 +158,7 @@ bool VegetationRenderer::Init(ID3D12Device* device,
         gDesc.SampleDesc.Count  = sampleCount;
         gDesc.SampleDesc.Quality= 0;
 
-        if (FAILED(device->CreateGraphicsPipelineState(&gDesc, IID_PPV_ARGS(&m_GrassPSO))))
+        if (FAILED(m_GrassPSO.Create(device,gDesc,true)))
             return false;
     }
 
