@@ -1016,6 +1016,8 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
     const auto forward=NativeVector({view.view.at(2,0),view.view.at(2,1),view.view.at(2,2)});
     const float fov=glm::degrees(2.0f*std::atan(1.0f/view.proj.at(1,1)));
     const glm::vec4 editorGrid(view.grid.centerX, view.grid.centerZ, view.grid.spacing, view.grid.enabled ? 1.0f : 0.0f);
+    m_native->SetExternalGpuProfiler([this](const std::string& name){return m_dev.BeginGpuPass(name);},
+        [this](UINT token){m_dev.EndGpuPass(token);});
     m_native->RenderEditorView(m_dev.Cmd(),m_dev.FrameIndex(),width,height,target.color->rtv.cpu,
         vp,NativeVector(view.cameraPos),forward,fov,std::abs(view.proj.at(3,3))>0.5f,editorGrid,target.id);
     const auto& counters=m_native->LastRenderCounters();

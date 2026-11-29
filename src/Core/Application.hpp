@@ -23,6 +23,7 @@
 #include "Renderer/DX12/HillaireAtmosphere.hpp"
 
 #include <memory>
+#include <functional>
 #include <map>
 #include <string>
 #include <chrono>
@@ -121,6 +122,9 @@ public:
         std::size_t candidates=0,visible=0,surfaceDraws=0,surfaceTriangles=0,shadowDraws=0,rayInstances=0,cullingNodes=0,cullingTests=0,constantBytes=0;
     };
     const RenderCounters& LastRenderCounters()const{return m_renderCounters;}
+    void SetExternalGpuProfiler(std::function<UINT(const std::string&)> begin,std::function<void(UINT)> end){
+        m_gpuPassBegin=std::move(begin);m_gpuPassEnd=std::move(end);
+    }
     Scene& EditorScene() { return m_Scene; }
     const Camera& EditorCamera() const { return m_Camera; }
     void RenderEditorView(ID3D12GraphicsCommandList* command, UINT frame, UINT width, UINT height,
@@ -198,6 +202,8 @@ private:
     std::map<UINT,Visibility::SpatialIndex> m_visibilityViews;
     std::map<UINT,std::vector<Visibility::Bounds>> m_visibilityBounds;
     RenderCounters m_renderCounters;
+    std::function<UINT(const std::string&)> m_gpuPassBegin;
+    std::function<void(UINT)> m_gpuPassEnd;
     bool m_EnableTracing = true, m_Bloom = true, m_MotionBlur = true;
     bool m_GraphicsDemo = false;
     bool m_PalmShowcaseMode = false;

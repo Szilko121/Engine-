@@ -2,6 +2,8 @@
 #include "SzRHI/D3D12Common.h"
 #include "SzRHI/DescriptorAllocator.h"
 #include <deque>
+#include <string>
+#include <vector>
 
 namespace D3D12MA { class Allocator; class Allocation; }
 
@@ -102,6 +104,11 @@ public:
     UINT FrameIndex() const { return m_frameIndex; }
     u64 FrameCount() const { return m_frameCounter; }
     double GpuFrameMs() const { return m_gpuMs; }   // last completed GPU frame interval
+    struct GpuPassTiming {std::string name;double ms=0;};
+    // Tokens are local to the currently recorded frame; zero means disabled.
+    UINT BeginGpuPass(std::string name);
+    void EndGpuPass(UINT token);
+    const std::vector<GpuPassTiming>& GpuPassTimings()const{return m_gpuPassTimings;}
     void CheckDeviceRemoved() const;
 
     UploadAllocation AllocateUpload(u64 size, u64 alignment = 256);   // valid until this frame slot is reused
@@ -141,6 +148,11 @@ private:
     ComPtr<ID3D12Resource> m_tsReadback;
     u8* m_tsCpu = nullptr;
     UINT64 m_tsFrequency = 0;
+    static constexpr UINT kMaxGpuPasses=128;
+    static constexpr UINT kQueriesPerFrame=2+2*kMaxGpuPasses;
+    struct RecordedPass {std::string name;bool ended=false;};
+    std::vector<RecordedPass> m_recordedPasses[kFramesInFlight];
+    std::vector<GpuPassTiming> m_gpuPassTimings;
     bool m_tsValid[kFramesInFlight]{};
     double m_gpuMs = 0.0;
     struct Deferred { u64 fenceValue; std::function<void()> fn; };

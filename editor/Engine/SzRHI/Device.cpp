@@ -115,14 +115,14 @@ void Device::Init(const DeviceDesc& desc) {
 
     // GPU frame timings: two timestamps per frame slot. Optional; failing here only disables the readout.
     if (SUCCEEDED(m_queue->GetTimestampFrequency(&m_tsFrequency)) && m_tsFrequency) {
-        const D3D12_QUERY_HEAP_DESC queries{D3D12_QUERY_HEAP_TYPE_TIMESTAMP, kFramesInFlight * 2, 0};
+        const D3D12_QUERY_HEAP_DESC queries{D3D12_QUERY_HEAP_TYPE_TIMESTAMP, kFramesInFlight * kQueriesPerFrame, 0};
         const HRESULT heapResult = m_device->CreateQueryHeap(&queries, IID_PPV_ARGS(&m_tsHeap));
         if (FAILED(heapResult)) {
             SZ_WARN("RHI", "GPU timing query heap failed: 0x{:08X}", static_cast<unsigned>(heapResult));
         } else {
             D3D12_HEAP_PROPERTIES heap{};
             heap.Type = D3D12_HEAP_TYPE_READBACK;
-            D3D12_RESOURCE_DESC ts = BufferDesc(kFramesInFlight * 2 * sizeof(UINT64));
+            D3D12_RESOURCE_DESC ts = BufferDesc(kFramesInFlight * kQueriesPerFrame * sizeof(UINT64));
             const HRESULT bufferResult = m_device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &ts,
                 D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&m_tsReadback));
             if (FAILED(bufferResult)) {
@@ -184,23 +184,52 @@ void Device::BeginFrame() {
     WaitForFence(f.fenceValue);
     ProcessDeferred(false);
     if (m_tsCpu && m_tsValid[m_frameIndex]) {
-        const UINT64* stamps = reinterpret_cast<const UINT64*>(m_tsCpu) + m_frameIndex * 2;
+        const UINT64* stamps = reinterpret_cast<const UINT64*>(m_tsCpu) + m_frameIndex * kQueriesPerFrame;
         if (stamps[1] > stamps[0])
             m_gpuMs = 1000.0 * static_cast<double>(stamps[1] - stamps[0]) / static_cast<double>(m_tsFrequency);
-    }    SZ_HR(f.allocator->Reset());
+        m_gpuPassTimings.clear();
+        const auto& passes=m_recordedPasses[m_frameIndex];
+        for(std::size_t i=0;i<passes.size();++i){
+            const auto start=stamps[2+i*2],end=stamps[3+i*2];
+            if(passes[i].ended && end>=start)
+                m_gpuPassTimings.push_back({passes[i].name,1000.0*double(end-start)/double(m_tsFrequency)});
+        }
+    }
+    m_recordedPasses[m_frameIndex].clear();    SZ_HR(f.allocator->Reset());
     SZ_HR(m_cmd->Reset(f.allocator.Get(), nullptr));
-    if (m_tsHeap) m_cmd->EndQuery(m_tsHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, m_frameIndex * 2);
+    if (m_tsHeap) m_cmd->EndQuery(m_tsHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, m_frameIndex * kQueriesPerFrame);
     f.uploadOffset = 0;
     ID3D12DescriptorHeap* heaps[] = {m_srv.Heap()};
     m_cmd->SetDescriptorHeaps(1, heaps);
     m_inFrame = true;
 }
+UINT Device::BeginGpuPass(std::string name) {
+    auto& passes=m_recordedPasses[m_frameIndex];
+    if(!m_inFrame||!m_tsHeap||passes.size()>=kMaxGpuPasses)return 0;
+    const auto index=static_cast<UINT>(passes.size());
+    passes.push_back({std::move(name),false});
+    m_cmd->EndQuery(m_tsHeap.Get(),D3D12_QUERY_TYPE_TIMESTAMP,m_frameIndex*kQueriesPerFrame+2+index*2);
+    return index+1;
+}
+void Device::EndGpuPass(UINT token) {
+    if(!token||!m_inFrame||!m_tsHeap)return;
+    auto& passes=m_recordedPasses[m_frameIndex];
+    const auto index=token-1;
+    if(index>=passes.size()||passes[index].ended)return;
+    m_cmd->EndQuery(m_tsHeap.Get(),D3D12_QUERY_TYPE_TIMESTAMP,m_frameIndex*kQueriesPerFrame+3+index*2);
+    passes[index].ended=true;
+}
 void Device::Submit() {
     SZ_ASSERT(m_inFrame, "Submit outside of a frame");
     if (m_tsHeap) {
-        const UINT first = m_frameIndex * 2;
+        const UINT first = m_frameIndex * kQueriesPerFrame;
+        auto& passes=m_recordedPasses[m_frameIndex];
+        for(UINT i=0;i<passes.size();++i)if(!passes[i].ended){
+            // Resolve only initialized queries even if a client forgot to end a scope.
+            m_cmd->EndQuery(m_tsHeap.Get(),D3D12_QUERY_TYPE_TIMESTAMP,first+3+i*2);
+        }
         m_cmd->EndQuery(m_tsHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, first + 1);
-        m_cmd->ResolveQueryData(m_tsHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, first, 2,
+        m_cmd->ResolveQueryData(m_tsHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, first, 2+2*static_cast<UINT>(passes.size()),
             m_tsReadback.Get(), UINT64(first) * sizeof(UINT64));
         m_tsValid[m_frameIndex] = true;
     }

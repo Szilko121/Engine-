@@ -1239,6 +1239,11 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         return m_Materials[entity.ResolveMaterialSlot(slot,m_BMWMaterials[slot].Material,m_Materials.size())];
     };
 
+    const auto beginGpu=[&](const char* name){
+        return m_gpuPassBegin?m_gpuPassBegin("View "+std::to_string(viewId)+" / "+name):0u;
+    };
+    const auto endGpu=[&](UINT token){if(token&&m_gpuPassEnd)m_gpuPassEnd(token);};
+    const auto traceTiming=beginGpu("DXR acceleration");
     UINT64 traceAddress = 0;
     if (m_Pipeline.SupportsTrace && m_EnableTracing) {
         std::vector<TraceInstance> instances;
@@ -1259,6 +1264,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         m_renderCounters.rayInstances=instances.size();
         traceAddress = m_TraceScene.Build(m_DX12->GetDevice(),cmd,m_DX12->GetFrameIndex(),instances,viewId);
     }
+    endGpu(traceTiming);
+    const auto shadowTiming=beginGpu("CSM shadows");
     m_Shadows.BeginShadowPass(cmd);
     const auto bindShadowMaterial = [&](const MaterialAsset* material) {
         glm::vec4 maskParameters(0.0f);
@@ -1317,6 +1324,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             m_Shadows.BindCascade(cmd, cascade);
     }
     m_Shadows.EndShadowPass(cmd);
+    endGpu(shadowTiming);
 
     const D3D12_VIEWPORT viewport{
         static_cast<float>(m_SceneRect.left), static_cast<float>(m_SceneRect.top),
@@ -1333,15 +1341,20 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const float observerAltitude=glm::clamp(atmosphereAltitude+cameraPosition.y*0.001f,0.002f,99.9f);
     auto& atmosphereFrame=m_atmosphereFrames[viewId][m_DX12->GetFrameIndex()];
     if(physicalSky && !atmosphereFrame.initialized) std::cout << "[Atmosphere] Physical sky active\n";
+    const auto atmosphereTiming=beginGpu("Atmosphere LUT");
     const auto atmosphere=m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,
         physicalSky ? glm::vec4(-lightDir,observerAltitude) : glm::vec4(0,1,0,0.002f),
         physicalSky ? m_AtmosphereMedium : glm::vec4(1,1,1,0.18f));
+    endGpu(atmosphereTiming);
+    const auto skyTiming=beginGpu("Sky");
     auto skyOptions = renderOptions;
     skyOptions.w = m_GraphicsDemo ? 1.0f : 0.0f;
 
     m_Pipeline.DrawSky(cmd, glm::inverse(viewProj), glm::vec4(-lightDir, sunSinHalfAngle),
         lightColor, {observerAltitude, skyStyle, environment, m_PalmShowcaseMode ? 1.0f : 0.0f},
         skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,physicalSky ? 1.0f : 0.0f,0}, atmosphere);
+    endGpu(skyTiming);
+    const auto geometryTiming=beginGpu("Surface lighting");
     m_DX12->BindSceneRenderTargets();
     m_Pipeline.Bind(cmd);
     cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kAtmosphereRootSlot,atmosphere);
@@ -1488,6 +1501,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             drawSurface(meshFor(entity));
         }
     });
+    endGpu(geometryTiming);
+    const auto auxiliaryTiming=beginGpu("Auxiliary renderers");
     // ===== GTA VI kiterjesztett renderelők =====
     // Terep (tesszellált patch, 4 réteg splat)
     if (m_TerrainEnabled && m_TerrainRenderer.IsInitialized()) {
@@ -1536,6 +1551,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             m_DX12->GetFrameIndex(), viewId);
     }
     // ===========================================
+    endGpu(auxiliaryTiming);
+    const auto postTiming=beginGpu("Resolve and display");
     m_DX12->ResolveSceneColor();
     m_DX12->BindMainRenderTarget();
     auto& history=m_viewHistory[viewId];
@@ -1556,6 +1573,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             m_EditorGrid.w > 0.5f ? m_EditorGrid.z : 0.0f});
     history={viewProj,cameraPosition,cameraForward,historyTime,m_Camera.IsOrthographic(),true};
     m_DX12->EndSceneComposite();
+    endGpu(postTiming);
 }
 
 

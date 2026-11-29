@@ -1,5 +1,7 @@
 #include "SzEditor/EditorApp.h"
 #include "../../../src/Core/Application.hpp"
+#include "../../../src/Renderer/Graph/FrameGraph.hpp"
+#include <unordered_map>
 #include <shellapi.h>
 #include "SzEditor/GamePackage.h"
 #include "SzEditor/GameVault.h"
@@ -313,6 +315,15 @@ void EditorApp::Frame(const fs::path& capture) {
     const auto uiEnd = std::chrono::steady_clock::now();
 
     ID3D12GraphicsCommandList* cmd = m_device->Cmd();
+    using Graph=MyEngine::RenderGraph::FrameGraph;
+    Graph graph;
+    std::unordered_map<rhi::Texture*,Graph::Resource> imported;
+    auto importTexture=[&](rhi::Texture* texture,const std::string& name){
+        if(auto it=imported.find(texture);it!=imported.end())return it->second;
+        auto id=graph.Import(name,[texture,cmd](Graph::State state){texture->Transition(cmd,static_cast<D3D12_RESOURCE_STATES>(state));});
+        imported.emplace(texture,id);return id;
+    };
+    std::vector<Graph::Use> compositeReads;
     for (auto& r : m_ctx.viewRequests) {
         r.view.physicalAtmosphere = m_ctx.physicalAtmosphere;
         r.view.atmosphereRayleigh=m_ctx.atmosphereRayleigh;
@@ -323,9 +334,21 @@ void EditorApp::Frame(const fs::path& capture) {
         r.view.toneMapping = m_ctx.toneMapping;
         r.view.lines = &r.lines;
         r.view.selected = r.useSelection ? &m_ctx.selection.ids : nullptr;
-        m_renderer->Render(r.scene ? *r.scene : *m_ctx.scene, r.view, *r.target);
-        if (r.gameView) m_ctx.RecordGameFrame();
+        auto* request=&r;
+        const auto color=importTexture(r.target->color.get(),"View color");
+        const auto depth=importTexture(r.target->depth.get(),"View depth");
+        if(std::none_of(compositeReads.begin(),compositeReads.end(),[&](const Graph::Use& u){return u.resource==color;}))
+            compositeReads.push_back({color,Graph::Access::Read,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE});
+        graph.AddPass("Viewport "+std::to_string(r.target->id),
+            {{color,Graph::Access::Write,D3D12_RESOURCE_STATE_RENDER_TARGET},{depth,Graph::Access::Write,D3D12_RESOURCE_STATE_DEPTH_WRITE}},
+            [this,request]{
+                m_renderer->Render(request->scene ? *request->scene : *m_ctx.scene, request->view, *request->target);
+                if(request->gameView)m_ctx.RecordGameFrame();
+            });
     }
+    const auto back=graph.Import("Swapchain",[this,cmd](Graph::State state){m_swap->Transition(cmd,static_cast<D3D12_RESOURCE_STATES>(state));});
+    compositeReads.push_back({back,Graph::Access::Write,D3D12_RESOURCE_STATE_RENDER_TARGET});
+    graph.AddPass("UI composite",std::move(compositeReads),[&]{
     m_swap->TransitionToRenderTarget(cmd);
     D3D12_CPU_DESCRIPTOR_HANDLE rtv = m_swap->BackBufferRtv();
     const float clear[4] = {0.09f, 0.09f, 0.10f, 1.0f};
@@ -336,6 +359,12 @@ void EditorApp::Frame(const fs::path& capture) {
     ID3D12DescriptorHeap* heaps[] = {m_device->Srv().Heap()};
     cmd->SetDescriptorHeaps(1,heaps);
     m_imgui.RenderDrawData(cmd);
+    });
+    UINT graphTiming=0;
+    graph.Run([&](const std::string& name,bool begin){
+        if(begin)graphTiming=m_device->BeginGpuPass(name);
+        else m_device->EndGpuPass(graphTiming);
+    });
     Microsoft::WRL::ComPtr<ID3D12Resource> readback;
     D3D12_PLACED_SUBRESOURCE_FOOTPRINT layout{};
     if (!capture.empty()) {
@@ -699,6 +728,17 @@ void EditorApp::MainMenu() {
             ImGui::EndMenu();
         }
         ImGui::MenuItem("Sun shadows",nullptr,&c.nativeShadows);
+        if(ImGui::BeginMenu("GPU timings")){
+            ImGui::Text("Completed GPU frame: %.3f ms",m_device->GpuFrameMs());
+            const auto& counters=m_renderer->Stats();
+            ImGui::Text("Camera visibility: %llu / %llu",static_cast<unsigned long long>(counters.visible),static_cast<unsigned long long>(counters.candidates));
+            ImGui::Text("Shadow draws: %llu | DXR instances: %llu",static_cast<unsigned long long>(counters.shadowDraws),static_cast<unsigned long long>(counters.rayInstances));
+            ImGui::Text("Draw constants: %.2f KiB",double(counters.constantBytes)/1024.0);
+            ImGui::Text("Cull nodes: %llu | object tests: %llu",static_cast<unsigned long long>(counters.cullingNodes),static_cast<unsigned long long>(counters.cullingTests));
+            ImGui::Separator();
+            for(const auto& pass:m_device->GpuPassTimings())ImGui::Text("%s: %.3f ms",pass.name.c_str(),pass.ms);
+            ImGui::EndMenu();
+        }
         ImGui::Separator();
         if (ImGui::BeginMenu("Atmosphere")) {
             if(ImGui::MenuItem("Hillaire - Physical Sky",nullptr,c.physicalAtmosphere)) c.physicalAtmosphere=true;
