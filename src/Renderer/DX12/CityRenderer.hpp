@@ -7,6 +7,7 @@
 #include <d3d12.h>
 #include <wrl.h>
 #include <glm/glm.hpp>
+#include "Renderer/DX12/SampledGraphicsPipeline.hpp"
 #include <vector>
 #include <array>
 
@@ -112,6 +113,7 @@ public:
                 const glm::vec3& sunDir,
                 const glm::vec3& sunColor);
     void Shutdown();
+    void SelectSampleCount(UINT count) { m_AsphaltPSO.Select(count); m_BuildingPSO.Select(count); }
 
     bool IsInitialized() const { return m_Initialized; }
 
@@ -127,8 +129,8 @@ private:
                            float width, float depth, float height);
 
     ComPtr<ID3D12RootSignature> m_RootSig;
-    ComPtr<ID3D12PipelineState> m_AsphaltPSO;
-    ComPtr<ID3D12PipelineState> m_BuildingPSO;
+    SampledGraphicsPipeline m_AsphaltPSO;
+    SampledGraphicsPipeline m_BuildingPSO;
     ComPtr<ID3D12PipelineState> m_NeonPSO;
 
     ComPtr<ID3D12Resource> m_CB;
