@@ -1090,6 +1090,7 @@ void EditorApp::Guard(std::function<void()> action) {
 }
 
 void EditorApp::NewScene() {
+    if(m_renderer)m_renderer->ResetTemporalHistory();
     if (m_ctx.playState != PlayState::Stopped && m_sceneView) m_sceneView->StopPlay(m_ctx);
     m_ctx.scene = std::make_unique<Scene>(&m_ctx.registry);
     BuildDefaultScene(*m_ctx.scene); m_ctx.scene->name = "Untitled";
@@ -1104,6 +1105,7 @@ bool EditorApp::OpenSceneFile(const fs::path& abs) {
     if (!r) { SZ_ERROR("Editor", "Cannot open scene: {}", r.error()); return false; }         // the current scene stays untouched
     for (auto& w : warn) SZ_WARN("Editor", "{}: {}", PathToUtf8(abs.filename()), w);
     if (m_ctx.playState != PlayState::Stopped && m_sceneView) m_sceneView->StopPlay(m_ctx);
+    if(m_renderer)m_renderer->ResetTemporalHistory();
     m_ctx.scene = std::move(tmp); m_ctx.scenePath = abs;
     if (m_sceneView && m_ctx.scene->name == "GTA VI - Leonida Demo") m_sceneView->UseGTACamera();
     else if (m_sceneView && m_ctx.scene->name == "GraphicsFeaturesDemo") m_sceneView->UseGraphicsCamera();

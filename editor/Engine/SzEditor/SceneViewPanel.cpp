@@ -134,6 +134,7 @@ void SceneViewPanel::UseGTACamera() {
 }
 
 void SceneViewPanel::StartPlay(EditorContext& c) {
+    if(c.renderer)c.renderer->ResetTemporalHistory();
     m_scripts.Start(c);
     c.runtimeScene = m_scripts.scene.get();
     c.playingCamera = 0;
@@ -211,6 +212,7 @@ public:
 };
 }
 void SceneViewPanel::StopPlay(EditorContext& c) {
+    if(c.renderer)c.renderer->ResetTemporalHistory();
     c.playingCharacter=0;
     if(c.runtimeScene) c.runtimeScene->ForEach([&](GameObject& played) {
         auto* field=played.Get<AgriculturalTerrain>();

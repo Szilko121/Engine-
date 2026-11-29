@@ -1371,11 +1371,11 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const auto viewProj = glm::transpose(cameraClip);
     auto& history=m_viewHistory[viewId];
     const auto historyTime=std::chrono::steady_clock::now();
-    const bool historyValid=history.valid &&
-        std::chrono::duration<double>(historyTime-history.time).count()<0.25 &&
-        glm::length(cameraPosition-history.position)<15.0f &&
-        glm::dot(cameraForward,history.forward)>0.65f &&
-        history.orthographic==m_Camera.IsOrthographic();
+    const Temporal::ViewStamp historyStamp{{m_SceneRect.left,m_SceneRect.top,m_SceneRect.right,m_SceneRect.bottom},
+        m_Camera.GetFov(),m_Camera.IsOrthographic()};
+    const bool historyValid=history.valid && Temporal::CanReuse(history.stamp,historyStamp,
+        std::chrono::duration<double>(historyTime-history.time).count(),
+        glm::length(cameraPosition-history.position),glm::dot(cameraForward,history.forward));
     std::unordered_map<std::uint64_t,MotionObject> nextObjects;
     const float atmosphereAltitude = m_Scene.GetAtmosphereAltitudeKm();
     const float environment = !physicalSky && m_SkyMode == 3
@@ -1701,7 +1701,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         historyValid ? history.previous : viewProj,
         {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_GBufferDebug>=2 ? -float(m_GBufferDebug) : (m_MotionDebug ? -1.0f : (m_MotionBlur ? 0.5f : 0.0f)),
             m_EditorGrid.w > 0.5f ? m_EditorGrid.z : 0.0f});
-    history={viewProj,cameraPosition,cameraForward,historyTime,m_Camera.IsOrthographic(),true,std::move(nextObjects)};
+    history={viewProj,cameraPosition,cameraForward,historyTime,historyStamp,true,std::move(nextObjects)};
     m_DX12->EndSceneComposite();
     endGpu(postTiming);
 }

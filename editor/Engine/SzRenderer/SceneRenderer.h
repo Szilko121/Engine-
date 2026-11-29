@@ -72,6 +72,7 @@ public:
     void PopulateBMW(Scene& scene);
     void PopulateBMWPalmShowcase(Scene& scene);
     void PopulateGTADemo(Scene& scene);
+    void ResetTemporalHistory();
     MyEngine::Application* NativeApp() { return m_native.get(); }
     const RenderStats& Stats() const { return m_stats; }
 private:

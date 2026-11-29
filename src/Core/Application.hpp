@@ -3,6 +3,7 @@
 #include "Core/Window.hpp"
 #include "Renderer/DX12/DX12TraceScene.hpp"
 #include "Renderer/Visibility/SpatialIndex.hpp"
+#include "Renderer/Temporal/ViewHistory.hpp"
 #include "Renderer/DX12/DX12Context.hpp"
 #include "Renderer/DX12/DX12Mesh.hpp"
 #include "Renderer/DX12/DX12Pipeline.hpp"
@@ -153,6 +154,7 @@ public:
     void SetEditorSampleCount(UINT count);
     void SetShadowPassEnabled(bool enabled) { m_ShadowsEnabled = enabled; }
     void SetInstancingEnabled(bool enabled){m_EnableInstancing=enabled;}
+    void ResetTemporalHistory(){m_viewHistory.clear();}
     void SetMotionDebug(bool enabled){m_MotionDebug=enabled;}
     void SetGBufferDebug(int mode){m_GBufferDebug=glm::clamp(mode,0,8);}
 
@@ -219,7 +221,8 @@ private:
         glm::mat4 previous{1};
         glm::vec3 position{},forward{};
         std::chrono::steady_clock::time_point time{};
-        bool orthographic=false,valid=false;
+        Temporal::ViewStamp stamp{};
+        bool valid=false;
         std::unordered_map<std::uint64_t,MotionObject> objects;
     };
     std::map<UINT,ViewHistory> m_viewHistory;

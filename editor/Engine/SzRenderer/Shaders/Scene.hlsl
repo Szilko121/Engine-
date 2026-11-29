@@ -763,7 +763,20 @@ SurfaceSample ReadSurface(int2 pixel,bool multisampled)
 }
 float4 ReadMotion(int2 pixel,bool multisampled)
 {
-    return ReadSurface(pixel,multisampled).motion;
+    // Motion blur is a hot path: do not fetch the albedo attachment.
+    if(!multisampled){
+        const float depth=SceneGeometry.Load(int3(pixel,0)).w;
+        if(depth>=1 || abs(depth-SceneMaterial.Load(int3(pixel,0)).w)>1e-6f)return 0;
+        return SceneMotion.Load(int3(pixel,0));
+    }
+    uint w,h,samples;SceneGeometryMS.GetDimensions(w,h,samples);
+    float depth=1;uint nearest=0;
+    [loop]for(uint i=0;i<samples;++i){
+        const float z=SceneGeometryMS.Load(pixel,i).w;
+        if(z<depth){depth=z;nearest=i;}
+    }
+    if(depth>=1 || abs(depth-SceneMaterialMS.Load(pixel,nearest).w)>1e-6f)return 0;
+    return SceneMotionMS.Load(pixel,nearest);
 }
 
 // Resolve-aware confidence prevents the foreground geometry's AO/SSR from

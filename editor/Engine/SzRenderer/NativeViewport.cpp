@@ -637,6 +637,7 @@ ViewTarget& SceneRenderer::RenderMaterialSphere(const MyEngine::MaterialAsset& m
     target.rendered=true;
     return target;
 }
+void SceneRenderer::ResetTemporalHistory(){if(m_native)m_native->ResetTemporalHistory();}
 void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, ViewTarget& target)
 {
     if (!m_native) m_native=std::make_unique<MyEngine::Application>(m_dev.Get());
