@@ -33,6 +33,7 @@ public:
                 const std::vector<uint32_t>& indices);
 
     void Draw(ID3D12GraphicsCommandList* cmdList) const;
+    void DrawInstanced(ID3D12GraphicsCommandList* cmdList,const D3D12_VERTEX_BUFFER_VIEW& instances,UINT count) const;
 
     const D3D12_VERTEX_BUFFER_VIEW& Vertices() const { return m_VBV; }
     const D3D12_INDEX_BUFFER_VIEW& Indices() const { return m_IBV; }

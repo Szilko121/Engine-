@@ -32,7 +32,7 @@ cbuffer FrameCB : register(b0)
     float4 EnvironmentControls;
     float4 AtmosphereControls;
 };
-cbuffer SceneLightCB : register(b2)
+cbuffer SceneLightCB : register(b3)
 {
     float4 PointPositions[64];
     float4 PointColors[64];

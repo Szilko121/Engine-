@@ -75,6 +75,33 @@ PSInput VSMain(VSInput input)
     return o;
 }
 
+struct InstanceInput
+{
+    float4 M0 : INSTANCE0;
+    float4 M1 : INSTANCE1;
+    float4 M2 : INSTANCE2;
+    float4 M3 : INSTANCE3;
+    float4 N0 : INSTANCE4;
+    float4 N1 : INSTANCE5;
+    float4 N2 : INSTANCE6;
+    float4 N3 : INSTANCE7;
+};
+PSInput VSInstanced(VSInput input,InstanceInput instance)
+{
+    PSInput o;
+    // Explicit GLM columns avoid HLSL matrix packing ambiguity.
+    float4 world=instance.M0*input.Position.x+instance.M1*input.Position.y+
+        instance.M2*input.Position.z+instance.M3;
+    o.Position=mul(world,ViewProj);
+    o.Normal=instance.N0.xyz*input.Normal.x+instance.N1.xyz*input.Normal.y+instance.N2.xyz*input.Normal.z;
+    o.WorldPos=world.xyz;
+    o.UV=input.UV;
+    o.ObjectPosition=input.Position;
+    o.VertexTint=input.VertexColor.rgb;
+    o.BlendAlpha=input.VertexColor.a;
+    return o;
+}
+
 static const float Pi = 3.14159265f;
 
 float SampleShadowCascade(float3 world, float3 worldDx, float3 worldDy, float3 receiverNormal, float nDotL, uint cascade)

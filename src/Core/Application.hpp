@@ -151,6 +151,7 @@ public:
     // Editor viewport controls (offscreen path only).
     void SetEditorSampleCount(UINT count);
     void SetShadowPassEnabled(bool enabled) { m_ShadowsEnabled = enabled; }
+    void SetInstancingEnabled(bool enabled){m_EnableInstancing=enabled;}
 
     // GTA VI renderer toggles
     void SetOceanEnabled(bool e) { m_OceanEnabled = e; }
@@ -205,6 +206,7 @@ private:
     std::function<UINT(const std::string&)> m_gpuPassBegin;
     std::function<void(UINT)> m_gpuPassEnd;
     bool m_EnableTracing = true, m_Bloom = true, m_MotionBlur = true;
+    bool m_EnableInstancing=true;
     bool m_GraphicsDemo = false;
     bool m_PalmShowcaseMode = false;
     struct ViewHistory {

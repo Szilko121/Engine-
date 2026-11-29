@@ -47,7 +47,7 @@ struct FrameCB
     glm::vec4 AtmosphereControls{};
 };
 
-// View-global light data. Bound once at b2 rather than copied for every draw.
+// View-global light data. Bound once at b3 rather than copied for every draw.
 struct SceneLightCB {
     std::array<glm::vec4,64> PointPositions{};
     std::array<glm::vec4,64> PointColors{};
@@ -76,6 +76,7 @@ public:
     bool Create(ID3D12Device* device, UINT sampleCount);
     void Bind(ID3D12GraphicsCommandList* cmdList) const;
     void BindTwoSided(ID3D12GraphicsCommandList* cmdList) const;
+    void BindInstanced(ID3D12GraphicsCommandList* cmdList,bool twoSided) const;
     struct AtmosphereFrame {
         ComPtr<ID3D12Resource> buffer;
         glm::vec4 key{0};
@@ -113,6 +114,7 @@ private:
     UINT m_SceneGeometryRegister = 3;
     ComPtr<ID3D12PipelineState> m_PSO;
     ComPtr<ID3D12PipelineState> m_TwoSidedPSO;
+    ComPtr<ID3D12PipelineState> m_InstancedPSO,m_InstancedTwoSidedPSO;
     ComPtr<ID3D12PipelineState> m_SkyPSO;
     ComPtr<ID3D12PipelineState> m_ToneMapPSO;
 

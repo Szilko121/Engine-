@@ -120,6 +120,16 @@ void DX12Mesh::Draw(ID3D12GraphicsCommandList* cmdList) const
     cmdList->DrawIndexedInstanced(m_IndexCount, 1, 0, 0, 0);
 }
 
+void DX12Mesh::DrawInstanced(ID3D12GraphicsCommandList* cmd,const D3D12_VERTEX_BUFFER_VIEW& instances,UINT count) const
+{
+    if(!count||!m_IndexCount)return;
+    const D3D12_VERTEX_BUFFER_VIEW views[]={m_VBV,instances};
+    cmd->IASetVertexBuffers(0,2,views);
+    cmd->IASetIndexBuffer(&m_IBV);
+    cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    cmd->DrawIndexedInstanced(m_IndexCount,count,0,0,0);
+}
+
 DX12Mesh CreateCubeMeshDX12(ID3D12Device* device, ID3D12GraphicsCommandList* cmdList)
 {
     std::vector<DX12Vertex> vertices = {

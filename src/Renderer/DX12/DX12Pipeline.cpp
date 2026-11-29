@@ -58,7 +58,7 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     params[6].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
     params[7].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
-    params[7].Descriptor.ShaderRegister = 2;
+    params[7].Descriptor.ShaderRegister = 3;
     params[7].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
     D3D12_STATIC_SAMPLER_DESC samplers[2]{};
@@ -174,6 +174,25 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
         return false;
     }
     psoDesc.RasterizerState.CullMode = D3D12_CULL_MODE_BACK;
+    const auto instanceVS=CompileShader(shader.c_str(),L"VSInstanced",L"vs_6_0");
+    if(!instanceVS)return false;
+    const D3D12_INPUT_ELEMENT_DESC instanceLayout[]={
+        inputLayout[0],inputLayout[1],inputLayout[2],inputLayout[3],
+        {"INSTANCE",0,DXGI_FORMAT_R32G32B32A32_FLOAT,1,0,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",1,DXGI_FORMAT_R32G32B32A32_FLOAT,1,16,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",2,DXGI_FORMAT_R32G32B32A32_FLOAT,1,32,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",3,DXGI_FORMAT_R32G32B32A32_FLOAT,1,48,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",4,DXGI_FORMAT_R32G32B32A32_FLOAT,1,64,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",5,DXGI_FORMAT_R32G32B32A32_FLOAT,1,80,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",6,DXGI_FORMAT_R32G32B32A32_FLOAT,1,96,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",7,DXGI_FORMAT_R32G32B32A32_FLOAT,1,112,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1}
+    };
+    psoDesc.InputLayout={instanceLayout,_countof(instanceLayout)};
+    psoDesc.VS={instanceVS->GetBufferPointer(),instanceVS->GetBufferSize()};
+    if(FAILED(device->CreateGraphicsPipelineState(&psoDesc,IID_PPV_ARGS(&m_InstancedPSO))))return false;
+    psoDesc.RasterizerState.CullMode=D3D12_CULL_MODE_NONE;
+    if(FAILED(device->CreateGraphicsPipelineState(&psoDesc,IID_PPV_ARGS(&m_InstancedTwoSidedPSO))))return false;
+    psoDesc.RasterizerState.CullMode=D3D12_CULL_MODE_BACK;
 
     psoDesc.pRootSignature = m_SkyRootSignature.Get();
     vsBlob = CompileShader(shader.c_str(), L"SkyVS", L"vs_6_0");
@@ -253,6 +272,11 @@ void DX12Pipeline::Bind(ID3D12GraphicsCommandList* cmdList) const
 void DX12Pipeline::BindTwoSided(ID3D12GraphicsCommandList* cmdList) const
 {
     cmdList->SetPipelineState(m_TwoSidedPSO.Get());
+}
+
+void DX12Pipeline::BindInstanced(ID3D12GraphicsCommandList* cmd,bool twoSided) const
+{
+    cmd->SetPipelineState(twoSided?m_InstancedTwoSidedPSO.Get():m_InstancedPSO.Get());
 }
 
 void DX12Pipeline::DrawToneMap(ID3D12GraphicsCommandList* cmd, ID3D12Device* device, ID3D12DescriptorHeap* scene,

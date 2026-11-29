@@ -1141,9 +1141,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     auto& pages = m_viewConstants[viewId][m_DX12->GetFrameIndex()];
     size_t pageIndex = 0;
     UINT cursor = 0;
-    const auto uploadConstants = [&](const auto& constants) {
-        constexpr UINT stride = (sizeof(constants)+255u)&~255u;
-        static_assert(stride <= ConstantPageBytes);
+    const auto uploadBytes = [&](const void* data,UINT bytes) {
+        if(!bytes||bytes>ConstantPageBytes)throw std::runtime_error("Invalid draw upload size");
+        const UINT stride=(bytes+255u)&~255u;
         if (cursor+stride > ConstantPageBytes) { ++pageIndex; cursor=0; }
         if (pageIndex == pages.size()) {
             ConstantPage page;
@@ -1160,11 +1160,15 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             pages.push_back(std::move(page));
         }
         const auto& page=pages[pageIndex];
-        memcpy(page.mapped+cursor,&constants,sizeof(constants));
+        memcpy(page.mapped+cursor,data,bytes);
         const auto address=page.buffer->GetGPUVirtualAddress()+cursor;
         cursor+=stride;
         m_renderCounters.constantBytes+=stride;
         return address;
+    };
+    const auto uploadConstants = [&](const auto& constants) {
+        static_assert(sizeof(constants)<=ConstantPageBytes);
+        return uploadBytes(&constants,static_cast<UINT>(sizeof(constants)));
     };
     const auto bindConstants = [&](const auto& constants) {
         cmd->SetGraphicsRootConstantBufferView(0,uploadConstants(constants));
@@ -1384,6 +1388,43 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const glm::vec4 cameraView = m_Camera.IsOrthographic()
         ? glm::vec4(-m_Camera.GetForward(), 0.0f)
         : glm::vec4(m_Camera.GetPosition(), 1.0f);
+    struct InstanceTransform {glm::mat4 model,normal;};
+    static_assert(sizeof(InstanceTransform)==128);
+    constexpr size_t maxInstances=2048;
+    struct SurfaceBatch {
+        const DX12Mesh* mesh=nullptr;
+        FrameCB constants{};
+        FrameCB key{};
+        D3D12_GPU_VIRTUAL_ADDRESS surface=0;
+        bool twoSided=false;
+        std::vector<InstanceTransform> transforms;
+    } batch;
+    const auto drawSingle=[&](const DX12Mesh& mesh,const FrameCB& constants,D3D12_GPU_VIRTUAL_ADDRESS surface,bool twoSided){
+        bindConstants(constants);
+        cmd->SetGraphicsRootShaderResourceView(5,surface);
+        if(twoSided)m_Pipeline.BindTwoSided(cmd);
+        else cmd->SetPipelineState(m_Pipeline.GetPSO());
+        ++m_renderCounters.surfaceDraws;
+        m_renderCounters.surfaceTriangles+=mesh.GetIndexCount()/3;
+        mesh.Draw(cmd);
+    };
+    const auto flushBatch=[&]{
+        if(batch.transforms.empty())return;
+        if(batch.transforms.size()==1){
+            drawSingle(*batch.mesh,batch.constants,batch.surface,batch.twoSided);
+        }else{
+            const auto count=static_cast<UINT>(batch.transforms.size());
+            const UINT bytes=count*static_cast<UINT>(sizeof(InstanceTransform));
+            const D3D12_VERTEX_BUFFER_VIEW vb{uploadBytes(batch.transforms.data(),bytes),bytes,sizeof(InstanceTransform)};
+            bindConstants(batch.constants);
+            cmd->SetGraphicsRootShaderResourceView(5,batch.surface);
+            m_Pipeline.BindInstanced(cmd,batch.twoSided);
+            ++m_renderCounters.surfaceDraws;
+            m_renderCounters.surfaceTriangles+=std::size_t(batch.mesh->GetIndexCount()/3)*count;
+            batch.mesh->DrawInstanced(cmd,vb,count);
+        }
+        batch.transforms.clear();batch.mesh=nullptr;
+    };
     m_renderCounters.visible=visitVisible(cameraClip,[&](const Entity& entity,const glm::mat4& model) {
         FrameCB constants{
             glm::transpose(model), viewProj, lightVP, glm::inverse(model),
@@ -1401,13 +1442,22 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         const auto drawSurface = [&](const DX12Mesh& mesh) {
             if (entity.VertexAlbedo) constants.MaterialFlags.x=float(uint32_t(constants.MaterialFlags.x)|16u);
             constants.Emission.w = static_cast<float>(m_AsphaltDetailOffset);
-            bindConstants(constants);
-            cmd->SetGraphicsRootShaderResourceView(5, surfaceBuffer);
-            if (twoSidedMaterial) m_Pipeline.BindTwoSided(cmd);
-            else cmd->SetPipelineState(m_Pipeline.GetPSO());
-            ++m_renderCounters.surfaceDraws;
-            m_renderCounters.surfaceTriangles+=mesh.GetIndexCount()/3;
-            mesh.Draw(cmd);
+            // Preserve the original order: only adjacent, fully compatible
+            // opaque draws can share a draw. Transparent/car sections retain
+            // their original path (including per-section shell behavior).
+            if(!m_EnableInstancing || constants.Color.a<1.0f ||
+               entity.Geometry==Entity::Mesh::BMW2002 || !mesh.GetIndexCount()){
+                flushBatch();drawSingle(mesh,constants,surfaceBuffer,twoSidedMaterial);return;
+            }
+            FrameCB key=constants;
+            key.Model=glm::mat4(1);key.NormalMatrix=glm::mat4(1);
+            if(batch.mesh!=&mesh||batch.surface!=surfaceBuffer||batch.twoSided!=twoSidedMaterial||
+               batch.transforms.size()>=maxInstances||std::memcmp(&batch.key,&key,sizeof(key))!=0){
+                flushBatch();
+                batch.mesh=&mesh;batch.surface=surfaceBuffer;batch.twoSided=twoSidedMaterial;
+                batch.key=key;batch.constants=constants;
+            }
+            batch.transforms.push_back({model,glm::transpose(constants.NormalMatrix)});
         };
         const auto bindMaterial = [&](const MaterialAsset& material, glm::vec3 tint) {
             surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();
@@ -1501,6 +1551,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             drawSurface(meshFor(entity));
         }
     });
+    flushBatch();
     endGpu(geometryTiming);
     const auto auxiliaryTiming=beginGpu("Auxiliary renderers");
     // ===== GTA VI kiterjesztett renderelők =====
