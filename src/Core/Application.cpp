@@ -1102,6 +1102,14 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     // Keep the authored light intensity, direction and disc size unchanged.
     const bool physicalSky=m_PhysicalAtmosphere && !m_MaterialPreviewLighting;
     if (physicalSky) lightColor=glm::vec4(1.0f,1.0f,1.0f,lightColor.w);
+    // Auxiliary renderers must bind a PSO matching the actual scene targets,
+    // including when the editor switches MSAA between views.
+    const UINT sceneSamples=m_DX12->GetSceneSampleCount();
+    m_OceanRenderer.SelectSampleCount(sceneSamples);
+    m_ParticleRenderer.SelectSampleCount(sceneSamples);
+    m_CityRenderer.SelectSampleCount(sceneSamples);
+    m_VegetationRenderer.SelectSampleCount(sceneSamples);
+    m_TerrainRenderer.SelectSampleCount(sceneSamples);
     // Nap irány+szín eltárolás a GTA VI rendererek számára
     m_SceneSunDir   = lightDir;
     m_SceneSunColor = glm::vec3(lightColor);
@@ -1146,7 +1154,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             D3D12_HEAP_PROPERTIES heap{}; heap.Type=D3D12_HEAP_TYPE_UPLOAD;
             D3D12_RESOURCE_DESC desc{};
             desc.Dimension=D3D12_RESOURCE_DIMENSION_BUFFER; desc.Width=ConstantPageBytes;
-            desc.Height=desc.DepthOrArraySize=desc.MipLevels=desc.SampleDesc.Count=1;
+            desc.Height=1; desc.DepthOrArraySize=1; desc.MipLevels=1; desc.SampleDesc.Count=1;
             desc.Layout=D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
             const D3D12_RANGE noRead{0,0};
             if (FAILED(m_DX12->GetDevice()->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&desc,
@@ -1581,7 +1589,7 @@ const Application::SurfaceBinding* Application::SurfaceFor(const MaterialAsset& 
         heap.Type = D3D12_HEAP_TYPE_UPLOAD;
         D3D12_RESOURCE_DESC desc{};
         desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-        desc.Width = bytes; desc.Height = desc.DepthOrArraySize = desc.MipLevels = desc.SampleDesc.Count = 1;
+        desc.Width = bytes; desc.Height = 1; desc.DepthOrArraySize = 1; desc.MipLevels = 1; desc.SampleDesc.Count = 1;
         desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
         if (FAILED(m_DX12->GetDevice()->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&desc,
             D3D12_RESOURCE_STATE_GENERIC_READ,nullptr,IID_PPV_ARGS(&binding.resource)))) return nullptr;
@@ -1679,7 +1687,7 @@ const Application::SurfaceBinding* Application::SurfaceFor(const MaterialAsset& 
     binding.size = size;
     D3D12_HEAP_PROPERTIES heap{}; heap.Type = D3D12_HEAP_TYPE_UPLOAD;
     D3D12_RESOURCE_DESC desc{}; desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-    desc.Width = totalBytes; desc.Height = desc.DepthOrArraySize = desc.MipLevels = desc.SampleDesc.Count = 1;
+    desc.Width = totalBytes; desc.Height = 1; desc.DepthOrArraySize = 1; desc.MipLevels = 1; desc.SampleDesc.Count = 1;
     desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
     if (FAILED(m_DX12->GetDevice()->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&desc,
         D3D12_RESOURCE_STATE_GENERIC_READ,nullptr,IID_PPV_ARGS(&binding.resource)))) return nullptr;
@@ -1797,7 +1805,7 @@ void Application::ResizeEditorView(UINT width, UINT height)
 void Application::SetEditorSampleCount(UINT count)
 {
     if (count == m_DX12->GetSceneSampleCount()) return;
-    m_DX12->SetSceneSampleCount(count);
+    m_DX12->SetSceneSampleCount(m_DX12->GetSupportedSampleCount(count));
     DX12Pipeline replacement;
     if (!replacement.Create(m_DX12->GetDevice(), m_DX12->GetSceneSampleCount()))
         throw std::runtime_error("Could not rebuild the editor pipeline for the requested MSAA level.");
