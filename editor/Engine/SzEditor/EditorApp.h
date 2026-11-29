@@ -93,6 +93,7 @@ private:
     std::function<void()> m_pendingAction;
     bool m_collectFrameStats = false;
     int m_warmupFrames=0;
+    u64 m_benchmarkFrames=0;
     fs::path m_frameStatsFile;
     struct PassSample {size_t frame;std::string name;double ms;};
     std::vector<PassSample> m_passSamples;

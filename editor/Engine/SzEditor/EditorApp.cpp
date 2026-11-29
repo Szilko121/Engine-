@@ -18,6 +18,7 @@
 #include <objbase.h>
 #include <cstring>
 #include <fstream>
+#include <locale>
 #include <algorithm>
 #include <cmath>
 #include <d3d12sdklayers.h>
@@ -477,7 +478,7 @@ void EditorApp::Frame(const fs::path& capture) {
         const auto ms = [](auto from, auto to) { return std::chrono::duration<double, std::milli>(to - from).count(); };
         const double frameMs = m_lastFrameStart.time_since_epoch().count() ? ms(m_lastFrameStart, frameStart) : 0.0;
         m_lastFrameStart = frameStart;
-        if(m_device->FrameCount()>static_cast<u64>(m_warmupFrames)+rhi::kFramesInFlight)
+        if(++m_benchmarkFrames>static_cast<u64>(m_warmupFrames)+rhi::kFramesInFlight)
             RecordFrameStats(frameMs, ms(uiStart, uiEnd), ms(uiEnd, submitEnd), ms(submitEnd, presentEnd), m_device->GpuFrameMs());
     }
 }
@@ -534,6 +535,7 @@ void EditorApp::ReportFrameStats() {
     const fs::path csv = m_frameStatsFile.empty()?GetUserDataDir()/"Logs"/"frametimes.csv":m_frameStatsFile;
     if(csv.has_parent_path())fs::create_directories(csv.parent_path());
     std::ofstream out(csv);
+    out.imbue(std::locale::classic());
     if (!out) { SZ_WARN("Perf", "Could not write {}", PathToUtf8(csv)); return; }
     out << "frame,interval_ms,ui_ms,record_ms,present_ms,gpu_ms,candidates,visible,surface_draws,shadow_draws,triangles,ray_instances,cull_nodes,cull_tests,constant_bytes\n";
     for (size_t i = 0; i < m_statFrameMs.size(); ++i)
@@ -544,6 +546,7 @@ void EditorApp::ReportFrameStats() {
             << m_renderSamples[i].cullingNodes << ',' << m_renderSamples[i].cullingTests << ',' << m_renderSamples[i].constantBytes << '\n';
     auto passes=csv;passes.replace_extension(".passes.csv");
     std::ofstream passFile(passes);
+    passFile.imbue(std::locale::classic());
     passFile << "sample,pass,gpu_ms\n";
     for(const auto& p:m_passSamples)passFile << p.frame << ',' << p.name << ',' << p.ms << '\n';
     if(!out||!passFile)throw std::runtime_error("Could not write renderer benchmark CSV");
@@ -613,6 +616,7 @@ void EditorApp::BuildUi() {
 }
 
 void EditorApp::AddUiTiming(const char* name, double ms) {
+    if(m_benchmarkFrames<static_cast<u64>(m_warmupFrames)+rhi::kFramesInFlight)return;
     auto found = std::find_if(m_panelMs.begin(), m_panelMs.end(),
         [&](const auto& entry) { return entry.first == name; });
     if (found == m_panelMs.end()) m_panelMs.emplace_back(name, ms); else found->second += ms;
