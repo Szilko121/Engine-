@@ -1548,7 +1548,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         SzAtmoSunT(SZ_R+altitudeKm,l.y) : SunTransmittance(ObserverInAtmosphere(altitudeKm), l);
     // Keep golden-hour low-elevation sunbeams rich and luminous instead of crushing
     // blue/green channels at grazing horizon angles.
-    if (Corrosion.y > 0.5f && EnvironmentControls.w < 0.0f)
+    if (!physicalAtmosphere && Corrosion.y > 0.5f && EnvironmentControls.w < 0.0f)
         sunlight = max(sunlight, float3(0.32f, 0.26f, 0.20f) * saturate(l.y * 6.0f + 0.45f));
     float3 directLight = radiance * sunlight * shadow;
     const float coatStrength = saturate(Finish.y) * (1.0f - saturate(rust));
@@ -1600,7 +1600,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 reflectedSky = physicalAtmosphere ? SzAtmoSpec(reflection,roughness)*radiance*EnvironmentControls.y :
         panorama ? DaylightEnvironment(reflection, roughness, panorama)
         : SkyRadiance(reflection, l, radiance, 0, roughness, altitudeKm, Material.w, RenderOptions);
-    if (panorama && softParkingLight && EnvironmentControls.w < 0.0f && (Finish.y > 0 || metallic > 0.5f))
+    if (!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w < 0.0f && (Finish.y > 0 || metallic > 0.5f))
         reflectedSky = ParkingReflection(input.WorldPos, reflection, roughness, panorama, l, radiance, reflectedSky);
     float3 localReflection = 0;
     float localWeight = 0;
@@ -1656,7 +1656,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         }
     }
     // The old hand-tuned parking fill is retained only for the legacy A/B mode.
-    if (softParkingLight && EnvironmentControls.w < 0.0f) {
+    if (!physicalAtmosphere && softParkingLight && EnvironmentControls.w < 0.0f) {
         float skyExposure = saturate(n.y * 0.5f + 0.5f);
         float3 skylight = lerp(float3(.12,.099,.086),float3(.34,.35,.38),skyExposure);
         if (Corrosion.y > 0.5f) {
@@ -1702,7 +1702,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float3 coatEnvironment = physicalAtmosphere ? SzAtmoSpec(coatReflection,coatRoughness)*radiance*EnvironmentControls.y :
             panorama ? DaylightEnvironment(coatReflection,coatRoughness,panorama) :
             SkyRadiance(coatReflection,l,radiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions);
-        if (panorama && softParkingLight && EnvironmentControls.w < 0.0f) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
+        if (!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w < 0.0f) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
         // Base-layer local DXR samples are not valid for a different coat normal.
         float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV,packedPbr.r,coatRoughness);
         float coatIndirectTransmit = 1.0f - coatStrength * coatFresnel;
@@ -1718,14 +1718,6 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         linearColor = lerp(linearColor, (direct + diffuseFill) * 0.65f * (1-waterFresnel)
             + waterSky * waterFresnel, puddleReflection * skyVis);
     }
-    // Golden-hour atmospheric aerial perspective for distant skyline and coastal geometry.
-    if (!physicalAtmosphere && Corrosion.y > 0.5f && CameraPosition.w > 0.5f) {
-        float viewDist = length(CameraPosition.xyz - input.WorldPos);
-        float aerial = (1.0f - exp(-max(0.0f, viewDist - 14.0f) * 0.011f)) * 0.72f;
-        float3 horizonHaze = panorama ? DaylightEnvironment(normalize(input.WorldPos - CameraPosition.xyz), 0.25f, panorama)
-                                      : float3(0.75f, 0.48f, 0.28f) * saturate(radiance);
-        linearColor = lerp(linearColor, horizonHaze, aerial);
-    }
     float opacity = Color.a < 1.0f ? Color.a * textureAlpha : 1.0f;
     float coverage = opacity;
     if (opacity < 1 && metallic < 0.1f) {
@@ -1735,6 +1727,21 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         linearColor = (reflectedSky * fresnel + baseColor * diffuseFill * opacity) / max(coverage,0.001f);
     }
     linearColor += emission;
+    // Legacy HDR mode uses a clear-air, single-layer approximation instead
+    // of the former 0.011/m artistic fog (roughly 91 m extinction length).
+    // Apply atmospheric transport once, after the glass and emissive terms.
+    if (!physicalAtmosphere && Corrosion.y > 0.5f && CameraPosition.w > 0.5f) {
+        float3 delta=input.WorldPos-ShadowCameraPosition.xyz;
+        float distance=length(delta);
+        if(distance>0.01f) {
+            // Sea-level Rayleigh plus aerosol extinction in inverse kilometres.
+            float3 extinction=float3(0.010242f,0.017998f,0.037540f);
+            float3 airT=exp(-extinction*(distance*0.001f));
+            float3 airL=panorama ? DaylightEnvironment(delta/distance,0.25f,panorama) :
+                SkyRadiance(delta/distance,l,radiance,0,0.25f,altitudeKm,Material.w,RenderOptions);
+            linearColor=linearColor*airT+max(airL,0.0f)*(1.0f-airT);
+        }
+    }
     if(physicalAtmosphere) {
         float3 delta=input.WorldPos-ShadowCameraPosition.xyz;
         float distance=length(delta);
