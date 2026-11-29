@@ -404,6 +404,7 @@ void Application::Shutdown()
     m_viewConstants.clear();
     m_visibilityViews.clear();
     m_visibilityBounds.clear();
+    m_viewHistory.clear();
     m_atmosphereFrames.clear();
     m_ImGui.reset();
     // GTA VI renderelők leállítása
@@ -422,7 +423,7 @@ void Application::NewScene(SceneTemplate type)
 {
     if (m_PlayMode) StopPlay();
     m_AnimateSun = false;
-    m_ViewHistory = false;
+    m_viewHistory.clear();
     m_SkyMode = type == SceneTemplate::BMWDaylight ? 3 : type == SceneTemplate::BMWSunset ? 1 : 0;
     m_ExposureEV = 0.0f;
     m_CloudCoverage = 0.65f;
@@ -839,7 +840,7 @@ void Application::OpenSavedBMWScene(bool daylight, const std::filesystem::path& 
     if (in >> setting >> skyMode && setting == "SkyMode" && skyMode >= 0 && skyMode <= 3)
         m_SkyMode = skyMode;
     m_AnimateSun = false;
-    m_ViewHistory = false;
+    m_viewHistory.clear();
     m_SelectedEntity = m_SelectedMaterial = m_SelectedCarPart = -1;
     m_Camera.SetView(position, forward, fov);
     m_ExposureEV = glm::clamp(exposure, -6.0f, 6.0f);
@@ -1140,7 +1141,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     auto& pages = m_viewConstants[viewId][m_DX12->GetFrameIndex()];
     size_t pageIndex = 0;
     UINT cursor = 0;
-    const auto bindConstants = [&](const auto& constants) {
+    const auto uploadConstants = [&](const auto& constants) {
         constexpr UINT stride = (sizeof(constants)+255u)&~255u;
         static_assert(stride <= ConstantPageBytes);
         if (cursor+stride > ConstantPageBytes) { ++pageIndex; cursor=0; }
@@ -1160,8 +1161,13 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         }
         const auto& page=pages[pageIndex];
         memcpy(page.mapped+cursor,&constants,sizeof(constants));
-        cmd->SetGraphicsRootConstantBufferView(0,page.buffer->GetGPUVirtualAddress()+cursor);
+        const auto address=page.buffer->GetGPUVirtualAddress()+cursor;
         cursor+=stride;
+        m_renderCounters.constantBytes+=stride;
+        return address;
+    };
+    const auto bindConstants = [&](const auto& constants) {
+        cmd->SetGraphicsRootConstantBufferView(0,uploadConstants(constants));
     };
     const auto meshFor = [&](const Entity& entity) -> const DX12Mesh&
     {
@@ -1360,6 +1366,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         colors[pointCount]={light.Color*(light.PhysicalUnits ? TemperatureRGB(light.Kelvin) : glm::vec3(1)),light.LightRange};
         if (++pointCount==positions.size()) break;
     }
+    const SceneLightCB lights{positions,colors,directions,spots};
+    cmd->SetGraphicsRootConstantBufferView(DX12Pipeline::kSceneLightsRootSlot,uploadConstants(lights));
     const glm::vec4 cameraView = m_Camera.IsOrthographic()
         ? glm::vec4(-m_Camera.GetForward(), 0.0f)
         : glm::vec4(m_Camera.GetPosition(), 1.0f);
@@ -1370,14 +1378,12 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             cameraView, glm::vec4(entity.Roughness, entity.Metallic, atmosphereAltitude, skyStyle),
             glm::vec4(entity.Asphalt ? 1.0f : 0.0f, entity.Wetness, entity.TextureScale, 0.0f),
             {}, {1.0f, 1.0f, 0.0f, 0.0f}, {}, renderOptions, lampLeft, lampRight, lampDirection,
-            glm::vec4(cameraPosition, m_ShadowsEnabled ? 1.0f : 0.0f), glm::vec4(cameraForward, environment), reflectionCarInverse, {m_MaterialDetailOffset,traceAddress ? 1u : 0u,pointCount,m_Scene.HasDaylightLook() ? 1u : 0u}, positions, colors
+            glm::vec4(cameraPosition, m_ShadowsEnabled ? 1.0f : 0.0f), glm::vec4(cameraForward, environment), reflectionCarInverse, {m_MaterialDetailOffset,traceAddress ? 1u : 0u,pointCount,m_Scene.HasDaylightLook() ? 1u : 0u}
         };
 
         bool twoSidedMaterial = false;
         constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_MaterialPreviewLighting ? 1.0f : (m_LegacyPBR ? -1.0f : 0.0f)};
         constants.AtmosphereControls={physicalSky ? 1.0f : 0.0f,atmosphereAltitude,observerAltitude,0.0f};
-        constants.PointDirections=directions;
-        constants.PointSpotControls=spots;
         auto surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();
         const auto drawSurface = [&](const DX12Mesh& mesh) {
             if (entity.VertexAlbedo) constants.MaterialFlags.x=float(uint32_t(constants.MaterialFlags.x)|16u);
@@ -1532,17 +1538,23 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     // ===========================================
     m_DX12->ResolveSceneColor();
     m_DX12->BindMainRenderTarget();
+    auto& history=m_viewHistory[viewId];
+    const auto historyTime=std::chrono::steady_clock::now();
+    const bool historyValid=history.valid &&
+        std::chrono::duration<double>(historyTime-history.time).count()<0.25 &&
+        glm::length(cameraPosition-history.position)<15.0f &&
+        glm::dot(cameraForward,history.forward)>0.65f &&
+        history.orthographic==m_Camera.IsOrthographic();
     m_Pipeline.DrawToneMap(cmd, m_DX12->GetDevice(), m_DX12->GetSceneColorSrvHeap(), viewProj,
         {viewport.TopLeftX, viewport.TopLeftY, width, height},
         {m_PhysicalCamera ? m_PhysicalCameraEV : m_ExposureEV,
             static_cast<float>(m_GraphicsProfile) + m_WhiteBalanceKelvin/100000.0f, 0.40f,
             (m_PalmShowcaseMode ? 3.0f : (m_GraphicsDemo ? 2.0f : 1.0f)) + 4.0f*float(m_ToneMapping)},
         glm::vec4(cameraPosition, m_Camera.IsOrthographic() ? 0.0f : 1.0f),
-        m_ViewHistory ? m_PreviousViewProj : viewProj,
+        historyValid ? history.previous : viewProj,
         {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_MotionBlur ? 0.5f : 0.0f,
             m_EditorGrid.w > 0.5f ? m_EditorGrid.z : 0.0f});
-    m_PreviousViewProj = viewProj;
-    m_ViewHistory = true;
+    history={viewProj,cameraPosition,cameraForward,historyTime,m_Camera.IsOrthographic(),true};
     m_DX12->EndSceneComposite();
 }
 
@@ -1796,7 +1808,7 @@ int Application::ResolveEditorMaterial(const std::filesystem::path& path, const 
 void Application::ResizeEditorView(UINT width, UINT height)
 {
     m_DX12->ResizeOffscreen(width,height);
-    m_ViewHistory=false;
+    m_viewHistory.clear();
 }
 
 void Application::SetEditorSampleCount(UINT count)
@@ -1807,7 +1819,7 @@ void Application::SetEditorSampleCount(UINT count)
     if (!replacement.Create(m_DX12->GetDevice(), m_DX12->GetSceneSampleCount()))
         throw std::runtime_error("Could not rebuild the editor pipeline for the requested MSAA level.");
     m_Pipeline = std::move(replacement);
-    m_ViewHistory = false;
+    m_viewHistory.clear();
 }
 
 void Application::RenderEditorView(ID3D12GraphicsCommandList* command, UINT frame, UINT width, UINT height,

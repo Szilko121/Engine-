@@ -99,7 +99,7 @@ public:
         m_Headlights=false;
         m_Bloom=false;
         m_MotionBlur=false;
-        m_ViewHistory=false;
+        m_viewHistory.clear();
         m_EnableTracing=false;
         m_ShadowsEnabled=false;
     }
@@ -118,7 +118,7 @@ public:
         return index >= 0 && index != m_editorPreviewIndex && m_Materials[index].Opacity >= 1.0f;
     }
     struct RenderCounters {
-        std::size_t candidates=0,visible=0,surfaceDraws=0,surfaceTriangles=0,shadowDraws=0,rayInstances=0,cullingNodes=0,cullingTests=0;
+        std::size_t candidates=0,visible=0,surfaceDraws=0,surfaceTriangles=0,shadowDraws=0,rayInstances=0,cullingNodes=0,cullingTests=0,constantBytes=0;
     };
     const RenderCounters& LastRenderCounters()const{return m_renderCounters;}
     Scene& EditorScene() { return m_Scene; }
@@ -201,8 +201,13 @@ private:
     bool m_EnableTracing = true, m_Bloom = true, m_MotionBlur = true;
     bool m_GraphicsDemo = false;
     bool m_PalmShowcaseMode = false;
-    glm::mat4 m_PreviousViewProj{1};
-    bool m_ViewHistory = false;
+    struct ViewHistory {
+        glm::mat4 previous{1};
+        glm::vec3 position{},forward{};
+        std::chrono::steady_clock::time_point time{};
+        bool orthographic=false,valid=false;
+    };
+    std::map<UINT,ViewHistory> m_viewHistory;
     DX12Pipeline m_Pipeline;
     DX12Shadows  m_Shadows;
     DX12Mesh     m_CubeMesh;

@@ -36,8 +36,6 @@ struct FrameCB
     glm::vec4 ShadowCameraForward;
     glm::mat4 ReflectionCarInverse;
     glm::uvec4 MaterialAtlas;
-    std::array<glm::vec4,64> PointPositions;
-    std::array<glm::vec4,64> PointColors;
     glm::vec4 Foliage{};
     glm::vec4 MaterialFlags{};
     glm::vec4 SurfaceMapControls{1,1,0.06f,0};
@@ -46,10 +44,18 @@ struct FrameCB
     glm::vec4 DetailControls{4.0f,1.0f,1.0f,1.0f};
     glm::vec4 AnisotropyControls{};
     glm::vec4 EnvironmentControls{};
-    std::array<glm::vec4,64> PointDirections{};
-    std::array<glm::vec4,64> PointSpotControls{};
     glm::vec4 AtmosphereControls{};
 };
+
+// View-global light data. Bound once at b2 rather than copied for every draw.
+struct SceneLightCB {
+    std::array<glm::vec4,64> PointPositions{};
+    std::array<glm::vec4,64> PointColors{};
+    std::array<glm::vec4,64> PointDirections{};
+    std::array<glm::vec4,64> PointSpotControls{};
+};
+static_assert(sizeof(SceneLightCB)==4096);
+static_assert(sizeof(FrameCB)<1024);
 
 // Hillaire atmosphere constants (register b2) - must match cbuffer HillaireParams in Scene.hlsl
 struct HillaireParamsCB
@@ -79,6 +85,7 @@ public:
     D3D12_GPU_VIRTUAL_ADDRESS GenerateAtmosphere(ID3D12GraphicsCommandList* cmd, ID3D12Device* device,
         AtmosphereFrame& frame, glm::vec4 sunAndAltitude, glm::vec4 medium) const;
     static constexpr UINT kAtmosphereRootSlot=6;
+    static constexpr UINT kSceneLightsRootSlot=7;
     void DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inverseViewProjection,
                  glm::vec4 sunDirection, glm::vec4 sunColor, glm::vec4 observer, glm::vec4 renderOptions,
                  D3D12_GPU_VIRTUAL_ADDRESS materialTexels, glm::vec4 environmentSettings,

@@ -37,7 +37,7 @@ struct RenderView {
     const std::vector<LineVertex>* lines = nullptr;      // editor gizmos; the native pipeline depth-tests the grid
     struct Grid { float centerX = 0, centerZ = 0, spacing = 1; bool enabled = false; } grid;
 };
-struct RenderStats { u64 drawCalls=0, triangles=0, objects=0, visible=0, candidates=0, shadowDraws=0, rayInstances=0, cullingNodes=0, cullingTests=0; };
+struct RenderStats { u64 drawCalls=0, triangles=0, objects=0, visible=0, candidates=0, shadowDraws=0, rayInstances=0, cullingNodes=0, cullingTests=0, constantBytes=0; };
 
 // F0/F1 renderer: forward Lambert + debug lines into an offscreen target. Replaced by the render graph in F3.
 class SceneRenderer {

@@ -22,8 +22,6 @@ cbuffer FrameCB : register(b0)
     float4   ShadowCameraForward;
     float4x4 ReflectionCarInverse;
     uint4 MaterialAtlas;
-    float4 PointPositions[64];
-    float4 PointColors[64];
     float4 Foliage;
     float4 MaterialFlags;
     float4 SurfaceMapControls;
@@ -32,9 +30,14 @@ cbuffer FrameCB : register(b0)
     float4 DetailControls;
     float4 AnisotropyControls;
     float4 EnvironmentControls;
+    float4 AtmosphereControls;
+};
+cbuffer SceneLightCB : register(b2)
+{
+    float4 PointPositions[64];
+    float4 PointColors[64];
     float4 PointDirections[64];
     float4 PointSpotControls[64];
-    float4 AtmosphereControls;
 };
 ByteAddressBuffer SurfaceMaps : register(t6);
 ByteAddressBuffer MaterialTexels : register(t1);

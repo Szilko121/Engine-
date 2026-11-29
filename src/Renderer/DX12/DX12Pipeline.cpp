@@ -32,7 +32,7 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     SupportsTrace = SUCCEEDED(device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5,&caps,sizeof(caps))) &&
         caps.RaytracingTier >= D3D12_RAYTRACING_TIER_1_1 &&
         SUCCEEDED(device->CheckFeatureSupport(D3D12_FEATURE_SHADER_MODEL,&model,sizeof(model))) && model.HighestShaderModel >= D3D_SHADER_MODEL_6_5;
-    D3D12_ROOT_PARAMETER params[7]{};
+    D3D12_ROOT_PARAMETER params[8]{};
     params[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
     params[4].Descriptor.ShaderRegister = 5;
     params[4].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
@@ -57,6 +57,10 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     params[6].Descriptor.ShaderRegister = 10;
     params[6].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
+    params[7].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+    params[7].Descriptor.ShaderRegister = 2;
+    params[7].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+
     D3D12_STATIC_SAMPLER_DESC samplers[2]{};
     samplers[0].Filter = D3D12_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
     samplers[0].AddressU = D3D12_TEXTURE_ADDRESS_MODE_BORDER;
@@ -78,7 +82,7 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     samplers[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
 
     D3D12_ROOT_SIGNATURE_DESC rsDesc{};
-    rsDesc.NumParameters = 7;
+    rsDesc.NumParameters = 8;
     rsDesc.pParameters = params;
     rsDesc.NumStaticSamplers = 2;
     rsDesc.pStaticSamplers = samplers;

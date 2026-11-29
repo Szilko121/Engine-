@@ -1025,5 +1025,6 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
     m_stats.candidates=counters.candidates; m_stats.visible=counters.visible;
     m_stats.shadowDraws=counters.shadowDraws; m_stats.rayInstances=counters.rayInstances;
     m_stats.cullingNodes=counters.cullingNodes; m_stats.cullingTests=counters.cullingTests;
+    m_stats.constantBytes=counters.constantBytes;
 }
 }
