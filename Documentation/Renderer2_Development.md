@@ -22,3 +22,10 @@ Branch feature/renderer2, baseline 5c573a53a92330e40ed9aee2f14474e98a7c8868.
 8. Validate packaging, runtime/editor parity, memory and frame pacing with real game workloads.
 
 No Windows compiler, DXC or RTX 5090 test was run by the source editing environment. Existing logs are historical. Do not merge until the branch passes validation.
+
+## Follow-up implementation
+
+- Real D3D12 indexed instancing for consecutive compatible opaque surface draws and same-material shadow casters. New vertex shaders consume model and inverse-transpose normal columns. Transparent and BMW multi-material surface draws keep their previous path. Rendering > GPU instancing or --no-instancing restores individual draws. Compare identical scenes using -CompareInstancing.
+- CPU-built conservative 32x32 screen-tile point/spot light lists, dynamically sized raw GPU buffers and full-scan fallback when the reference budget is exceeded. Removes the legacy 64-light cap. Not RTXDI or compute-driven clustered culling. Infinite-range lights conservatively cover all tiles; budget fallback can be slow. Tests cover more than 64 lights, bounds and overflow fallback.
+- ValidateFilament now checks mirrored shadow shaders and captures stress-scene instancing on/off and 128-light cases. BenchmarkRenderer2 supports -StressLights. GPU pass times remain inclusive; visually compare captures (not byte-for-byte because of timestamps and UI).
+- No Windows build, DXC or real GPU validation has yet been executed for these changes.

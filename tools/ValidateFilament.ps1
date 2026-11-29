@@ -9,7 +9,7 @@ if(Get-Process -Name 'SzEngine Next' -ErrorAction SilentlyContinue){
 }
 New-Item -ItemType Directory -Path Reports -Force | Out-Null
 # The editor shader copies must not silently diverge from the native renderer.
-foreach($shader in 'Scene.hlsl','AtmosphereV2.hlsli','AtmosphereV2Build.hlsl','AgXToneMap.hlsli','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMaterial.hlsli','HillaireCommon.hlsli'){
+foreach($shader in 'Scene.hlsl','Shadow.hlsl','AtmosphereV2.hlsli','AtmosphereV2Build.hlsl','AgXToneMap.hlsli','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMaterial.hlsli','HillaireCommon.hlsli'){
  if ((Get-FileHash "shaders/$shader").Hash -ne (Get-FileHash "editor/Engine/SzRenderer/Shaders/$shader").Hash) {
   throw "$shader copies differ"
  }
@@ -78,6 +78,9 @@ RunCapture 'Physical Lighting Test' 'play' '--play'
 # Explicitly exercise both the spatial fallback and MSAA resolve paths.
 RunCapture 'BMW 2002 - Palm Showcase' 'shadow-aa-1x' '--msaa 1 --render-size 1920 1080'
 RunCapture 'BMW 2002 - Palm Showcase' 'shadow-aa-4x' '--msaa 4 --render-size 1920 1080'
+RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-instancing-on' '--stress-objects 1000 --msaa 1 --render-size 1920 1080'
+RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-instancing-off' '--stress-objects 1000 --no-instancing --msaa 1 --render-size 1920 1080'
+RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-many-lights' '--stress-objects 1000 --stress-lights 128 --msaa 1 --render-size 1920 1080'
 # Identical scene and exposure; explicit view transform only.
 foreach($look in 'legacy','punchy','golden','agx'){
  RunCapture 'BMW 2002 - Palm Showcase' "tonemap-$look" "--tonemap $look --msaa 4 --render-size 1920 1080"

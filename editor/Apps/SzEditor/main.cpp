@@ -27,6 +27,7 @@ int main(int argc, char** argv) {
         else if (a == "--warmup-frames" && i+1<argc) o.warmupFrames=std::clamp(std::atoi(argv[++i]),0,100000);
         else if (a == "--frame-stats-file" && i+1<argc) {o.frameStats=true;o.frameStatsFile=sz::PathFromUtf8(argv[++i]);}
         else if (a == "--stress-objects" && i+1<argc) o.stressObjects=std::clamp(std::atoi(argv[++i]),0,250000);
+        else if (a == "--stress-lights" && i+1<argc) o.stressLights=std::clamp(std::atoi(argv[++i]),0,10000);
         else if (a == "--atmosphere" && i+1<argc) {
             const std::string mode=argv[++i];
             if(mode=="physical") o.atmosphereMode=1;

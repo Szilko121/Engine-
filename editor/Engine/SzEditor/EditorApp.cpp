@@ -285,6 +285,16 @@ void EditorApp::Initialize(const EditorOptions& o) {
                 static_cast<MeshRenderer*>(m_ctx.scene->AddComponent(obj,"MeshRenderer"))->baseColor={0.48f,0.51f,0.55f,1};
             }
         }
+        const int lightSide=std::max(1,static_cast<int>(std::ceil(std::sqrt(double(o.stressLights)))));
+        for(int i=0;i<o.stressLights;++i){
+            auto* lamp=m_ctx.scene->Create("Stress light "+std::to_string(i));
+            const float x=(float(i%lightSide)-float(lightSide-1)*.5f)*3.0f;
+            const float z=-span*.5f+float(i/lightSide)*3.0f;
+            lamp->GetTransform().localPosition={x,4.5f,z};
+            auto* light=static_cast<Light*>(m_ctx.scene->AddComponent(lamp,"Light"));
+            light->type=LightType::Point;light->range=8.0f;light->intensity=3.0f;
+            light->color=i%3==0?Vec4{1,.78f,.56f,1}:i%3==1?Vec4{.6f,.8f,1,1}:Vec4{1,1,1,1};
+        }
         m_sceneView->UseStressCamera(span);
         SZ_INFO("Perf","Generated editable stress scene: {} requested instances, {} objects",o.stressObjects,m_ctx.scene->Count());
     }
@@ -538,13 +548,14 @@ void EditorApp::ReportFrameStats() {
     std::ofstream out(csv);
     out.imbue(std::locale::classic());
     if (!out) { SZ_WARN("Perf", "Could not write {}", PathToUtf8(csv)); return; }
-    out << "frame,interval_ms,ui_ms,record_ms,present_ms,gpu_ms,candidates,visible,surface_draws,shadow_draws,triangles,ray_instances,cull_nodes,cull_tests,constant_bytes\n";
+    out << "frame,interval_ms,ui_ms,record_ms,present_ms,gpu_ms,candidates,visible,surface_draws,shadow_draws,triangles,ray_instances,cull_nodes,cull_tests,constant_bytes,active_lights,light_references,light_grid_full_scan\n";
     for (size_t i = 0; i < m_statFrameMs.size(); ++i)
         out << i << ',' << m_statFrameMs[i] << ',' << m_statUiMs[i] << ',' << m_statRecordMs[i] << ','
             << m_statPresentMs[i] << ',' << m_statGpuMs[i] << ','
             << m_renderSamples[i].candidates << ',' << m_renderSamples[i].visible << ',' << m_renderSamples[i].drawCalls << ','
             << m_renderSamples[i].shadowDraws << ',' << m_renderSamples[i].triangles << ',' << m_renderSamples[i].rayInstances << ','
-            << m_renderSamples[i].cullingNodes << ',' << m_renderSamples[i].cullingTests << ',' << m_renderSamples[i].constantBytes << '\n';
+            << m_renderSamples[i].cullingNodes << ',' << m_renderSamples[i].cullingTests << ',' << m_renderSamples[i].constantBytes << ',' << m_renderSamples[i].activeLights << ','
+            << m_renderSamples[i].lightReferences << ',' << m_renderSamples[i].lightGridFullScan << '\n';
     auto passes=csv;passes.replace_extension(".passes.csv");
     std::ofstream passFile(passes);
     passFile.imbue(std::locale::classic());

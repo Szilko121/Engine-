@@ -18,7 +18,7 @@ struct EditorOptions {
     fs::path projectPath;           // --project <dir|file.szproj>
     bool debugLayer = false, gpuValidation = false, vsync = true, vsyncExplicit = false;
     int maxFrames = -1;             // --frames N: exit after N frames (smoke test)
-    int warmupFrames=0,stressObjects=0;
+    int warmupFrames=0,stressObjects=0,stressLights=0;
     fs::path frameStatsFile;
     bool frameStats = false;        // --frame-stats: per-frame timing CSV + summary in the log
     int atmosphereMode = -1;     // --atmosphere physical|legacy

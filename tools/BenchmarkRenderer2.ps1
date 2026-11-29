@@ -1,4 +1,4 @@
-param([string]$Project='', [string]$Scene='', [int[]]$StressObjects=@(1000,10000,100000), [int]$WarmupFrames=120, [int]$Samples=300, [int]$Repetitions=3, [int[]]$MSAA=@(1,4), [switch]$SkipBuild, [switch]$CompareInstancing)
+param([string]$Project='', [string]$Scene='', [int[]]$StressObjects=@(1000,10000,100000), [int]$WarmupFrames=120, [int]$Samples=300, [int]$Repetitions=3, [int[]]$MSAA=@(1,4), [switch]$SkipBuild, [switch]$CompareInstancing, [int]$StressLights=0)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
@@ -46,6 +46,8 @@ function Run-Case([string]$label,[string]$extra,[int]$aa){
       Candidates=$rows[-1].candidates; Visible=$rows[-1].visible
       Draws=$rows[-1].surface_draws; ShadowDraws=$rows[-1].shadow_draws
       ConstantBytes=$rows[-1].constant_bytes
+      ActiveLights=$rows[-1].active_lights; LightReferences=$rows[-1].light_references
+      LightGridFullScan=$rows[-1].light_grid_full_scan
     }
 }
 $results=@()
@@ -56,6 +58,9 @@ foreach($aa in $MSAA){
         foreach($count in $StressObjects){
             if($count -lt 1 -or $count -gt 250000){throw "Invalid stress object count $count"}
             $results+=Run-Case ("stress-{0}-{1}x-run{2}" -f $count,$aa,$rep) "--stress-objects $count" $aa
+            if($StressLights -gt 0){
+                $results+=Run-Case ("lights-{0}-objects-{1}-{2}x-run{3}" -f $StressLights,$count,$aa,$rep) "--stress-objects $count --stress-lights $StressLights" $aa
+            }
             if($CompareInstancing){
                 $results+=Run-Case ("stress-{0}-{1}x-noinst-run{2}" -f $count,$aa,$rep) "--stress-objects $count --no-instancing" $aa
             }
