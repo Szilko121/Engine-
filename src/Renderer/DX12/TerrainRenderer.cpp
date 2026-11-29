@@ -139,7 +139,7 @@ bool TerrainRenderer::Init(ID3D12Device* device, ID3D12GraphicsCommandList* cmdL
         psoDesc.SampleDesc.Count  = sampleCount;
         psoDesc.SampleDesc.Quality= 0;
 
-        if (FAILED(device->CreateGraphicsPipelineState(&psoDesc, IID_PPV_ARGS(&m_TerrainPSO))))
+        if (FAILED(m_TerrainPSO.Create(device,psoDesc)))
             return false;
     }
 
