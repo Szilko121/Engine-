@@ -18,6 +18,8 @@ struct EditorOptions {
     fs::path projectPath;           // --project <dir|file.szproj>
     bool debugLayer = false, gpuValidation = false, vsync = true, vsyncExplicit = false;
     int maxFrames = -1;             // --frames N: exit after N frames (smoke test)
+    int warmupFrames=0,stressObjects=0;
+    fs::path frameStatsFile;
     bool frameStats = false;        // --frame-stats: per-frame timing CSV + summary in the log
     int atmosphereMode = -1;     // --atmosphere physical|legacy
     float sunElevationOverride = -999.0f;
@@ -90,6 +92,11 @@ private:
     std::vector<std::function<void()>> m_deferred;
     std::function<void()> m_pendingAction;
     bool m_collectFrameStats = false;
+    int m_warmupFrames=0;
+    fs::path m_frameStatsFile;
+    struct PassSample {size_t frame;std::string name;double ms;};
+    std::vector<PassSample> m_passSamples;
+    std::vector<RenderStats> m_renderSamples;
     std::vector<float> m_statFrameMs, m_statUiMs, m_statRecordMs, m_statPresentMs, m_statGpuMs;
     std::vector<std::pair<std::string, double>> m_panelMs;   // accumulated OnGui time per panel (frame stats)
     std::chrono::steady_clock::time_point m_lastFrameStart{};

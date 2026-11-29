@@ -75,6 +75,8 @@ void SeedDefaultProjectAssets(const fs::path& projectRoot) {
 int EditorApp::Run(const EditorOptions& o) {
     int frames = 0;
     m_collectFrameStats = o.frameStats;
+    m_warmupFrames=o.warmupFrames;
+    m_frameStatsFile=o.frameStatsFile;
     try {
         Initialize(o);
         while (m_window.PumpMessages()) {
@@ -257,6 +259,33 @@ void EditorApp::Initialize(const EditorOptions& o) {
     }
     if (m_ctx.scene && (m_ctx.scene->name=="BMW 2002 - Palm Showcase" || m_ctx.scene->name=="Cinematic Car Test"))
         m_sceneView->UsePalmShowcaseCamera();    if (m_ctx.scene && m_ctx.scene->name=="PBR Material Laboratory") m_sceneView->UsePBRLaboratoryCamera();
+    if(o.stressObjects>0){
+        NewScene();m_ctx.scene->Clear();
+        m_ctx.scene->name="Renderer stress - "+std::to_string(o.stressObjects);
+        auto* sun=m_ctx.scene->Create("Sun");sun->GetTransform().localEuler={45,35,0};
+        auto* directional=static_cast<Light*>(m_ctx.scene->AddComponent(sun,"Light"));
+        directional->intensity=5.0f;directional->color={1,1,1,1};
+        const int side=static_cast<int>(std::ceil(std::sqrt(double(o.stressObjects))));
+        constexpr int chunkSide=16;const float span=float(side)*8.0f;
+        auto* ground=m_ctx.scene->Create("Ground");
+        ground->GetTransform().localPosition={0,-0.5f,0};ground->GetTransform().localScale={span+32,1,span+32};
+        m_ctx.scene->AddComponent(ground,"MeshFilter");
+        static_cast<MeshRenderer*>(m_ctx.scene->AddComponent(ground,"MeshRenderer"))->baseColor={0.24f,0.26f,0.28f,1};
+        for(int z=0;z<side;z+=chunkSide)for(int x=0;x<side;x+=chunkSide){
+            auto* chunk=m_ctx.scene->Create("Cell "+std::to_string(x/chunkSide)+":"+std::to_string(z/chunkSide));
+            for(int dz=0;dz<chunkSide&&z+dz<side;++dz)for(int dx=0;dx<chunkSide&&x+dx<side;++dx){
+                int index=(z+dz)*side+x+dx;if(index>=o.stressObjects)continue;
+                auto* obj=m_ctx.scene->Create("Instance "+std::to_string(index),chunk);
+                const float height=1.0f+float((index*17u)%11u)*0.6f;
+                obj->GetTransform().localPosition={(float(x+dx)-float(side-1)*0.5f)*8.0f,height*0.5f,(float(z+dz)-float(side-1)*0.5f)*8.0f};
+                obj->GetTransform().localScale={2.0f,height,2.0f};
+                m_ctx.scene->AddComponent(obj,"MeshFilter");
+                static_cast<MeshRenderer*>(m_ctx.scene->AddComponent(obj,"MeshRenderer"))->baseColor={0.48f,0.51f,0.55f,1};
+            }
+        }
+        m_sceneView->UseStressCamera(span);
+        SZ_INFO("Perf","Generated editable stress scene: {} requested instances, {} objects",o.stressObjects,m_ctx.scene->Count());
+    }
     if (o.startPlaying) m_sceneView->StartPlay(m_ctx);
     if(!o.previewMaterial.empty()) m_ctx.selectedAssetPath=o.previewMaterial;
     m_initialized = true;
@@ -448,13 +477,17 @@ void EditorApp::Frame(const fs::path& capture) {
         const auto ms = [](auto from, auto to) { return std::chrono::duration<double, std::milli>(to - from).count(); };
         const double frameMs = m_lastFrameStart.time_since_epoch().count() ? ms(m_lastFrameStart, frameStart) : 0.0;
         m_lastFrameStart = frameStart;
-        RecordFrameStats(frameMs, ms(uiStart, uiEnd), ms(uiEnd, submitEnd), ms(submitEnd, presentEnd), m_device->GpuFrameMs());
+        if(m_device->FrameCount()>static_cast<u64>(m_warmupFrames)+rhi::kFramesInFlight)
+            RecordFrameStats(frameMs, ms(uiStart, uiEnd), ms(uiEnd, submitEnd), ms(submitEnd, presentEnd), m_device->GpuFrameMs());
     }
 }
 
 void EditorApp::RecordFrameStats(double frameMs, double uiMs, double recordMs, double presentMs, double gpuMs) {
     constexpr size_t kMaxSamples = 30000;                  // ~2.5 minutes at 180 Hz
     if (m_statFrameMs.size() >= kMaxSamples) return;
+    const auto sample=m_statFrameMs.size();
+    for(const auto& pass:m_device->GpuPassTimings())m_passSamples.push_back({sample,pass.name,pass.ms});
+    m_renderSamples.push_back(m_renderer->Stats());
     m_statFrameMs.push_back(static_cast<float>(frameMs));
     m_statUiMs.push_back(static_cast<float>(uiMs));
     m_statRecordMs.push_back(static_cast<float>(recordMs));
@@ -498,13 +531,22 @@ void EditorApp::ReportFrameStats() {
         SZ_INFO("Perf", "UI panels (avg per frame): {}", panels);
     }
 
-    const fs::path csv = GetUserDataDir() / "Logs" / "frametimes.csv";
+    const fs::path csv = m_frameStatsFile.empty()?GetUserDataDir()/"Logs"/"frametimes.csv":m_frameStatsFile;
+    if(csv.has_parent_path())fs::create_directories(csv.parent_path());
     std::ofstream out(csv);
     if (!out) { SZ_WARN("Perf", "Could not write {}", PathToUtf8(csv)); return; }
-    out << "frame,interval_ms,ui_ms,record_ms,present_ms,gpu_ms\n";
+    out << "frame,interval_ms,ui_ms,record_ms,present_ms,gpu_ms,candidates,visible,surface_draws,shadow_draws,triangles,ray_instances,cull_nodes,cull_tests,constant_bytes\n";
     for (size_t i = 0; i < m_statFrameMs.size(); ++i)
         out << i << ',' << m_statFrameMs[i] << ',' << m_statUiMs[i] << ',' << m_statRecordMs[i] << ','
-            << m_statPresentMs[i] << ',' << m_statGpuMs[i] << '\n';
+            << m_statPresentMs[i] << ',' << m_statGpuMs[i] << ','
+            << m_renderSamples[i].candidates << ',' << m_renderSamples[i].visible << ',' << m_renderSamples[i].drawCalls << ','
+            << m_renderSamples[i].shadowDraws << ',' << m_renderSamples[i].triangles << ',' << m_renderSamples[i].rayInstances << ','
+            << m_renderSamples[i].cullingNodes << ',' << m_renderSamples[i].cullingTests << ',' << m_renderSamples[i].constantBytes << '\n';
+    auto passes=csv;passes.replace_extension(".passes.csv");
+    std::ofstream passFile(passes);
+    passFile << "sample,pass,gpu_ms\n";
+    for(const auto& p:m_passSamples)passFile << p.frame << ',' << p.name << ',' << p.ms << '\n';
+    if(!out||!passFile)throw std::runtime_error("Could not write renderer benchmark CSV");
     SZ_INFO("Perf", "Frame timing CSV: {}", PathToUtf8(csv));
 }
 

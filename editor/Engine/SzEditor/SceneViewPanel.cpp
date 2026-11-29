@@ -87,6 +87,10 @@ const ImU32 kAxisCol[3] = {IM_COL32(232, 72, 72, 255), IM_COL32(100, 205, 100, 2
 const ImU32 kHot = IM_COL32(255, 222, 70, 255);
 }
 
+void SceneViewPanel::UseStressCamera(float span) {
+    m_cam.yaw=0;m_cam.pitch=8;m_cam.fov=60;m_cam.dist=1;m_cam.ortho=false;
+    m_cam.pivot=Vec3{0,12,-span*0.5f-24}+CamForward()*m_cam.dist;
+}
 void SceneViewPanel::UseGraphicsCamera() {
     m_cam.yaw=0; m_cam.pitch=12; m_cam.fov=60; m_cam.dist=1; m_cam.ortho=false;
     m_cam.pivot=Vec3{0,7,-30}+CamForward();

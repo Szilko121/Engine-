@@ -14,6 +14,7 @@ public:
     void UsePalmShowcaseCamera();
     void UseGTACamera();
     void UseGraphicsCamera();
+    void UseStressCamera(float span);
     void StartPlay(EditorContext& c);
     void StopPlay(EditorContext& c);
     void TogglePause(EditorContext& c);
