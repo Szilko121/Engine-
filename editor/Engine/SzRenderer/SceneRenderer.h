@@ -114,7 +114,6 @@ private:
     std::unordered_map<std::wstring,std::vector<Vec3>> m_externalPreviews;
     struct PickMesh { AABB bounds; std::vector<Vec3> triangles; };
     std::unordered_map<std::wstring,PickMesh> m_pickMeshes;
-    int m_width = 0, m_height = 0;
     int m_nativeMsaa = 4;
     std::vector<int> m_paintSlots;
     std::vector<BMWSlot> m_bmwSlots;

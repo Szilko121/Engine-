@@ -1831,8 +1831,9 @@ void Application::ResizeEditorView(UINT width, UINT height)
 
 void Application::SetEditorSampleCount(UINT count)
 {
+    count=m_DX12->GetSupportedSampleCount(count);
     if (count == m_DX12->GetSceneSampleCount()) return;
-    m_DX12->SetSceneSampleCount(m_DX12->GetSupportedSampleCount(count));
+    m_DX12->SetSceneSampleCount(count);
     DX12Pipeline replacement;
     if (!replacement.Create(m_DX12->GetDevice(), m_DX12->GetSceneSampleCount()))
         throw std::runtime_error("Could not rebuild the editor pipeline for the requested MSAA level.");
@@ -1860,6 +1861,7 @@ void Application::RenderEditorView(ID3D12GraphicsCommandList* command, UINT fram
     m_EditorGrid = m_PlayMode ? glm::vec4(0.0f) : editorGrid;
     m_ExternalViewProjection=viewProjection;
     m_SceneRect={0,0,static_cast<LONG>(width),static_cast<LONG>(height)};
+    if(m_DX12->SelectOffscreenView(viewId,width,height,frame))m_viewHistory.erase(viewId);
     m_DX12->BeginOffscreen(command,frame,output);
     DrawScene(command,viewId);
 }

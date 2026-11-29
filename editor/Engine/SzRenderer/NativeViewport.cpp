@@ -594,7 +594,6 @@ ViewTarget& SceneRenderer::RenderMaterialSphere(const MyEngine::MaterialAsset& m
 {
     if (!m_materialSphereNative) {
         m_materialSphereNative=std::make_unique<MyEngine::Application>(m_dev.Get());
-        m_materialSphereNative->ResizeEditorView(256,256);
         m_materialSphereNative->SetEditorSampleCount(4);
     }
     auto& preview=*m_materialSphereNative;
@@ -984,11 +983,6 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
     for (auto* root : scene.Roots()) visit(visit,*root,Mat4::Identity());
 
     const int width=target.color->Width(), height=target.color->Height();
-    if (m_width!=width || m_height!=height) {
-        m_dev.WaitIdle();
-        m_native->ResizeEditorView(width,height);
-        m_width=width; m_height=height;
-    }
     const int requestedMsaa = std::clamp(view.msaa, 1, 8);
     if (requestedMsaa != m_nativeMsaa) {
         m_dev.WaitIdle();                               // the previous frame may still reference the old targets

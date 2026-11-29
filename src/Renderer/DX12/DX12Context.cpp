@@ -85,6 +85,9 @@ void DX12Context::Shutdown()
     for (int i = 0; i < FrameCount; ++i)
         m_CommandAllocators[i].Reset();
 
+    m_offscreenViews.clear();
+    for(auto& retired:m_retiredOffscreen)retired.clear();
+    m_activeOffscreenView=m_lastOffscreenFrame=InvalidView;
     m_RtvHeap.Reset();
     m_DsvHeap.Reset();
     m_DepthBuffer.Reset();
@@ -394,6 +397,9 @@ UINT DX12Context::GetSupportedSampleCount(UINT requested) const
 void DX12Context::SetSceneSampleCount(UINT count)
 {
     if (count == m_SceneSampleCount) return;
+    // External editor owns the queue/fences. Its targets are rebuilt lazily
+    // for each view instead of destroying recorded resources here.
+    if(!m_Swapchain){m_SceneSampleCount=count;return;}
     WaitForGpu();
     m_SceneSampleCount = count;
     m_ResolvedSceneColor.Reset();
@@ -480,6 +486,59 @@ void DX12Context::ResizeOffscreen(UINT width, UINT height)
     m_ResolvedSceneColor.Reset();
     m_SceneColorSrv.Reset();
     if (!CreateDepthBuffer()) throw std::runtime_error("Could not allocate the editor HDR targets.");
+}
+
+DX12Context::OffscreenTargets DX12Context::TakeOffscreenTargets()
+{
+    OffscreenTargets set;
+    set.rtv=std::move(m_RtvHeap);set.dsv=std::move(m_DsvHeap);set.srv=std::move(m_SceneColorSrv);
+    set.depth=std::move(m_DepthBuffer);set.color=std::move(m_SceneColor);
+    set.resolved=std::move(m_ResolvedSceneColor);set.geometry=std::move(m_SceneGeometry);
+    set.geometryRtv=m_SceneGeometryRtv;set.colorRtv=m_SceneColorRtv;
+    set.width=m_Width;set.height=m_Height;set.samples=m_activeOffscreenSamples;
+    return set;
+}
+void DX12Context::RestoreOffscreenTargets(OffscreenTargets&& set)
+{
+    m_RtvHeap=std::move(set.rtv);m_DsvHeap=std::move(set.dsv);m_SceneColorSrv=std::move(set.srv);
+    m_DepthBuffer=std::move(set.depth);m_SceneColor=std::move(set.color);
+    m_ResolvedSceneColor=std::move(set.resolved);m_SceneGeometry=std::move(set.geometry);
+    m_SceneGeometryRtv=set.geometryRtv;m_SceneColorRtv=set.colorRtv;
+    m_Width=set.width;m_Height=set.height;m_activeOffscreenSamples=set.samples;
+}
+bool DX12Context::SelectOffscreenView(UINT viewId,UINT width,UINT height,UINT frame)
+{
+    if(m_Swapchain || frame>=FrameCount || !width || !height)
+        throw std::invalid_argument("Invalid external view target");
+    // Editor Device::BeginFrame already waited for this frame slot. Do not
+    // release targets belonging to earlier passes recorded in the same list.
+    if(m_lastOffscreenFrame!=frame){
+        m_retiredOffscreen[frame].clear();
+        m_lastOffscreenFrame=frame;
+    }
+    const UINT samples=m_SceneSampleCount;
+    if(m_activeOffscreenView==viewId && m_SceneColor &&
+       m_Width==width && m_Height==height && m_activeOffscreenSamples==samples)return false;
+    if(m_activeOffscreenView!=InvalidView && m_SceneColor){
+        auto old=TakeOffscreenTargets();
+        if(m_activeOffscreenView==viewId)m_retiredOffscreen[frame].push_back(std::move(old));
+        else m_offscreenViews.insert_or_assign(m_activeOffscreenView,std::move(old));
+    }
+    if(auto it=m_offscreenViews.find(viewId);it!=m_offscreenViews.end()){
+        auto set=std::move(it->second);m_offscreenViews.erase(it);
+        if(set.width==width && set.height==height && set.samples==samples){
+            RestoreOffscreenTargets(std::move(set));m_activeOffscreenView=viewId;return false;
+        }
+        m_retiredOffscreen[frame].push_back(std::move(set));
+    }
+    // New descriptors belong to the new target set, never to an in-flight set.
+    m_RtvHeap.Reset();
+    D3D12_DESCRIPTOR_HEAP_DESC heap{};heap.Type=D3D12_DESCRIPTOR_HEAP_TYPE_RTV;heap.NumDescriptors=FrameCount+2;
+    if(FAILED(m_Device->CreateDescriptorHeap(&heap,IID_PPV_ARGS(&m_RtvHeap))))
+        throw std::runtime_error("Offscreen RTV heap allocation failed");
+    ResizeOffscreen(width,height);
+    m_activeOffscreenView=viewId;m_activeOffscreenSamples=samples;
+    return true;
 }
 
 void DX12Context::BeginOffscreen(ID3D12GraphicsCommandList* commands, UINT frame, D3D12_CPU_DESCRIPTOR_HANDLE output)

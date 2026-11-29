@@ -3,6 +3,9 @@
 #include "Renderer/Common/RendererAPI.hpp"
 #include "Core/Window.hpp"
 #include <filesystem>
+#include <map>
+#include <vector>
+#include <limits>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -53,6 +56,7 @@ public:
     void SetSceneSampleCount(UINT count);
     bool InitOffscreen(ID3D12Device* device);
     void ResizeOffscreen(UINT width, UINT height);
+    bool SelectOffscreenView(UINT viewId,UINT width,UINT height,UINT frame);
     void BeginOffscreen(ID3D12GraphicsCommandList* commands, UINT frame, D3D12_CPU_DESCRIPTOR_HANDLE output);
     void BindMainRenderTarget();
     void BindSceneSkyTarget();
@@ -96,6 +100,18 @@ private:
     ComPtr<ID3D12QueryHeap>           m_TimestampHeap;
     ComPtr<ID3D12Resource>            m_TimestampReadback;
 
+    struct OffscreenTargets {
+        ComPtr<ID3D12DescriptorHeap> rtv,dsv,srv;
+        ComPtr<ID3D12Resource> depth,color,resolved,geometry;
+        D3D12_CPU_DESCRIPTOR_HANDLE geometryRtv{},colorRtv{};
+        UINT width=0,height=0,samples=0;
+    };
+    OffscreenTargets TakeOffscreenTargets();
+    void RestoreOffscreenTargets(OffscreenTargets&& set);
+    static constexpr UINT InvalidView=std::numeric_limits<UINT>::max();
+    UINT m_activeOffscreenView=InvalidView,m_activeOffscreenSamples=0,m_lastOffscreenFrame=InvalidView;
+    std::map<UINT,OffscreenTargets> m_offscreenViews;
+    std::vector<OffscreenTargets> m_retiredOffscreen[FrameCount];
     D3D12_CPU_DESCRIPTOR_HANDLE m_ExternalOutput{};
     UINT   m_RtvDescriptorSize = 0;
     UINT   m_SceneSampleCount = 1;
