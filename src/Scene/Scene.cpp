@@ -12,6 +12,7 @@ Entity& Scene::CreateEntity(const std::string& name)
 {
     m_Entities.push_back({});
     m_Entities.back().Name = name;
+    m_Entities.back().RenderId=m_nextRenderId++;
     return m_Entities.back();
 }
 

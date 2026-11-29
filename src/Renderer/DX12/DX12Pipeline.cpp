@@ -157,8 +157,9 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     psoDesc.DSVFormat = DXGI_FORMAT_D32_FLOAT;
     psoDesc.InputLayout = { inputLayout, _countof(inputLayout) };
     psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-    psoDesc.NumRenderTargets = 2;
+    psoDesc.NumRenderTargets = 3;
     psoDesc.RTVFormats[1] = DXGI_FORMAT_R32G32B32A32_FLOAT;
+    psoDesc.RTVFormats[2] = DX12Context::SceneColorFormat;
     psoDesc.RTVFormats[0] = DX12Context::SceneColorFormat;
     psoDesc.RasterizerState.MultisampleEnable = sampleCount > 1;
     psoDesc.SampleDesc.Count = sampleCount;
@@ -185,7 +186,11 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
         {"INSTANCE",4,DXGI_FORMAT_R32G32B32A32_FLOAT,1,64,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
         {"INSTANCE",5,DXGI_FORMAT_R32G32B32A32_FLOAT,1,80,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
         {"INSTANCE",6,DXGI_FORMAT_R32G32B32A32_FLOAT,1,96,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
-        {"INSTANCE",7,DXGI_FORMAT_R32G32B32A32_FLOAT,1,112,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1}
+        {"INSTANCE",7,DXGI_FORMAT_R32G32B32A32_FLOAT,1,112,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",8,DXGI_FORMAT_R32G32B32A32_FLOAT,1,128,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",9,DXGI_FORMAT_R32G32B32A32_FLOAT,1,144,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",10,DXGI_FORMAT_R32G32B32A32_FLOAT,1,160,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1},
+        {"INSTANCE",11,DXGI_FORMAT_R32G32B32A32_FLOAT,1,176,D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA,1}
     };
     psoDesc.InputLayout={instanceLayout,_countof(instanceLayout)};
     psoDesc.VS={instanceVS->GetBufferPointer(),instanceVS->GetBufferSize()};
@@ -208,6 +213,7 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     psoDesc.NumRenderTargets = 1;
     psoDesc.RTVFormats[0] = DX12Context::SceneColorFormat;
     psoDesc.RTVFormats[1] = DXGI_FORMAT_UNKNOWN;
+    psoDesc.RTVFormats[2] = DXGI_FORMAT_UNKNOWN;
     psoDesc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
     psoDesc.RasterizerState.DepthBias = D3D12_DEFAULT_DEPTH_BIAS;
     psoDesc.RasterizerState.DepthBiasClamp = D3D12_DEFAULT_DEPTH_BIAS_CLAMP;
@@ -227,13 +233,15 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     }
     std::cout << "[DX12] Sky PSO created" << std::endl;
 
-    D3D12_DESCRIPTOR_RANGE postRanges[]{range, range};
+    D3D12_DESCRIPTOR_RANGE postRanges[]{range, range,range};
     postRanges[0].BaseShaderRegister = 2;
     postRanges[1].BaseShaderRegister = m_SceneGeometryRegister;
     postRanges[1].OffsetInDescriptorsFromTableStart = 1;
+    postRanges[2].BaseShaderRegister=sampleCount>1?13:12;
+    postRanges[2].OffsetInDescriptorsFromTableStart=2;
     D3D12_ROOT_PARAMETER post[3]{};
     post[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-    post[0].DescriptorTable = {2, postRanges};
+    post[0].DescriptorTable = {3, postRanges};
     post[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
     post[1].Constants = {1, 0, 16};
     post[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;

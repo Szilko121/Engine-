@@ -60,7 +60,7 @@ public:
     void BeginOffscreen(ID3D12GraphicsCommandList* commands, UINT frame, D3D12_CPU_DESCRIPTOR_HANDLE output);
     void BindMainRenderTarget();
     void BindSceneSkyTarget();
-    void BindSceneRenderTargets();
+    void BindSceneRenderTargets(bool motion=false);
     void ResolveSceneColor();
     void EndSceneComposite();
     bool EnableGpuTiming();
@@ -91,7 +91,8 @@ private:
     ComPtr<ID3D12Resource>            m_SceneColor;
     ComPtr<ID3D12Resource>            m_ResolvedSceneColor;
     ComPtr<ID3D12DescriptorHeap>      m_SceneColorSrv;
-    ComPtr<ID3D12Resource>            m_SceneGeometry;
+    ComPtr<ID3D12Resource>            m_SceneGeometry,m_SceneMotion;
+    D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneMotionRtv{};
     D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneGeometryRtv{};
     D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneColorRtv{};
     ComPtr<ID3D12CommandAllocator>    m_CommandAllocators[FrameCount];
@@ -102,8 +103,8 @@ private:
 
     struct OffscreenTargets {
         ComPtr<ID3D12DescriptorHeap> rtv,dsv,srv;
-        ComPtr<ID3D12Resource> depth,color,resolved,geometry;
-        D3D12_CPU_DESCRIPTOR_HANDLE geometryRtv{},colorRtv{};
+        ComPtr<ID3D12Resource> depth,color,resolved,geometry,motion;
+        D3D12_CPU_DESCRIPTOR_HANDLE geometryRtv{},colorRtv{},motionRtv{};
         UINT width=0,height=0,samples=0;
     };
     OffscreenTargets TakeOffscreenTargets();

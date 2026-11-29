@@ -737,6 +737,7 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
                     const auto& mesh=cache.meshes[part];
                     if(!mesh) continue;
                     auto& entity=native.CreateEntity(object.name);
+                    entity.RenderId=0; // generated geometry lacks stable submesh identity
                     entity.EditorWorld=MirrorX*glm::make_mat4(world.m)*MirrorX;
                     entity.VertexAlbedo=true;
                     entity.EditorMesh=mesh.get();
@@ -757,6 +758,7 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
         if (!isLight && !(filter && filter->enabled && renderer && renderer->enabled)) return;
 
         auto& entity=native.CreateEntity(object.name);
+        entity.RenderId=object.id;
         entity.Transform.Position=NativeVector(world.Column(3));
         if (isLight) {
             const auto direction=glm::normalize(NativeVector(world.Column(2)));
@@ -969,6 +971,7 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
                 else lod = 0;
                 for (const auto& meshes : batch.meshes) {
                     auto& entity = native.CreateEntity(object.name);
+                    entity.RenderId=0; // generated geometry lacks stable submesh identity
                     entity.EditorWorld = MirrorX*glm::make_mat4(world.m)*MirrorX;
                     entity.EditorMesh = lod == 2 ? meshes.distant.get() : lod == 1 ? meshes.medium.get() : meshes.full.get();
                     entity.Material = meshes.material;

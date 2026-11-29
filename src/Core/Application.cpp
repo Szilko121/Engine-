@@ -815,7 +815,7 @@ void Application::OpenSavedBMWScene(bool daylight, const std::filesystem::path& 
     entities.clear();
     entities.reserve(count);
     for (size_t i = 0; i < count; ++i) {
-        Entity entity;
+        auto& entity=loaded.CreateEntity("");
         int mesh{};
         in >> std::quoted(entity.Name) >> mesh >> entity.Visible >> entity.IsLight;
         readVector(entity.Transform.Position);
@@ -831,7 +831,6 @@ void Application::OpenSavedBMWScene(bool daylight, const std::filesystem::path& 
             throw std::runtime_error("Invalid entity in the saved BMW scene.");
         entity.Geometry = static_cast<Entity::Mesh>(mesh);
         for (size_t slot = 0; slot < slots; ++slot) entity.MaterialSlots.push_back(readMaterial());
-        entities.push_back(std::move(entity));
     }
     if (!in) throw std::runtime_error("The saved BMW scene is incomplete.");
     if (m_PlayMode) StopPlay();
@@ -1370,6 +1369,14 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     m_DX12->BindSceneSkyTarget();
     const auto cameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * m_Camera.GetViewMatrix();
     const auto viewProj = glm::transpose(cameraClip);
+    auto& history=m_viewHistory[viewId];
+    const auto historyTime=std::chrono::steady_clock::now();
+    const bool historyValid=history.valid &&
+        std::chrono::duration<double>(historyTime-history.time).count()<0.25 &&
+        glm::length(cameraPosition-history.position)<15.0f &&
+        glm::dot(cameraForward,history.forward)>0.65f &&
+        history.orthographic==m_Camera.IsOrthographic();
+    std::unordered_map<std::uint64_t,MotionObject> nextObjects;
     const float atmosphereAltitude = m_Scene.GetAtmosphereAltitudeKm();
     const float environment = !physicalSky && m_SkyMode == 3
         ? static_cast<float>(m_DaylightSkyOffset) : 0.0f;
@@ -1390,7 +1397,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,physicalSky ? 1.0f : 0.0f,0}, atmosphere);
     endGpu(skyTiming);
     const auto geometryTiming=beginGpu("Surface lighting");
-    m_DX12->BindSceneRenderTargets();
+    m_DX12->BindSceneRenderTargets(true);
     m_Pipeline.Bind(cmd);
     cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kAtmosphereRootSlot,atmosphere);
 
@@ -1457,8 +1464,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const glm::vec4 cameraView = m_Camera.IsOrthographic()
         ? glm::vec4(-m_Camera.GetForward(), 0.0f)
         : glm::vec4(m_Camera.GetPosition(), 1.0f);
-    struct InstanceTransform {glm::mat4 model,normal;};
-    static_assert(sizeof(InstanceTransform)==128);
+    struct InstanceTransform {glm::mat4 model,normal,previousClip;};
+    static_assert(sizeof(InstanceTransform)==192);
     constexpr size_t maxInstances=2048;
     struct SurfaceBatch {
         const DX12Mesh* mesh=nullptr;
@@ -1504,6 +1511,15 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             glm::vec4(cameraPosition, m_ShadowsEnabled ? 1.0f : 0.0f), glm::vec4(cameraForward, environment), reflectionCarInverse, {m_MaterialDetailOffset,traceAddress ? 1u : 0u,pointCount,m_Scene.HasDaylightLook() ? 1u : 0u}
         };
 
+        if(entity.RenderId){
+            const MotionObject state{model,entity.EditorMesh,entity.Geometry,entity.HiddenCarParts};
+            if(historyValid){
+                const auto old=history.objects.find(entity.RenderId);
+                if(old!=history.objects.end() && old->second.mesh==state.mesh && old->second.geometry==state.geometry && old->second.hidden==state.hidden)
+                    constants.PreviousClip=glm::transpose(glm::transpose(history.previous)*old->second.model);
+            }
+            nextObjects.insert_or_assign(entity.RenderId,state);
+        }
         bool twoSidedMaterial = false;
         constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_MaterialPreviewLighting ? 1.0f : (m_LegacyPBR ? -1.0f : 0.0f)};
         constants.AtmosphereControls={physicalSky ? 1.0f : 0.0f,atmosphereAltitude,observerAltitude,0.0f};
@@ -1519,14 +1535,14 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                 flushBatch();drawSingle(mesh,constants,surfaceBuffer,twoSidedMaterial);return;
             }
             FrameCB key=constants;
-            key.Model=glm::mat4(1);key.NormalMatrix=glm::mat4(1);
+            key.Model=glm::mat4(1);key.NormalMatrix=glm::mat4(1);key.PreviousClip=glm::mat4(0);
             if(batch.mesh!=&mesh||batch.surface!=surfaceBuffer||batch.twoSided!=twoSidedMaterial||
                batch.transforms.size()>=maxInstances||std::memcmp(&batch.key,&key,sizeof(key))!=0){
                 flushBatch();
                 batch.mesh=&mesh;batch.surface=surfaceBuffer;batch.twoSided=twoSidedMaterial;
                 batch.key=key;batch.constants=constants;
             }
-            batch.transforms.push_back({model,glm::transpose(constants.NormalMatrix)});
+            batch.transforms.push_back({model,glm::transpose(constants.NormalMatrix),glm::transpose(constants.PreviousClip)});
         };
         const auto bindMaterial = [&](const MaterialAsset& material, glm::vec3 tint) {
             surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();
@@ -1621,6 +1637,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         }
     });
     flushBatch();
+    m_DX12->BindSceneRenderTargets(); // legacy auxiliary PSOs keep two MRTs
     endGpu(geometryTiming);
     const auto auxiliaryTiming=beginGpu("Auxiliary renderers");
     // ===== GTA VI kiterjesztett renderelők =====
@@ -1675,13 +1692,6 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const auto postTiming=beginGpu("Resolve and display");
     m_DX12->ResolveSceneColor();
     m_DX12->BindMainRenderTarget();
-    auto& history=m_viewHistory[viewId];
-    const auto historyTime=std::chrono::steady_clock::now();
-    const bool historyValid=history.valid &&
-        std::chrono::duration<double>(historyTime-history.time).count()<0.25 &&
-        glm::length(cameraPosition-history.position)<15.0f &&
-        glm::dot(cameraForward,history.forward)>0.65f &&
-        history.orthographic==m_Camera.IsOrthographic();
     m_Pipeline.DrawToneMap(cmd, m_DX12->GetDevice(), m_DX12->GetSceneColorSrvHeap(), viewProj,
         {viewport.TopLeftX, viewport.TopLeftY, width, height},
         {m_PhysicalCamera ? m_PhysicalCameraEV : m_ExposureEV,
@@ -1691,7 +1701,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         historyValid ? history.previous : viewProj,
         {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_MotionBlur ? 0.5f : 0.0f,
             m_EditorGrid.w > 0.5f ? m_EditorGrid.z : 0.0f});
-    history={viewProj,cameraPosition,cameraForward,historyTime,m_Camera.IsOrthographic(),true};
+    history={viewProj,cameraPosition,cameraForward,historyTime,m_Camera.IsOrthographic(),true,std::move(nextObjects)};
     m_DX12->EndSceneComposite();
     endGpu(postTiming);
 }

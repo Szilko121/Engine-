@@ -4,6 +4,7 @@
 #include <vector>
 #include <memory>
 #include <optional>
+#include <cstdint>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -43,6 +44,7 @@ struct Entity
     enum class Mesh { Cube, Sphere, TimeOfDayFloor, TimeOfDayMaterialPreview, BMW2002, PointLight };
 
     std::string Name = "Entity";
+    std::uint64_t RenderId=0; // stable temporal identity
     Transform   Transform;
     std::optional<glm::mat4> EditorWorld;
     const DX12Mesh* EditorMesh = nullptr;
@@ -114,6 +116,7 @@ private:
     bool m_DaylightLook = false;
     std::string m_Name = "Untitled";
     std::vector<Entity> m_Entities;
+    std::uint64_t m_nextRenderId=1;
 };
 
 } // namespace MyEngine

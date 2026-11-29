@@ -31,6 +31,7 @@ cbuffer FrameCB : register(b0)
     float4 AnisotropyControls;
     float4 EnvironmentControls;
     float4 AtmosphereControls;
+    float4x4 PreviousClip;
 };
 ByteAddressBuffer SceneLights : register(t11);
 ByteAddressBuffer SurfaceMaps : register(t6);

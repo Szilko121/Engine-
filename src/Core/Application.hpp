@@ -25,6 +25,7 @@
 #include <memory>
 #include <functional>
 #include <map>
+#include <unordered_map>
 #include <string>
 #include <chrono>
 #include <tuple>
@@ -209,11 +210,13 @@ private:
     bool m_EnableInstancing=true;
     bool m_GraphicsDemo = false;
     bool m_PalmShowcaseMode = false;
+    struct MotionObject {glm::mat4 model{1};const DX12Mesh* mesh=nullptr;Entity::Mesh geometry=Entity::Mesh::Cube;unsigned hidden=0;};
     struct ViewHistory {
         glm::mat4 previous{1};
         glm::vec3 position{},forward{};
         std::chrono::steady_clock::time_point time{};
         bool orthographic=false,valid=false;
+        std::unordered_map<std::uint64_t,MotionObject> objects;
     };
     std::map<UINT,ViewHistory> m_viewHistory;
     DX12Pipeline m_Pipeline;

@@ -31,6 +31,8 @@ Texture2DArray<float> ShadowMap : register(t0);
 Texture2D<float4> SceneHDR : register(t2);
 Texture2D<float4> SceneGeometry : register(t3);
 Texture2DMS<float4> SceneGeometryMS : register(t4);
+Texture2D<float4> SceneMotion : register(t12);
+Texture2DMS<float4> SceneMotionMS : register(t13);
 cbuffer DisplayConstants : register(b2)
 {
     float4 DisplayViewport;
@@ -59,6 +61,8 @@ struct PSInput
     float3 ObjectPosition : TEXCOORD3;
     float BlendAlpha : TEXCOORD4;
     float3 VertexTint : COLOR0;
+    float4 CurrentClip : TEXCOORD5;
+    float4 OldClip : TEXCOORD6;
 };
 
 PSInput VSMain(VSInput input)
@@ -66,6 +70,8 @@ PSInput VSMain(VSInput input)
     PSInput o;
     float4 worldPos = mul(float4(input.Position, 1.0f), Model);
     o.Position = mul(worldPos, ViewProj);
+    o.CurrentClip=o.Position;
+    o.OldClip=mul(float4(input.Position,1),PreviousClip);
     o.Normal = mul(input.Normal, (float3x3)NormalMatrix);
     o.WorldPos = worldPos.xyz;
     o.UV = input.UV;
@@ -85,6 +91,10 @@ struct InstanceInput
     float4 N1 : INSTANCE5;
     float4 N2 : INSTANCE6;
     float4 N3 : INSTANCE7;
+    float4 P0 : INSTANCE8;
+    float4 P1 : INSTANCE9;
+    float4 P2 : INSTANCE10;
+    float4 P3 : INSTANCE11;
 };
 PSInput VSInstanced(VSInput input,InstanceInput instance)
 {
@@ -93,6 +103,8 @@ PSInput VSInstanced(VSInput input,InstanceInput instance)
     float4 world=instance.M0*input.Position.x+instance.M1*input.Position.y+
         instance.M2*input.Position.z+instance.M3;
     o.Position=mul(world,ViewProj);
+    o.CurrentClip=o.Position;
+    o.OldClip=instance.P0*input.Position.x+instance.P1*input.Position.y+instance.P2*input.Position.z+instance.P3;
     o.Normal=instance.N0.xyz*input.Normal.x+instance.N1.xyz*input.Normal.y+instance.N2.xyz*input.Normal.z;
     o.WorldPos=world.xyz;
     o.UV=input.UV;
@@ -719,6 +731,18 @@ float4 ReadGeometry(int2 pixel, bool multisampled)
     return surface;
 }
 
+float4 ReadMotion(int2 pixel,bool multisampled)
+{
+    if(!multisampled)return SceneMotion.Load(int3(pixel,0));
+    uint w,h,samples;SceneGeometryMS.GetDimensions(w,h,samples);
+    float depth=1;float4 motion=0;
+    [loop] for(uint i=0;i<samples;++i){
+        const float d=SceneGeometryMS.Load(pixel,i).w;
+        if(d<depth){depth=d;motion=SceneMotionMS.Load(pixel,i);}
+    }
+    return motion;
+}
+
 // Resolve-aware confidence prevents the foreground geometry's AO/SSR from
 // being applied at full strength to uncovered background samples.
 float GeometryCoverage(int2 pixel, bool multisampled, float4 nearestSurface)
@@ -893,11 +917,9 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     float coverageConfidence = GeometryCoverage(int2(input.position.xy),multisampled,surface);
     if (!multisampled) hdr = SpatialEdgeAA(int2(input.position.xy),hdr,first,last);
     if (DisplayEffects.y>0 && surface.w<1) {
-        float3 world = WorldFromDepth(input.position.xy,surface.w);
-        float4 previous = mul(float4(world,1),PreviousViewProjection);
-        if (previous.w>0) {
-            float2 oldPixel = DisplayViewport.xy+(previous.xy/previous.w*float2(0.5,-0.5)+0.5)*DisplayViewport.zw;
-            float2 velocity = oldPixel-input.position.xy;
+        const float4 motion=ReadMotion(int2(input.position.xy),multisampled);
+        if(motion.z>0.5f){
+            float2 velocity=motion.xy*DisplayViewport.zw;
             float speed = length(velocity);
             if(speed>0.01f) {
                 velocity *= min(1.0f, 96.0f / speed);
@@ -1039,6 +1061,7 @@ struct SceneOutput
 {
     float4 Color : SV_Target0;
     float4 Geometry : SV_Target1;
+    float4 Motion : SV_Target2;
 };
 
 
@@ -1809,5 +1832,10 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     uint packed = reflectivity > 0 ? ((uint)round(saturate(rayRoughness)*63) << 8u) |
         (uint)round(saturate(reflectivity)*255) : 0u;
     output.Geometry = float4(n * (1.0f+(float)packed),input.Position.z);
+    output.Motion=0;
+    if(input.OldClip.w>0.00001f && input.CurrentClip.w>0.00001f){
+        const float2 delta=(input.OldClip.xy/input.OldClip.w-input.CurrentClip.xy/input.CurrentClip.w)*float2(.5f,-.5f);
+        if(all(isfinite(delta)) && all(abs(delta)<=2.0f))output.Motion=float4(delta,1,0);
+    }
     return output;
 }

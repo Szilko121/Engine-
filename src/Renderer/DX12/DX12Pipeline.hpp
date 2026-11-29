@@ -45,6 +45,7 @@ struct FrameCB
     glm::vec4 AnisotropyControls{};
     glm::vec4 EnvironmentControls{};
     glm::vec4 AtmosphereControls{};
+    glm::mat4 PreviousClip{0};
 };
 
 // 64-byte raw light record; shader reads four float4 values at t11.

@@ -95,6 +95,7 @@ void DX12Context::Shutdown()
     m_ResolvedSceneColor.Reset();
     m_SceneColorSrv.Reset();
     m_SceneGeometry.Reset();
+    m_SceneMotion.Reset();
     m_Swapchain.Reset();
     m_CommandQueue.Reset();
     m_Fence.Reset();
@@ -221,7 +222,7 @@ bool DX12Context::CreateSwapchain(Window& window)
 
     // RTV Descriptor Heap
     D3D12_DESCRIPTOR_HEAP_DESC rtvHeapDesc = {};
-    rtvHeapDesc.NumDescriptors = FrameCount + 2;
+    rtvHeapDesc.NumDescriptors = FrameCount + 3;
     rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
     rtvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
 
@@ -292,7 +293,7 @@ bool DX12Context::CreateDepthBuffer()
     m_Device->CreateRenderTargetView(m_SceneGeometry.Get(), nullptr, m_SceneGeometryRtv);
     D3D12_DESCRIPTOR_HEAP_DESC srvHeap{};
     srvHeap.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-    srvHeap.NumDescriptors = 2;
+    srvHeap.NumDescriptors = 3;
     srvHeap.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
     if (FAILED(m_Device->CreateDescriptorHeap(&srvHeap, IID_PPV_ARGS(&m_SceneColorSrv))))
         return false;
@@ -304,6 +305,18 @@ bool DX12Context::CreateDepthBuffer()
     auto geometryHandle = m_SceneColorSrv->GetCPUDescriptorHandleForHeapStart();
     geometryHandle.ptr += m_Device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
     m_Device->CreateShaderResourceView(m_SceneGeometry.Get(), &geometrySrv, geometryHandle);
+    // RG = previous minus current UV, B = valid history. Zero clear is invalid.
+    auto motion=geometry;motion.Format=SceneColorFormat;
+    D3D12_CLEAR_VALUE noMotion{};noMotion.Format=motion.Format;
+    if(FAILED(m_Device->CreateCommittedResource(&heapProps,D3D12_HEAP_FLAG_NONE,&motion,
+        D3D12_RESOURCE_STATE_RENDER_TARGET,&noMotion,IID_PPV_ARGS(&m_SceneMotion))))return false;
+    m_SceneMotionRtv=m_SceneGeometryRtv;
+    m_SceneMotionRtv.ptr+=2*m_RtvDescriptorSize;
+    m_Device->CreateRenderTargetView(m_SceneMotion.Get(),nullptr,m_SceneMotionRtv);
+    auto motionSrv=geometrySrv;motionSrv.Format=motion.Format;
+    auto motionHandle=geometryHandle;
+    motionHandle.ptr+=m_Device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    m_Device->CreateShaderResourceView(m_SceneMotion.Get(),&motionSrv,motionHandle);
 
     D3D12_RESOURCE_DESC color = geometry;
     color.Format = SceneColorFormat;
@@ -438,6 +451,8 @@ void DX12Context::BeginFrame()
     m_CommandList->ClearRenderTargetView(rtvHandle, EditorClearColor, 0, nullptr);
     const float emptyGeometry[] = {0, 0, 0, 1};
     m_CommandList->ClearRenderTargetView(m_SceneGeometryRtv, emptyGeometry, 0, nullptr);
+    const float noMotion[4]={};
+    m_CommandList->ClearRenderTargetView(m_SceneMotionRtv,noMotion,0,nullptr);
     m_CommandList->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 }
 
@@ -471,7 +486,7 @@ bool DX12Context::InitOffscreen(ID3D12Device* device)
     m_RtvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
     D3D12_DESCRIPTOR_HEAP_DESC heap{};
     heap.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-    heap.NumDescriptors = FrameCount + 2;
+    heap.NumDescriptors = FrameCount + 3;
     return SUCCEEDED(device->CreateDescriptorHeap(&heap,IID_PPV_ARGS(&m_RtvHeap)));
 }
 
@@ -482,6 +497,7 @@ void DX12Context::ResizeOffscreen(UINT width, UINT height)
     m_DepthBuffer.Reset();
     m_DsvHeap.Reset();
     m_SceneGeometry.Reset();
+    m_SceneMotion.Reset();
     m_SceneColor.Reset();
     m_ResolvedSceneColor.Reset();
     m_SceneColorSrv.Reset();
@@ -493,8 +509,8 @@ DX12Context::OffscreenTargets DX12Context::TakeOffscreenTargets()
     OffscreenTargets set;
     set.rtv=std::move(m_RtvHeap);set.dsv=std::move(m_DsvHeap);set.srv=std::move(m_SceneColorSrv);
     set.depth=std::move(m_DepthBuffer);set.color=std::move(m_SceneColor);
-    set.resolved=std::move(m_ResolvedSceneColor);set.geometry=std::move(m_SceneGeometry);
-    set.geometryRtv=m_SceneGeometryRtv;set.colorRtv=m_SceneColorRtv;
+    set.resolved=std::move(m_ResolvedSceneColor);set.geometry=std::move(m_SceneGeometry);set.motion=std::move(m_SceneMotion);
+    set.geometryRtv=m_SceneGeometryRtv;set.colorRtv=m_SceneColorRtv;set.motionRtv=m_SceneMotionRtv;
     set.width=m_Width;set.height=m_Height;set.samples=m_activeOffscreenSamples;
     return set;
 }
@@ -502,8 +518,8 @@ void DX12Context::RestoreOffscreenTargets(OffscreenTargets&& set)
 {
     m_RtvHeap=std::move(set.rtv);m_DsvHeap=std::move(set.dsv);m_SceneColorSrv=std::move(set.srv);
     m_DepthBuffer=std::move(set.depth);m_SceneColor=std::move(set.color);
-    m_ResolvedSceneColor=std::move(set.resolved);m_SceneGeometry=std::move(set.geometry);
-    m_SceneGeometryRtv=set.geometryRtv;m_SceneColorRtv=set.colorRtv;
+    m_ResolvedSceneColor=std::move(set.resolved);m_SceneGeometry=std::move(set.geometry);m_SceneMotion=std::move(set.motion);
+    m_SceneGeometryRtv=set.geometryRtv;m_SceneColorRtv=set.colorRtv;m_SceneMotionRtv=set.motionRtv;
     m_Width=set.width;m_Height=set.height;m_activeOffscreenSamples=set.samples;
 }
 bool DX12Context::SelectOffscreenView(UINT viewId,UINT width,UINT height,UINT frame)
@@ -533,7 +549,7 @@ bool DX12Context::SelectOffscreenView(UINT viewId,UINT width,UINT height,UINT fr
     }
     // New descriptors belong to the new target set, never to an in-flight set.
     m_RtvHeap.Reset();
-    D3D12_DESCRIPTOR_HEAP_DESC heap{};heap.Type=D3D12_DESCRIPTOR_HEAP_TYPE_RTV;heap.NumDescriptors=FrameCount+2;
+    D3D12_DESCRIPTOR_HEAP_DESC heap{};heap.Type=D3D12_DESCRIPTOR_HEAP_TYPE_RTV;heap.NumDescriptors=FrameCount+3;
     if(FAILED(m_Device->CreateDescriptorHeap(&heap,IID_PPV_ARGS(&m_RtvHeap))))
         throw std::runtime_error("Offscreen RTV heap allocation failed");
     ResizeOffscreen(width,height);
@@ -548,6 +564,7 @@ void DX12Context::BeginOffscreen(ID3D12GraphicsCommandList* commands, UINT frame
     m_ExternalOutput = output;
     const float emptyGeometry[] = {0,0,0,1};
     commands->ClearRenderTargetView(m_SceneGeometryRtv,emptyGeometry,0,nullptr);
+    const float noMotion[4]={};commands->ClearRenderTargetView(m_SceneMotionRtv,noMotion,0,nullptr);
     commands->ClearDepthStencilView(m_DsvHeap->GetCPUDescriptorHandleForHeapStart(),D3D12_CLEAR_FLAG_DEPTH,1,0,0,nullptr);
 }
 void DX12Context::BindMainRenderTarget()
@@ -568,11 +585,11 @@ void DX12Context::BindSceneSkyTarget()
     m_CommandList->OMSetRenderTargets(1, &m_SceneColorRtv, FALSE, nullptr);
 }
 
-void DX12Context::BindSceneRenderTargets()
+void DX12Context::BindSceneRenderTargets(bool motion)
 {
-    const D3D12_CPU_DESCRIPTOR_HANDLE targets[] = {m_SceneColorRtv, m_SceneGeometryRtv};
+    const D3D12_CPU_DESCRIPTOR_HANDLE targets[] = {m_SceneColorRtv,m_SceneGeometryRtv,m_SceneMotionRtv};
     const auto depth = m_DsvHeap->GetCPUDescriptorHandleForHeapStart();
-    m_CommandList->OMSetRenderTargets(2, targets, FALSE, &depth);
+    m_CommandList->OMSetRenderTargets(motion?3:2, targets, FALSE, &depth);
 }
 
 void DX12Context::ResolveSceneColor()
@@ -586,8 +603,9 @@ void DX12Context::ResolveSceneColor()
     source.Transition = {m_SceneColor.Get(), D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,
         D3D12_RESOURCE_STATE_RENDER_TARGET, m_ResolvedSceneColor
             ? D3D12_RESOURCE_STATE_RESOLVE_SOURCE : D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE};
-    const D3D12_RESOURCE_BARRIER begin[]{geometry, source};
-    m_CommandList->ResourceBarrier(2, begin);
+    auto motion=geometry;motion.Transition.pResource=m_SceneMotion.Get();
+    const D3D12_RESOURCE_BARRIER begin[]{geometry, source,motion};
+    m_CommandList->ResourceBarrier(3, begin);
     if (m_ResolvedSceneColor) {
         m_CommandList->ResolveSubresource(m_ResolvedSceneColor.Get(), 0, m_SceneColor.Get(), 0, SceneColorFormat);
         std::swap(source.Transition.StateBefore, source.Transition.StateAfter);
@@ -610,8 +628,9 @@ void DX12Context::EndSceneComposite()
     auto geometry = barrier;
     geometry.Transition = {m_SceneGeometry.Get(), D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,
         D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET};
-    const D3D12_RESOURCE_BARRIER end[]{barrier, geometry};
-    m_CommandList->ResourceBarrier(2, end);
+    auto motion=geometry;motion.Transition.pResource=m_SceneMotion.Get();
+    const D3D12_RESOURCE_BARRIER end[]{barrier, geometry,motion};
+    m_CommandList->ResourceBarrier(3, end);
 }
 void DX12Context::CaptureFrame(const RECT& area, const std::filesystem::path& path)
 {
@@ -753,6 +772,7 @@ void DX12Context::OnResize(uint32_t width, uint32_t height)
     m_ResolvedSceneColor.Reset();
     m_SceneColorSrv.Reset();
     m_SceneGeometry.Reset();
+    m_SceneMotion.Reset();
     if (!CreateDepthBuffer())
         throw std::runtime_error("Failed to recreate scene geometry buffers");
 
