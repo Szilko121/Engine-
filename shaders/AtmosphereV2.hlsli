@@ -104,13 +104,13 @@ float3 SzAtmoSpec(float3 dir,float roughness)
 }
 void SzAtmoAerial(float3 dir,float km,out float3 L,out float3 T)
 {
-    // angular-distance volume, distance spacing quadratic, exact identity at 0
-    float z=sqrt(saturate(km/100.0f))*float(SZ_AD-1u);
+    // Cubic distance spacing resolves nearby objects without losing the 100 km range.
+    float z=pow(saturate(km/100.0f),1.0f/3.0f)*float(SZ_AD-1u);
     uint i=(uint)z,j=min(i+1u,SZ_AD-1u);
-    // Interpolate in physical distance, not sqrt(slice), to avoid exaggerating
+    // Interpolate in physical distance, not the nonlinear slice index, to avoid exaggerating
     // the haze in the first (near-camera) interval.
-    float lo=100.0f*pow(float(i)/float(SZ_AD-1u),2.0f);
-    float hi=100.0f*pow(float(j)/float(SZ_AD-1u),2.0f);
+    float lo=100.0f*pow(float(i)/float(SZ_AD-1u),3.0f);
+    float hi=100.0f*pow(float(j)/float(SZ_AD-1u),3.0f);
     float w=saturate((km-lo)/max(hi-lo,1e-5f));
     float2 uv=SzAtmoDirUV(dir);
     uint stride=SZ_AW*SZ_AH;
