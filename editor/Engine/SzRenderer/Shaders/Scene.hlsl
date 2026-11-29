@@ -914,6 +914,13 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     float3 hdr = SceneHDR.Load(int3(int2(input.position.xy), 0)).rgb;
     int2 first = int2(DisplayViewport.xy), last = first+int2(DisplayViewport.zw)-1;
     float4 surface = ReadGeometry(int2(input.position.xy),multisampled);
+    if(DisplayEffects.y<0){
+        if(surface.w>=1.0f)return float4(0.04f,0.04f,0.04f,1);
+        const float4 motion=ReadMotion(int2(input.position.xy),multisampled);
+        if(motion.z<0.5f)return float4(.65f,0,.65f,1);
+        // Valid stationary geometry is grey. RG indicate signed pixel motion.
+        return float4(saturate(.5f+motion.xy*DisplayViewport.zw/64.0f),.5f,1);
+    }
     float coverageConfidence = GeometryCoverage(int2(input.position.xy),multisampled,surface);
     if (!multisampled) hdr = SpatialEdgeAA(int2(input.position.xy),hdr,first,last);
     if (DisplayEffects.y>0 && surface.w<1) {

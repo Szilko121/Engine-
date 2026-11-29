@@ -116,6 +116,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
     m_ctx.nativeMsaa = o.msaa > 0 ? o.msaa : 4;
     m_ctx.nativeShadows = o.shadows;
     m_ctx.nativeInstancing=o.instancing;
+    m_ctx.nativeMotionDebug=o.motionDebug;
     wchar_t modulePath[MAX_PATH]{};
     GetModuleFileNameW(nullptr,modulePath,MAX_PATH);
     const auto legacyVault = fs::path(modulePath).replace_extension(".szgame");
@@ -787,6 +788,7 @@ void EditorApp::MainMenu() {
         }
         ImGui::MenuItem("Sun shadows",nullptr,&c.nativeShadows);
         ImGui::MenuItem("GPU instancing",nullptr,&c.nativeInstancing);
+        ImGui::MenuItem("Motion vectors (debug)",nullptr,&c.nativeMotionDebug);
         if(ImGui::BeginMenu("GPU timings")){
             ImGui::Text("Completed GPU frame: %.3f ms",m_device->GpuFrameMs());
             const auto& counters=m_renderer->Stats();

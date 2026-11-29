@@ -28,6 +28,7 @@ struct EditorOptions {
     bool msaaExplicit = false;
     bool shadows = true;            // --no-shadows: skip the native shadow cascades
     bool shadowsExplicit = false;
+    bool motionDebug=false;
     bool instancing = true;
     std::string shaderModel;        // --sm 6_0 ...
 };

@@ -29,3 +29,10 @@ No Windows compiler, DXC or RTX 5090 test was run by the source editing environm
 - CPU-built conservative 32x32 screen-tile point/spot light lists, dynamically sized raw GPU buffers and full-scan fallback when the reference budget is exceeded. Removes the legacy 64-light cap. Not RTXDI or compute-driven clustered culling. Infinite-range lights conservatively cover all tiles; budget fallback can be slow. Tests cover more than 64 lights, bounds and overflow fallback.
 - ValidateFilament now checks mirrored shadow shaders and captures stress-scene instancing on/off and 128-light cases. BenchmarkRenderer2 supports -StressLights. GPU pass times remain inclusive; visually compare captures (not byte-for-byte because of timestamps and UI).
 - No Windows build, DXC or real GPU validation has yet been executed for these changes.
+
+## Rigid motion vectors
+
+- Separate per-view RGBA16F multisampled motion target (RG: previous minus current normalized UV; B: validity). Main surface PSOs write geometry, HDR and motion together. Motion uses the closest geometry sample in the MSAA display path.
+- Stable editor object IDs and monotonic native entity IDs; per-view previous transforms; invalidate on camera discontinuity, view recreation, missing history or changed mesh/car visibility. Instanced draws carry previous clip transforms in their instance records.
+- Rendering > Motion vectors (debug) or --motion-debug: grey = valid stationary; RG = signed displacement, magenta = invalid geometry history, dark = background. Capture tests for 1x and 4x. Inspect moving rigid objects manually in addition to static captures.
+- This is not a completed temporal reconstruction pipeline. Skinned/deforming meshes, generated terrain/HLOD, auxiliary renderers, transparent/reactive masks, camera jitter, exposure history, and temporal color rejection remain incomplete. Generated terrain/HLOD intentionally produce invalid vectors. Legacy auxiliary passes retain their old MRT binding and must migrate before SDK integration. Windows/DXC/GPU tests pending.

@@ -81,6 +81,8 @@ RunCapture 'BMW 2002 - Palm Showcase' 'shadow-aa-4x' '--msaa 4 --render-size 192
 RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-instancing-on' '--stress-objects 1000 --msaa 1 --render-size 1920 1080'
 RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-instancing-off' '--stress-objects 1000 --no-instancing --msaa 1 --render-size 1920 1080'
 RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-many-lights' '--stress-objects 1000 --stress-lights 128 --msaa 1 --render-size 1920 1080'
+RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-motion-1x' '--motion-debug --msaa 1 --render-size 1920 1080'
+RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-motion-4x' '--motion-debug --msaa 4 --render-size 1920 1080'
 # Identical scene and exposure; explicit view transform only.
 foreach($look in 'legacy','punchy','golden','agx'){
  RunCapture 'BMW 2002 - Palm Showcase' "tonemap-$look" "--tonemap $look --msaa 4 --render-size 1920 1080"

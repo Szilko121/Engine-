@@ -1699,7 +1699,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             (m_PalmShowcaseMode ? 3.0f : (m_GraphicsDemo ? 2.0f : 1.0f)) + 4.0f*float(m_ToneMapping)},
         glm::vec4(cameraPosition, m_Camera.IsOrthographic() ? 0.0f : 1.0f),
         historyValid ? history.previous : viewProj,
-        {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_MotionBlur ? 0.5f : 0.0f,
+        {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_MotionDebug ? -1.0f : (m_MotionBlur ? 0.5f : 0.0f),
             m_EditorGrid.w > 0.5f ? m_EditorGrid.z : 0.0f});
     history={viewProj,cameraPosition,cameraForward,historyTime,m_Camera.IsOrthographic(),true,std::move(nextObjects)};
     m_DX12->EndSceneComposite();
@@ -2285,7 +2285,8 @@ void Application::DrawUI(float deltaTime)
             }
             if (m_Pipeline.SupportsTrace) ImGui::Checkbox("Hardware ray tracing", &m_EnableTracing);
             ImGui::Checkbox("HDR bloom", &m_Bloom);
-            ImGui::Checkbox("Camera motion blur", &m_MotionBlur);
+            ImGui::Checkbox("Object and camera motion blur", &m_MotionBlur);
+             ImGui::Checkbox("Motion vector debug", &m_MotionDebug);
             if (ImGui::MenuItem("Frame Selected", "F", false, m_SelectedEntity >= 0))
                 FrameSelection();
             if (ImGui::MenuItem("Orthographic", nullptr, m_Camera.IsOrthographic()))

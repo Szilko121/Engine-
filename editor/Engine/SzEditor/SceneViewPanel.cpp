@@ -627,7 +627,7 @@ void SceneViewPanel::OnGui(EditorContext& c) {
         if (c.playState == PlayState::Playing) m_scripts.Tick(io.DeltaTime);
         ViewRequest req; req.scene=m_scripts.scene.get(); req.target = &target; req.gameView = c.playState != PlayState::Stopped; req.useSelection = false;
         req.view.view = gameView; req.view.proj = gameProj; req.view.cameraPos = c.gameCameraPosition;
-        req.view.msaa = c.nativeMsaa; req.view.shadows = c.nativeShadows; req.view.instancing=c.nativeInstancing;
+        req.view.msaa = c.nativeMsaa; req.view.shadows = c.nativeShadows; req.view.instancing=c.nativeInstancing; req.view.motionDebug=c.nativeMotionDebug;
         c.viewRequests.push_back(std::move(req));
         ImGui::End();
         return;
@@ -748,7 +748,7 @@ void SceneViewPanel::OnGui(EditorContext& c) {
     // --- request the render for this frame ---
     ViewRequest req; req.target = &target;
     req.view.view = view; req.view.proj = proj; req.view.cameraPos = CamPos(); req.view.wireframe = m_wireframe;
-    req.view.msaa = c.nativeMsaa; req.view.shadows = c.nativeShadows; req.view.instancing=c.nativeInstancing;
+    req.view.msaa = c.nativeMsaa; req.view.shadows = c.nativeShadows; req.view.instancing=c.nativeInstancing; req.view.motionDebug=c.nativeMotionDebug;
     BuildOverlayLines(c, req.lines);
     req.view.grid = BuildGrid(vp);
     c.viewRequests.push_back(std::move(req));
