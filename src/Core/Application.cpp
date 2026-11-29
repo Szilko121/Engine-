@@ -1096,6 +1096,12 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         horizontal=glm::normalize(horizontal);
         lightDir={horizontal.x*glm::cos(angle),-glm::sin(angle),horizontal.y*glm::cos(angle)};
     }
+    // Physical Earth sky treats the directional light as the extraterrestrial
+    // sun. Its spectrum is neutral in the engine's D65 working space; the LUT
+    // supplies the wavelength-dependent attenuation, not the old sunset tint.
+    // Keep the authored light intensity, direction and disc size unchanged.
+    const bool physicalSky=m_PhysicalAtmosphere && !m_MaterialPreviewLighting;
+    if (physicalSky) lightColor=glm::vec4(1.0f,1.0f,1.0f,lightColor.w);
     // Nap irány+szín eltárolás a GTA VI rendererek számára
     m_SceneSunDir   = lightDir;
     m_SceneSunColor = glm::vec3(lightColor);
@@ -1313,7 +1319,6 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const auto cameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * m_Camera.GetViewMatrix();
     const auto viewProj = glm::transpose(cameraClip);
     const float atmosphereAltitude = m_Scene.GetAtmosphereAltitudeKm();
-    const bool physicalSky=m_PhysicalAtmosphere && !m_MaterialPreviewLighting;
     const float environment = !physicalSky && m_SkyMode == 3
         ? static_cast<float>(m_DaylightSkyOffset) : 0.0f;
     const float observerAltitude=glm::clamp(atmosphereAltitude+cameraPosition.y*0.001f,0.002f,99.9f);
