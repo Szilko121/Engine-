@@ -22,7 +22,8 @@ cbuffer OceanCB : register(b0, space1)
     float4   OceanCameraPos;    // kamera világ-pozíció (xyz)
     float4   OceanLightDir;     // nap irány (xyz)
     float4   OceanLightColor;   // nap szín + intenzitás (xyz + w)
-    float4   OceanSnapOffset;   // xy=kamera snap (cx, cz), zw=unused
+    float4   OceanSnapOffset;   // xy=snap, z=sea level
+    float4   OceanShore;        // x=enabled, y=shoreline Z, z=grid spacing
 };
 
 SamplerState OceanSamp : register(s0, space1);
@@ -47,7 +48,7 @@ float WaterFBM(float2 uv, float time, int octaves)
     {
         float2 p = uv * frequency + time * 0.1f * frequency;
         value += amplitude * (sin(p.x + sin(p.y + time * 0.3f)) * 0.5f + 0.5f);
-        uv = mul(rot, uv) * 2.0f + shift;
+        uv = mul(rot, uv) + shift; // frequency is advanced exactly once per octave
         amplitude *= 0.5f;
         frequency *= 2.0f;
     }
@@ -64,8 +65,8 @@ GerstnerResult GerstnerWave(float2 pos, float4 wave, float time)
     float k  = 2.0f * 3.14159265f / L;
     float c  = sqrt(kWaveGravity / k);
     float2 d = normalize(wave.xy);
-    float A  = wave.z;
-    float Q  = min(1.0f / (k * A * kWaveCount), 1.0f);
+    float A  = wave.z * smoothstep(2.0f*OceanShore.z,4.0f*OceanShore.z,L); // geometry Nyquist fade
+    float Q  = min(1.0f / max(k * A * kWaveCount, 0.0001f), 1.0f);
 
     float f  = k * (dot(d, pos) - c * time);
     float cs = cos(f), sn = sin(f);
@@ -99,6 +100,7 @@ OceanVSOut OceanVS(OceanVSIn input)
     float3 pos = input.Position;
     pos.x += OceanSnapOffset.x;
     pos.z += OceanSnapOffset.y;
+    pos.y += OceanSnapOffset.z;
 
     float3 disp = 0.0f;
     float3 norm = float3(0, 1, 0);
@@ -115,10 +117,14 @@ OceanVSOut OceanVS(OceanVSIn input)
         jac     += g.jacobian;
     }
 
-    // FBM mikro-részletek
-    float detail = WaterFBM(pos.xz * 0.08f, time, 4) * 0.15f;
-    disp.y += detail;
+    // Sub-grid ripples belong in the filtered pixel normal, not vertex displacement.
 
+    if(OceanShore.x>0.5f){
+        float shoreFade=smoothstep(OceanShore.y,OceanShore.y+12.0f,pos.z);
+        disp*=shoreFade;
+        norm=lerp(float3(0,1,0),norm,shoreFade);
+        jac*=shoreFade;
+    }
     pos  += disp;
     norm  = normalize(norm);
 
@@ -130,8 +136,8 @@ OceanVSOut OceanVS(OceanVSIn input)
     o.WorldPos   = pos;
     o.Normal     = norm;
     o.UV         = input.UV + float2(0.012f, 0.005f) * time;
-    o.FoamMask   = saturate(-jac * lodFade);
-    o.WaterDepth = pos.y;
+    o.FoamMask   = saturate(jac * lodFade * 4.0f);
+    o.WaterDepth = OceanColor.w; // optical depth approximation, not absolute surface altitude
     o.ClipPos    = mul(float4(pos, 1.0f), OceanViewProj);
     return o;
 }
@@ -151,29 +157,45 @@ float3 WaterSSS(float3 L, float3 V, float3 N, float3 scatterColor, float intensi
     return scatterColor * (wrap * 0.4f + backLight * 0.6f) * height * intensity;
 }
 
-float4 OceanPS(OceanVSOut input) : SV_Target
+struct OceanOutput {
+    float4 Color:SV_Target0;
+    float4 Geometry:SV_Target1;
+    float4 Motion:SV_Target2;
+    float4 Albedo:SV_Target3;
+    float4 Material:SV_Target4;
+};
+OceanOutput OceanPS(OceanVSOut input)
 {
+    if(OceanShore.x>0.5f)clip(input.WorldPos.z-OceanShore.y);
     float3 N = normalize(input.Normal);
     float3 V = normalize(OceanCameraPos.xyz - input.WorldPos);
     float3 L = normalize(-OceanLightDir.xyz);
 
-    // Mikro-hullám normál (FBM)
-    float time = OceanWind.w;
-    float2 uv1 = input.WorldPos.xz * 0.4f + float2( 0.02f,  0.01f) * time;
-    float2 uv2 = input.WorldPos.xz * 1.1f + float2(-0.013f, 0.023f) * time;
-    float3 microN1 = float3(WaterFBM(uv1, time, 3) - 0.5f, 1.0f,
-                            WaterFBM(uv1 + 7.3f, time, 3) - 0.5f);
-    float3 microN2 = float3(WaterFBM(uv2, time, 3) - 0.5f, 1.0f,
-                            WaterFBM(uv2 + 2.1f, time, 3) - 0.5f);
-    N = normalize(N + normalize(microN1 * 0.6f + microN2 * 0.4f) * 0.25f);
-
-    // PBR
-    float roughness  = 0.04f + input.FoamMask * 0.55f;
-    float3 F0        = float3(0.02f, 0.02f, 0.02f);
-    float3 F         = FresnelSchlick(saturate(dot(N, V)), F0);
+    // Analytic world-space capillary waves, band-limited by pixel footprint.
+    float time=OceanWind.w;
+    float2 p=input.WorldPos.xz;
+    float footprint=max(length(ddx(p)),length(ddy(p)));
+    float2 wind=OceanWind.xy;
+    wind=length(wind)>.001f?normalize(wind):float2(1,0);
+    float2 across=float2(-wind.y,wind.x);
+    float2 slope=0;
+    float variance=0;
+    [unroll] for(int i=0;i<4;i++){
+        float k=1.8f*pow(2.0f,i);
+        float2 dir=normalize(wind+across*(i%2==0?.45f:-.65f)*(1.0f+i*.35f));
+        float amp=.037f/(1.0f+i*.85f)*saturate(OceanWind.z/8.0f);
+        float visibility=1.0f-smoothstep(.35f,1.3f,k*footprint);
+        float phase=k*dot(p,dir)-sqrt(9.81f*k)*time;
+        slope+=dir*cos(phase)*amp*visibility;
+        variance+=amp*amp*(1.0f-visibility);
+    }
+    N=normalize(N+float3(-slope.x,0,-slope.y));
+    float roughness=clamp(sqrt(.075f*.075f+variance+0.12f*(dot(ddx(N),ddx(N))+dot(ddy(N),ddy(N))))+input.FoamMask*.28f,.075f,.7f);
+    float3 F0=float3(.0204f,.0204f,.0204f);
+    float3 F=FresnelSchlick(saturate(dot(N,V)),F0);
 
     // Mélyvíz szín
-    float depth      = saturate(input.WaterDepth * -0.08f + 1.0f);
+    float depth      = 1.0f-exp(-max(input.WaterDepth,0.0f)*.35f);
     float3 deepColor = OceanColor.xyz;
     float3 shallowColor = deepColor * 1.6f + float3(0.0f, 0.05f, 0.08f);
     float3 baseColor    = lerp(shallowColor, deepColor, depth);
@@ -184,9 +206,25 @@ float4 OceanPS(OceanVSOut input) : SV_Target
     float  NdotL = saturate(dot(N, L));
     float  alpha = roughness * roughness;
     float  denom = NdotH * NdotH * (alpha * alpha - 1.0f) + 1.0f;
-    float  D     = alpha * alpha / (3.14159265f * denom * denom);
+    float  D     = alpha * alpha / max(3.14159265f * denom * denom,1e-6f);
     float3 Lc    = OceanLightColor.rgb * OceanLightColor.w;
-    float3 specular = D * F * Lc * NdotL * 0.25f;
+    float NoV=max(saturate(dot(N,V)),.001f);
+    float NoL=max(NdotL,.001f);
+    float visibility=.5f/max(NoL*sqrt(NoV*NoV*(1-alpha*alpha)+alpha*alpha)+NoV*sqrt(NoL*NoL*(1-alpha*alpha)+alpha*alpha),.001f);
+    float3 specular=min(D*visibility*FresnelSchlick(saturate(dot(V,H)),F0)*Lc*NdotL,16.0f);
+
+    // Approximate the reflected atmosphere from the live sun direction. This
+    // gives the water the warm horizon and long sun glints visible in the
+    // reference shots instead of leaving it as a flat, unlit teal surface.
+    float3 reflectedRay = reflect(-V, N);
+    float  sunElevation = saturate(L.y * 1.8f + 0.05f);
+    float  skyHeight    = pow(saturate(reflectedRay.y * 0.5f + 0.5f), 0.58f);
+    float3 horizonSky   = lerp(float3(0.24f, 0.095f, 0.045f),
+                               float3(0.34f, 0.49f, 0.62f), sunElevation);
+    float3 zenithSky    = lerp(float3(0.025f, 0.055f, 0.12f),
+                               float3(0.075f, 0.20f, 0.42f), sunElevation);
+    float3 reflectedSky = lerp(horizonSky, zenithSky, skyHeight);
+    // Solar reflection is already integrated by the GGX lobe above; do not add a second sharp glint.
 
     // SSS
     float3 sss = WaterSSS(L, V, N, OceanScatter.xyz, OceanScatter.w * NdotL);
@@ -197,7 +235,7 @@ float4 OceanPS(OceanVSOut input) : SV_Target
 
     // Hab
     float foamAmount = smoothstep(0.4f, kFoamThreshold, input.FoamMask);
-    foamAmount      += OceanFoam.w * WaterFBM(input.WorldPos.xz * 2.0f, time, 2) * 0.4f;
+    foamAmount *= saturate(OceanFoam.w)*lerp(.5f,1.0f,WaterFBM(input.WorldPos.xz*.25f,time,2));
     foamAmount       = saturate(foamAmount);
     float3 foam      = OceanFoam.xyz * Lc * saturate(NdotL + 0.3f);
     diffuse          = lerp(diffuse, foam, foamAmount);
@@ -205,10 +243,18 @@ float4 OceanPS(OceanVSOut input) : SV_Target
 
     // Végeredmény
     float3 color = diffuse + specular + sss * (1.0f - foamAmount);
+    color = lerp(color, reflectedSky, saturate(F.r * 0.9f) * (1.0f - foamAmount));
 
-    // Horizon permet
+    // Golden-hour horizon aerial perspective so the ocean blends into the sunset sky.
     float dist2 = length(OceanCameraPos.xyz - input.WorldPos);
-    color += float3(0.8f, 0.9f, 1.0f) * exp(-dist2 * 0.003f) * 0.015f * (1.0f - foamAmount);
+    float fog = 1.0f - exp(-max(0.0f, dist2 - 18.0f) * 0.0085f);
+    color = lerp(color, horizonSky * 1.45f, saturate(fog) * 0.85f);
 
-    return float4(color, 1.0f);
+    OceanOutput o;
+    o.Color=float4(max(color,0),1);
+    o.Geometry=float4(N,input.ClipPos.z);
+    o.Motion=0; // animated water cannot reuse rigid-object motion
+    o.Albedo=float4(baseColor,0);
+    o.Material=float4(roughness,1,0,input.ClipPos.z);
+    return o;
 }

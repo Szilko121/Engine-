@@ -1476,7 +1476,13 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const bool ddgiActive=m_DDGI.Update(m_DX12->GetDevice(),cmd,m_DX12->GetFrameIndex(),viewId,
         traceAddress,instances,cameraPosition+cameraForward*(m_DDGI.settings.spacing*4),glm::vec4(-lightDir,0),lightColor,m_IBLIntensity,atmosphere,
         upload.buffer->GetGPUVirtualAddress(),m_Shadows.GetShadowResource());
-    if(ddgiActive){m_Pipeline.Bind(cmd);m_DDGI.Bind(cmd,viewId);}
+    if(ddgiActive){
+        m_Pipeline.Bind(cmd);m_DDGI.Bind(cmd,viewId);
+        cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kAtmosphereRootSlot,atmosphere);
+        cmd->SetGraphicsRootShaderResourceView(3,m_MaterialTexels->GetGPUVirtualAddress());
+        if(m_Pipeline.SupportsTrace)cmd->SetGraphicsRootShaderResourceView(4,traceAddress);
+        cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kSceneLightsRootSlot,upload.buffer->GetGPUVirtualAddress());
+    }
     else {
         auto fallback=m_Shadows.GetShadowSrvGpu();fallback.ptr+=m_DX12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
         cmd->SetGraphicsRootDescriptorTable(8,fallback);cmd->SetGraphicsRootShaderResourceView(9,0);
@@ -1703,12 +1709,14 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     }
     // Óceán (Gerstner + FBM hullámok, foam, SSS) – az ég után, de a tonemapping előtt
     if (m_OceanEnabled) {
-        m_OceanRenderer.Update(lastDt);
+        m_DX12->BindSceneRenderTargets(true);
+        m_OceanRenderer.SetTime(m_TotalTime); // shared simulation clock, not one increment per viewport
         m_OceanRenderer.Render(cmd, viewProj, cameraPosition,
             pages[pageIndex].buffer->GetGPUVirtualAddress() + cursor,
             m_SceneSunDir, m_SceneSunColor,
             glm::length(glm::vec3(lightColor)) > 0.0f ? lightColor.w : 3.5f,
             m_DX12->GetFrameIndex(), viewId);
+        m_DX12->BindSceneRenderTargets();
     }
     // ===========================================
     endGpu(auxiliaryTiming);

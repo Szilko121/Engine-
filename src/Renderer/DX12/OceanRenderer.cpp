@@ -34,7 +34,7 @@ bool OceanRenderer::CreateOwnRootSignature(ID3D12Device* device)
     params[0].Descriptor.RegisterSpace  = 1;
     params[0].ShaderVisibility          = D3D12_SHADER_VISIBILITY_ALL;
 
-    // slot 1: 32-bit push constants (8 float = viewProj + offset)
+    // Legacy unused slot; root signature retained for compatibility.
     // Egyszerűsített: csak a snap offset (vec4: cx, cz, 0, 0)
     params[1].ParameterType       = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
     params[1].Constants           = { 1, 0, 4 }; // register b1, space1, 4 floats
@@ -117,12 +117,15 @@ bool OceanRenderer::Init(DX12Context& /*ctx*/, ID3D12Device* device,
     psoDesc.RasterizerState.FrontCounterClockwise = TRUE;
     psoDesc.BlendState        = DefaultBlend();
     psoDesc.BlendState.IndependentBlendEnable=TRUE;
-    psoDesc.BlendState.RenderTarget[1].RenderTargetWriteMask=0;
+    // All five MRTs are written; never leave the submerged opaque surface's history behind.
     psoDesc.DepthStencilState = DefaultDepthStencil();
     psoDesc.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
     psoDesc.SampleMask        = UINT_MAX;
     psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-    psoDesc.NumRenderTargets  = 2;
+    psoDesc.NumRenderTargets  = 5;
+    psoDesc.RTVFormats[2]     = DX12Context::SceneColorFormat;
+    psoDesc.RTVFormats[3]     = DX12Context::SceneColorFormat;
+    psoDesc.RTVFormats[4]     = DXGI_FORMAT_R32G32B32A32_FLOAT;
     psoDesc.RTVFormats[0]     = DX12Context::SceneColorFormat;
     psoDesc.RTVFormats[1]     = DXGI_FORMAT_R32G32B32A32_FLOAT;
     psoDesc.DSVFormat         = DXGI_FORMAT_D32_FLOAT;
@@ -263,7 +266,7 @@ void OceanRenderer::Render(ID3D12GraphicsCommandList* cmd,
             glm::vec2 direction=Settings.Waves[i].Direction;
             float length=glm::length(direction);
             glm::vec2 d=length>0.0001f ? direction/length : glm::vec2(1,0);
-            cb.WaveDir[i] = glm::vec4(d.x, d.y, std::max(0.0f,Settings.Waves[i].Amplitude),
+            cb.WaveDir[i] = glm::vec4(d.x, d.y, std::max(0.0f,Settings.Waves[i].Amplitude)*std::max(0.0f,Settings.WaveAmplitudeScale),
                                        std::max(0.1f,Settings.Waves[i].Wavelength));
         }
         cb.OceanViewProj   = viewProj; // HLSL row-major
@@ -271,6 +274,7 @@ void OceanRenderer::Render(ID3D12GraphicsCommandList* cmd,
         cb.OceanLightDir   = glm::vec4(lightDir,  0.0f);
         cb.OceanLightColor = glm::vec4(lightColor, lightIntensity);
         cb.OceanSnapOffset = glm::vec4(cx, cz, Settings.SeaLevel, 0.0f);
+        cb.OceanShore = glm::vec4(Settings.ShorelineEnabled?1.0f:0.0f,Settings.ShorelineZ,m_TileSize,0.0f);
         *constants.mapped = cb;
     }
 

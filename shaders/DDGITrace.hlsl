@@ -100,7 +100,9 @@ void TraceDDGI(uint3 tid:SV_DispatchThreadID)
         float cosine=saturate(dot(normal,l));
         if(attenuation*cosine>0&&!DDGIShadow(offset,l,max(0.006f,d-0.02f)))incident+=DDGILinear(color.rgb)*(attenuation*cosine);
     }
-    float3 indirect=DDGIGetVolumeIrradiance(hit,DDGIGetSurfaceBias(normal,direction,volume),normal,volume,SzDDGIResources());
+    float weight=DDGIGetVolumeBlendWeight(hit,volume);
+    float3 indirect=0;
+    if(weight>0)indirect=max(0,DDGIGetVolumeIrradiance(hit,DDGIGetSurfaceBias(normal,direction,volume),normal,volume,SzDDGIResources()))*weight;
     float3 radiance=mat.emission.rgb+min(mat.albedo.rgb,0.95f)*(incident+indirect)/3.14159265359f;
     DDGIStoreProbeRayFrontfaceHit(DDGIRays,output,volume,radiance,distance);
 }

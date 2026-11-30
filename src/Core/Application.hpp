@@ -52,6 +52,9 @@ public:
             m_ExposureEV=0.10f;
         }
         m_OceanEnabled=enabled; m_CityEnabled=enabled; m_ParticlesEnabled=enabled;
+        m_OceanRenderer.Settings.ShorelineEnabled=false;
+        m_OceanRenderer.Settings.WaveAmplitudeScale=1.0f;
+        m_OceanRenderer.Settings.SeaLevel=-3.0f;
         m_VegetationEnabled=false; m_TerrainEnabled=false;
     }
     void SetPalmShowcaseMode(bool enabled) {
@@ -62,11 +65,15 @@ public:
         m_ExposureEV=0.05f;
         m_Headlights=true;
         m_Bloom=true;
-        m_MotionBlur=true;
+        m_MotionBlur=false; // editor preview: avoid smearing unstable surface history
         m_EnableTracing=true;
         // Use the Gerstner-wave coastal ocean behind the seawall and atmospheric particles.
         m_OceanEnabled=true;
-        m_OceanRenderer.Settings.SeaLevel = -0.34f;
+        auto& ocean=m_OceanRenderer.Settings;
+        ocean.SeaLevel = -1.15f;
+        ocean.ShorelineEnabled=true;
+        ocean.ShorelineZ=14.1f;
+        ocean.WaveAmplitudeScale=.25f;
         m_OceanRenderer.Settings.DeepWaterColor = { 0.012f, 0.045f, 0.085f };
         m_OceanRenderer.Settings.ScatterColor = { 0.03f, 0.14f, 0.17f };
         m_OceanRenderer.Settings.WindSpeed = 3.8f;
@@ -110,7 +117,7 @@ public:
     void SetEditorIBL(float intensity,float rotation) { m_IBLIntensity=glm::max(intensity,0.0f); m_IBLRotation=glm::radians(rotation); }
     void SetEditorDDGI(bool enabled,float spacing,float intensity,float hysteresis,bool relocation,bool classification,int rays=128,int debug=0) {
         rays=DX12DDGI::NormalizeRays(rays);
-        if(m_DDGI.settings.enabled!=enabled||m_DDGI.settings.relocation!=relocation||m_DDGI.settings.classification!=classification||m_DDGI.settings.rays!=rays)m_DDGI.Reset();
+        // Per-view history is validated by DX12DDGI::Update, not by the last camera's settings.
         m_DDGI.settings={enabled,spacing,hysteresis,intensity,relocation,classification,rays,debug};
     }
     const std::string& DDGIStatus() const { return m_DDGI.Status(); }

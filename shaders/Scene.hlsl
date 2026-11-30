@@ -1571,7 +1571,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             CloudNoise(input.WorldPos.xz * 4.3f));
         const float carSky = WaterSkyVisibility(input.WorldPos, float3(0,1,0));
         localPool *= lerp(0.10f, 1.0f, carSky);
-        float damp = wetness * max(referenceLot ? localPool : 0, smoothstep(0.59f, 0.77f, puddleShape + 0.095f * (CloudNoise(input.WorldPos.xz * 17.0f) - 0.5f)));
+        float damp = wetness * max(referenceLot ? localPool : 0, smoothstep(0.59f, 0.77f, puddleShape + 0.095f * (CloudNoise(input.WorldPos.xz * 17.0f) - 0.5f) * (1.0f-smoothstep(.25f,1.0f,max(length(worldDx.xz),length(worldDy.xz))*17.0f))));
         {
             float aggregate = SampleMaterial(asphaltUV, 256u, 786432u, false).r;
             float exposed = (aggregate - 0.5f) * (1 - smoothstep(0.006f,0.035f,footprint));
@@ -1614,7 +1614,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         }
         float mappedRoughness = customAsphalt ? roughness : SampleMaterial(asphaltUV, 256u, 786432u, false).r;
         float dryRoughness = customAsphalt ? roughness : clamp(roughness + (mappedRoughness - 0.5f) * 0.42f * fine, 0.58f, 1.0f);
-        roughness = lerp(dryRoughness, 0.14f, damp);
+        roughness = lerp(dryRoughness, 0.22f, damp);
         if (!customAsphalt) {
             float3 mappedNormal = SampleMaterial(asphaltUV, 256u, 524288u, false) * 2.0f - 1.0f;
             n = normalize(n + float3(mappedNormal.x, 0, mappedNormal.y) * (0.42f * fine * saturate(n.y) * (1.0f - puddleReflection)));
@@ -1731,7 +1731,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float3 tangent=normalize(cross(reflection,abs(reflection.y)<0.9f ? float3(0,1,0) : float3(1,0,0)));
         float3 bitangent=cross(reflection,tangent);
         float cone=Finish.y>0.1f ? Finish.z*Finish.z : roughness*roughness;
-        cone=clamp(cone,0.004f,0.18f);
+        cone=clamp(max(cone,sqrt(specVariance)),0.012f,0.22f);
         int taps=RenderOptions.y<0.5f ? 1 : RenderOptions.y<1.5f ? 4 : 8;
         float3 fill=physicalAtmosphere ? SzAtmoDiffuse(n)*radiance*EnvironmentControls.y :
             panorama ? DaylightIrradiance(n,panorama,Corrosion.y>0.5f) : sky*skyScale;

@@ -47,7 +47,7 @@ struct DX12DDGI::Impl {
         std::array<ComPtr<ID3D12Resource>,DX12Context::FrameCount> materials;
         std::array<std::vector<ComPtr<ID3D12Resource>>,DX12Context::FrameCount> meshLifetime;
         UINT stride=0;unsigned revision=~0u,updates=0;
-        bool ready=false,gather=false;
+        bool ready=false,gather=false,lastRelocation=true,lastClassification=true;
         float spacing=0;glm::vec3 center{};
         ~View(){volume.Destroy();}
         D3D12_CPU_DESCRIPTOR_HANDLE CPU(UINT i)const{auto h=heap->GetCPUDescriptorHandleForHeapStart();h.ptr+=SIZE_T(i)*stride;return h;}
@@ -147,7 +147,7 @@ bool DX12DDGI::Update(ID3D12Device* d,ID3D12GraphicsCommandList* cmd,UINT frame,
     const std::vector<TraceInstance>& instances,glm::vec3 center,glm::vec4 sun,glm::vec4 sunColor,float skyIntensity,
     UINT64 atmosphere,UINT64 lights,ID3D12Resource* shadow)
 {
-    if(!settings.enabled||!tlas){status=settings.enabled?"DXR unavailable or empty scene":"Disabled";return false;}
+    if(!settings.enabled||!tlas){for(auto& [key,v]:impl->views)if((key>>32)==view)v->revision=~0u;status=settings.enabled?"DXR unavailable or empty scene":"Disabled";return false;}
     if(instances.size()>MeshDescriptors/3){status="DDGI instance descriptor limit exceeded";return false;}
     const int rays=NormalizeRays(settings.rays);
     impl->Initialize(d,rays);
@@ -155,7 +155,8 @@ bool DX12DDGI::Update(ID3D12Device* d,ID3D12GraphicsCommandList* cmd,UINT frame,
     if(!v.ready)impl->Create(d,v,shadow,rays);
     const float spacing=std::clamp(settings.spacing,.25f,20.0f);
     // SDK scrolling preserves overlapping probes and clears only newly exposed planes.
-    const bool move=v.revision!=revision||v.spacing!=spacing;
+    const bool move=v.revision!=revision||v.spacing!=spacing||v.lastRelocation!=settings.relocation||v.lastClassification!=settings.classification;
+    v.lastRelocation=settings.relocation;v.lastClassification=settings.classification;
     if(move){
         v.center=glm::floor(center/spacing)*spacing;v.spacing=spacing;v.revision=revision;v.updates=0;
         v.volume.SetOrigin({v.center.x,v.center.y,v.center.z});v.volume.SetProbeSpacing({spacing,spacing,spacing});
@@ -164,7 +165,7 @@ bool DX12DDGI::Update(ID3D12Device* d,ID3D12GraphicsCommandList* cmd,UINT frame,
     }
     v.volume.SetProbeRelocationEnabled(settings.relocation);v.volume.SetProbeClassificationEnabled(settings.classification);
     v.volume.SetScrollAnchor({center.x,center.y,center.z});
-    v.volume.SetProbeHysteresis(v.updates<2?0.0f:std::clamp(settings.hysteresis,0.0f,.99f));v.volume.Update();
+    v.volume.SetProbeHysteresis(v.updates==0?0.0f:std::clamp(settings.hysteresis,0.0f,.99f));v.volume.Update();
     const auto packed=v.volume.GetDescGPUPacked();Upload(v.upload.Get(),&packed,sizeof(packed),frame*256);
     Barrier(cmd,v.constants.Get(),D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_COPY_DEST);
     cmd->CopyBufferRegion(v.constants.Get(),0,v.upload.Get(),frame*256,sizeof(packed));

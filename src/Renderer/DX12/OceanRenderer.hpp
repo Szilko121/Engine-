@@ -33,6 +33,9 @@ struct OceanSettings
     float     WindSpeed        = 7.0f;
     float     Time             = 0.0f;
     float     SeaLevel         = -3.0f;
+    float     WaveAmplitudeScale = 1.0f;
+    bool      ShorelineEnabled = false;
+    float     ShorelineZ = 14.1f;
 
     // 8 Gerstner hullám
     std::array<OceanWave, 8> Waves;
@@ -57,6 +60,7 @@ struct OceanCB
     glm::vec4 OceanLightDir;
     glm::vec4 OceanLightColor;
     glm::vec4 OceanSnapOffset;
+    glm::vec4 OceanShore; // enabled, shoreline Z, geometry grid size, reserved
 };
 
 class OceanRenderer
@@ -73,6 +77,7 @@ public:
 
     // Frissíti a hullám CPU animációt és feltölti a GPU-ra
     void Update(float deltaTime);
+    void SetTime(float seconds) { Settings.Time=seconds; }
 
     // Rendereli az óceánt az aktuális frame-be
     void Render(ID3D12GraphicsCommandList* cmd,
