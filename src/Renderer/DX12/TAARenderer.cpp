@@ -20,7 +20,7 @@ namespace MyEngine
 namespace
 {
 constexpr DXGI_FORMAT kHistoryFormat = DXGI_FORMAT_R16G16B16A16_FLOAT;
-constexpr UINT kSrvSlotCount = 6; // history x2, color, 1x motion, MS motion, MS geometry
+constexpr UINT kSrvSlotCount = 7; // history x2, color, 1x motion, MS motion, MS geometry, 1x geometry
 }
 
 // ---- Init ------------------------------------------------------------------
@@ -48,7 +48,7 @@ bool TAARenderer::CreateRootSignature(ID3D12Device* device)
 {
     // Two ranges share one table: slot 0 -> t0 (scene colour), slot 1 -> t2
     // (motion). The gap keeps the register numbers identical to the scene shader.
-    D3D12_DESCRIPTOR_RANGE sceneRanges[2]{};
+    D3D12_DESCRIPTOR_RANGE sceneRanges[3]{};
     sceneRanges[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
     sceneRanges[0].NumDescriptors = 1;
     sceneRanges[0].BaseShaderRegister = 0;
@@ -57,6 +57,10 @@ bool TAARenderer::CreateRootSignature(ID3D12Device* device)
     sceneRanges[1].NumDescriptors = 3;
     sceneRanges[1].BaseShaderRegister = 2;
     sceneRanges[1].OffsetInDescriptorsFromTableStart = 1;
+    sceneRanges[2].RangeType=D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+    sceneRanges[2].NumDescriptors=1;
+    sceneRanges[2].BaseShaderRegister=6;
+    sceneRanges[2].OffsetInDescriptorsFromTableStart=4;
 
     D3D12_DESCRIPTOR_RANGE historyRange{};
     historyRange.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
@@ -66,11 +70,11 @@ bool TAARenderer::CreateRootSignature(ID3D12Device* device)
 
     D3D12_ROOT_PARAMETER params[3]{};
     params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-    params[0].Constants = {0,0,16};
+    params[0].Constants = {0,0,20};
     params[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
     params[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-    params[1].DescriptorTable.NumDescriptorRanges = 2;
+    params[1].DescriptorTable.NumDescriptorRanges = 3;
     params[1].DescriptorTable.pDescriptorRanges = sceneRanges;
     params[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
@@ -216,6 +220,7 @@ bool TAARenderer::CreateTargets(ID3D12Device* device, UINT width, UINT height)
     createSrv(ms?nullptr:m_Scene[1].Get(),kHistoryFormat,false);
     createSrv(ms?m_Scene[1].Get():nullptr,kHistoryFormat,true);
     createSrv(ms?m_Scene[2].Get():nullptr,DXGI_FORMAT_R32G32B32A32_FLOAT,true);
+    createSrv(ms?nullptr:m_Scene[2].Get(),DXGI_FORMAT_R32G32B32A32_FLOAT,false);
     m_RtvHeap->SetName(L"TAA history RTV");
     m_SrvHeap->SetName(L"TAA immutable scene/history SRV");
     for(UINT i=0;i<2;++i)m_History[i]->SetName(i?L"TAA history B":L"TAA history A");
@@ -224,7 +229,7 @@ bool TAARenderer::CreateTargets(ID3D12Device* device, UINT width, UINT height)
 
 // ---- Render ----------------------------------------------------------------
 bool TAARenderer::Render(ID3D12GraphicsCommandList* cmd,const glm::vec2& sceneOrigin,
-                         const glm::vec2& sceneSize,bool reset,float blendFloor)
+                         const glm::vec2& sceneSize,bool reset,bool stationaryView,float blendFloor)
 {
     if(!m_Initialized||!cmd||sceneSize.x<1||sceneSize.y<1||
        sceneOrigin.x<0||sceneOrigin.y<0||sceneOrigin.x+sceneSize.x>m_Width||
@@ -236,6 +241,7 @@ bool TAARenderer::Render(ID3D12GraphicsCommandList* cmd,const glm::vec2& sceneOr
     constants.params={std::clamp(blendFloor,.01f,1.f),hardReset?1.f:0.f,64.f,
         m_Scene[1]->GetDesc().SampleDesc.Count>1?1.f:0.f};
     constants.viewportBounds={sceneOrigin.x,sceneOrigin.y,sceneOrigin.x+sceneSize.x,sceneOrigin.y+sceneSize.y};
+    constants.historyControls={stationaryView?1.0f:0.0f,0,0,0};
     const UINT write = m_Write;
     const UINT read = m_Write ^ 1u;
 
@@ -263,7 +269,7 @@ bool TAARenderer::Render(ID3D12GraphicsCommandList* cmd,const glm::vec2& sceneOr
     cmd->SetGraphicsRootSignature(m_RootSignature.Get());
     cmd->SetPipelineState(m_Pipeline.Get());
     // Root constants are recorded in the command list, not overwritten by the CPU.
-    cmd->SetGraphicsRoot32BitConstants(0,16,&constants,0);
+    cmd->SetGraphicsRoot32BitConstants(0,20,&constants,0);
 
     auto sceneTable = m_SrvHeap->GetGPUDescriptorHandleForHeapStart();
     sceneTable.ptr += kSceneColorSlot * m_SrvStride;

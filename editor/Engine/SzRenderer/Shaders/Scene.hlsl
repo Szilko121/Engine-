@@ -762,6 +762,7 @@ float4 TraceGlossySurface(float2 pixel, bool multisampled)
     if (reflectionWeight < 0.025f || surface.w >= 1.0f) return 0;
     float3 world = WorldFromDepth(pixel, surface.w);
     float3 normal = normalize(surface.xyz);
+    if(!all(isfinite(normal))||!all(isfinite(world)))return 0;
     float3 incident = normalize(world - DisplayCamera.xyz);
     float3 ray = reflect(incident, normal);
     float3 origin = world + normal * 0.020f;
@@ -814,7 +815,11 @@ float4 TraceGlossySurface(float2 pixel, bool multisampled)
                 total++;
             }
         }
-        return float4(reflected/total, reflectionWeight * fresnel * confidence);
+        // Fade mixed-coverage hits and near-threshold intersections instead of
+        // allowing a single MSAA sample to create an isolated bright dot.
+        confidence*=GeometryCoverage(samplePixel,multisampled,hit);
+        confidence*=smoothstep(.05f,.25f,dot(normalize(hit.xyz),-ray));
+        return float4(reflected/total, reflectionWeight * fresnel * saturate(confidence));
     }
     return 0;
 }
@@ -913,7 +918,7 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
         // including wet pavement. Identify the low-roughness dielectric film.
         const SurfaceSample ss=ReadSurface(int2(input.position.xy),multisampled);
         const bool wetFilm=ss.material.w<1 && ss.albedo.w<.1f && ss.material.z<.1f && ss.material.x<.4f;
-        float ssrStrength=DisplayStyle()>2.5f?(wetFilm?.85f:.25f):1.0f;
+        float ssrStrength=DisplayStyle()>2.5f?(wetFilm?.65f:.20f):.85f;
         hdr=lerp(hdr,reflection.rgb,reflection.a*coverageConfidence*ssrStrength);
     }
     if(DisplayEffects.x>0) {
@@ -1773,7 +1778,10 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         waterSky=lerp(waterSky*skyVis,localReflection,saturate(localWeight*.6f));
         // Two dielectric interfaces: attenuate the substrate, then add water
         // reflection and direct sun specular. No arbitrary blue surface tint.
-        float3 waterSun=FilamentSurfaceLobe(waterNormal,v,l,0.0f.xxx,0.0204f.xxx,.045f,LightDir.w)*directLight;
+        float3 waterReflected=reflect(-v,waterNormal);
+        float3 wrDx=ddx(waterReflected),wrDy=ddy(waterReflected);
+        float waterRoughness=sqrt(saturate(.065f*.065f+min(.08f,.10f*(dot(wrDx,wrDx)+dot(wrDy,wrDy)))));
+        float3 waterSun=FilamentSurfaceLobe(waterNormal,v,l,0.0f.xxx,0.0204f.xxx,waterRoughness,LightDir.w)*directLight;
         float3 substrate=(direct+transmitted+packedPbr.r*diffuseFill)*(1-waterFresnel)*.78f;
         linearColor=lerp(linearColor,substrate+waterSky*waterFresnel+waterSun,puddleReflection);
     }
@@ -1834,7 +1842,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float metalGloss = metallic * (1.0f-smoothstep(0.25f,0.65f,roughness));
     float reflectivity = max(max(polish,metalGloss)*(1-localWeight),puddleReflection);
     if(giDebug!=0)reflectivity=0;
-    float rayRoughness = puddleReflection > polish && puddleReflection > metalGloss ? 0.045f :
+    float rayRoughness = puddleReflection > polish && puddleReflection > metalGloss ? max(.065f,roughness*.5f) :
         polish >= metalGloss ? coatRoughness : roughness;
     uint packed = reflectivity > 0 ? ((uint)round(saturate(rayRoughness)*63) << 8u) |
         (uint)round(saturate(reflectivity)*255) : 0u;
@@ -1844,7 +1852,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     output.Motion=0;
     if(input.OldClip.w>0.00001f && input.CurrentClip.w>0.00001f){
         const float2 delta=(input.OldClip.xy/input.OldClip.w-input.CurrentClip.xy/input.CurrentClip.w)*float2(.5f,-.5f);
-        if(all(isfinite(delta)) && all(abs(delta)<=2.0f))output.Motion=float4(delta,1,0);
+        const float previousDepth=input.OldClip.z/input.OldClip.w;
+        if(all(isfinite(delta)) && all(abs(delta)<=2.0f) && isfinite(previousDepth) && previousDepth>=0 && previousDepth<=1)
+            output.Motion=float4(delta,1,sqrt(saturate(1.0f-previousDepth)));
     }
     return output;
 }

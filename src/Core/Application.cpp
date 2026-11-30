@@ -1431,14 +1431,14 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     cmd->RSSetScissorRects(1, &m_SceneRect);
     m_DX12->BindSceneSkyTarget();
     auto& history=m_viewHistory[viewId];
-    glm::vec2 jitterPixels{0.0f}, previousJitterPixels{0.0f};
-    if (m_TAAEnabled) {
-        jitterPixels = TemporalJitter(history.jitterIndex);
-        previousJitterPixels = history.jitterIndex ? TemporalJitter(history.jitterIndex - 1u) : jitterPixels;
-        ++history.jitterIndex;
-    }
+    // At 2/4/8x MSAA use the stable hardware sample pattern. The current
+    // post AO/SSR still runs after TAA, so jittering its input reintroduces
+    // noise. 1x retains a reduced temporal subpixel pattern.
+    const bool jitterEnabled=m_TAAEnabled&&sceneSamples==1&&!m_ComparisonFreeze;
+    glm::vec2 jitterPixels{0.0f};
+    if(jitterEnabled){jitterPixels=TemporalJitter(history.jitterIndex)*.65f;++history.jitterIndex;}
     auto cameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * cameraViewMatrix;
-    if (m_TAAEnabled)
+    if (jitterEnabled)
         cameraClip = JitterProjection(cameraClip,
             {2.0f * jitterPixels.x / width, 2.0f * jitterPixels.y / height});
     const auto viewProj = glm::transpose(cameraClip);
@@ -1448,6 +1448,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const bool historyValid=history.valid && Temporal::CanReuse(history.stamp,historyStamp,
         std::chrono::duration<double>(historyTime-history.time).count(),
         glm::length(cameraPosition-history.position),glm::dot(cameraForward,history.forward));
+    const bool stationaryView=historyValid&&glm::length(cameraPosition-history.position)<.0001f&&
+        glm::dot(cameraForward,history.forward)>.999999f;
     std::unordered_map<std::uint64_t,MotionObject> nextObjects;
     const float atmosphereAltitude = m_Scene.GetAtmosphereAltitudeKm();
     const float environment = !physicalSky && m_SkyMode == 3
@@ -1602,7 +1604,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         };
         // TemporalControls lives at the END of FrameCB, not the next aggregate
         // field (Foliage). Do not corrupt alpha testing or leaf transmission.
-        constants.TemporalControls={float(history.jitterIndex % TemporalJitterSamples),m_TAAEnabled?1.f:0.f,0,0};
+        constants.TemporalControls={float(history.jitterIndex % TemporalJitterSamples),jitterEnabled?1.f:0.f,0,0};
 
         if(entity.RenderId){
             const MotionObject state{model,entity.EditorMesh,entity.Geometry,entity.HiddenCarParts};
@@ -1802,7 +1804,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             if (taa.Init(m_DX12->GetDevice(),static_cast<UINT>(desc.Width),static_cast<UINT>(desc.Height),
                          m_DX12->GetFrameIndex(),sceneOutput,m_DX12->GetSceneMotion(),m_DX12->GetSceneGeometry()) &&
                 taa.Render(cmd,{static_cast<float>(m_SceneRect.left),static_cast<float>(m_SceneRect.top)},
-                    {width,height},!historyValid)) {
+                    {width,height},!historyValid,stationaryView,sceneSamples>1?.055f:.08f)) {
                 m_DX12->CopyIntoSceneOutput(taa.Output());
             }
         }

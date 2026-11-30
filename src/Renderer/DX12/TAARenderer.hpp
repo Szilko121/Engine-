@@ -14,7 +14,7 @@ public:
     UINT Width()const{return m_Width;}
     UINT Height()const{return m_Height;}
     bool Render(ID3D12GraphicsCommandList* cmd,const glm::vec2& sceneOrigin,
-                const glm::vec2& sceneSize,bool reset,float blendFloor=.08f);
+                const glm::vec2& sceneSize,bool reset,bool stationaryView,float blendFloor=.08f);
     // Render leaves the output in RT state; CopyIntoSceneOutput returns it to PS SRV.
     ID3D12Resource* Output()const{return m_History[m_LastWritten].Get();}
     void RequestReset(){m_ResetFrames=2;m_Write=0;}
@@ -24,8 +24,8 @@ private:
     bool CreateTargets(ID3D12Device* device,UINT width,UINT height);
     void ReleaseTargets();
     void RetireTargets(UINT frame);
-    struct Constants{glm::vec4 sceneRect{},textureSize{},params{},viewportBounds{};};
-    static_assert(sizeof(Constants)==64);
+    struct Constants{glm::vec4 sceneRect{},textureSize{},params{},viewportBounds{},historyControls{};};
+    static_assert(sizeof(Constants)==80);
     ComPtr<ID3D12Device> m_Device;
     ComPtr<ID3D12RootSignature> m_RootSignature;
     ComPtr<ID3D12PipelineState> m_Pipeline;
