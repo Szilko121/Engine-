@@ -6,6 +6,7 @@
 #include <iostream>
 #include <cstring>
 #include <utility>
+#include <cmath>
 
 namespace MyEngine
 {

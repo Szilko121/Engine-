@@ -136,29 +136,44 @@ MeshData Hedge() {
     MeshData m;
     std::mt19937 rng(78123);
     std::uniform_real_distribution<float> unit(0.0f,1.0f);
-    constexpr int clusters=180, sides=9, rings=5;
-    for (int cluster=0; cluster<clusters; ++cluster) {
-        const float x=-4.9f+9.8f*unit(rng);
-        const float y=0.28f+1.35f*unit(rng);
-        const float z=-0.28f+0.56f*unit(rng);
-        const float rx=0.12f+0.24f*unit(rng), ry=0.13f+0.22f*unit(rng), rz=0.12f+0.25f*unit(rng);
-        const float phase=2*kPi*unit(rng);
-        const u32 base=static_cast<u32>(m.vertices.size());
-        for(int ring=0;ring<=rings;++ring) {
-            const float v=static_cast<float>(ring)/rings, lat=(v-0.5f)*kPi;
-            for(int side=0;side<=sides;++side) {
-                const float u=static_cast<float>(side)/sides, lon=2*kPi*u+phase;
-                const Vec3 n{std::cos(lat)*std::cos(lon),std::sin(lat),std::cos(lat)*std::sin(lon)};
-                const Vec3 p{x+n.x*rx,y+n.y*ry,z+n.z*rz};
-                m.vertices.push_back({p.x,p.y,p.z,n.x,n.y,n.z,u,v});
-            }
-        }
-        for(int ring=0;ring<rings;++ring) for(int side=0;side<sides;++side) {
-            const u32 a=base+ring*(sides+1)+side,b=a+sides+1;
-            m.indices.insert(m.indices.end(),{a,b,a+1,a+1,b,b+1});
+    // Dense broadleaf foliage made of curved, individual leaf surfaces.
+    // 180 clusters x 28 leaves x 6 triangles: 30,240 triangles, instancable.
+    // Unlike the previous ellipsoid clusters, silhouettes have real leaf tips.
+    constexpr int clusters=180, leaves=28;
+    m.vertices.reserve(clusters*leaves*18);
+    m.indices.reserve(clusters*leaves*18);
+    for(int cluster=0;cluster<clusters;++cluster){
+        const float x=-4.85f+9.7f*unit(rng);
+        const float y=.20f+1.35f*unit(rng);
+        const float z=-.34f+.68f*unit(rng);
+        const Vec3 center{x,y,z};
+        const float radius=.14f+.20f*unit(rng);
+        for(int k=0;k<leaves;++k){
+            const float angle=2.39996323f*k+2*kPi*unit(rng);
+            const float h=-.45f+1.3f*unit(rng);
+            const Vec3 outward=Normalize(Vec3{std::cos(angle),h,std::sin(angle)});
+            const Vec3 side=Normalize(Cross(Vec3{0,1,0},outward));
+            const Vec3 normal=Normalize(Cross(outward,side));
+            const float length=.12f+.16f*unit(rng);
+            const float width=length*(.20f+.15f*unit(rng));
+            const Vec3 base=center+outward*(radius*(.18f+.65f*unit(rng)));
+            const Vec3 tip=base+outward*length+normal*(length*.05f);
+            const Vec3 vein=base+outward*(length*.52f)+normal*(length*.12f);
+            const Vec3 l1=base+outward*(length*.28f)+side*(width*.70f);
+            const Vec3 l2=base+outward*(length*.65f)+side*(width*.88f);
+            const Vec3 r1=base+outward*(length*.28f)-side*(width*.70f);
+            const Vec3 r2=base+outward*(length*.65f)-side*(width*.88f);
+            // Material is double-sided. Normals follow the curved leaf, with
+            // a raised central vein and a pointed silhouette.
+            AddTriangle(m,base,l1,vein,{.5f,0},{.08f,.28f},{.5f,.52f});
+            AddTriangle(m,l1,l2,vein,{.08f,.28f},{.02f,.65f},{.5f,.52f});
+            AddTriangle(m,l2,tip,vein,{.02f,.65f},{.5f,1},{.5f,.52f});
+            AddTriangle(m,tip,r2,vein,{.5f,1},{.98f,.65f},{.5f,.52f});
+            AddTriangle(m,r2,r1,vein,{.98f,.65f},{.92f,.28f},{.5f,.52f});
+            AddTriangle(m,r1,base,vein,{.92f,.28f},{.5f,0},{.5f,.52f});
         }
     }
-    Finish(m); return m;
+    Finish(m);return m;
 }
 }
 

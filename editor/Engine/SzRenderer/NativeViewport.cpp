@@ -475,8 +475,7 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
         crown->GetTransform().localEuler.y=palm.yaw;
     }
 
-    // Repeated low-poly leaf clusters make a continuous hedge, with the
-    // individual lobes breaking up the otherwise hard silhouette.
+    // Individual curved leaves form a continuous coastal hedge.
     for (int i=0;i<9;++i) {
         const float x=-32.0f+i*8.0f;
         addMesh("Coastal Hedge "+std::to_string(i+1),BuiltinMesh::Hedge,
