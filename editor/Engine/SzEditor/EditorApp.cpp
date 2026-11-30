@@ -446,8 +446,8 @@ void EditorApp::Frame(const fs::path& capture) {
             if(!captureTexture)throw std::runtime_error("No scene viewport available for capture");
             if(captureTexture->Format()!=DXGI_FORMAT_R8G8B8A8_UNORM)throw std::runtime_error("Unexpected viewport capture format");
         }
-        auto* back = captureTexture?captureTexture->Resource():m_swap->BackBuffer();
-        const auto backDesc = back->GetDesc();
+        auto* captureResource = captureTexture?captureTexture->Resource():m_swap->BackBuffer();
+        const auto backDesc = captureResource->GetDesc();
         UINT64 bytes=0;
         m_device->Get()->GetCopyableFootprints(&backDesc,0,1,0,&layout,nullptr,nullptr,&bytes);
         D3D12_HEAP_PROPERTIES heap{};
@@ -464,7 +464,7 @@ void EditorApp::Frame(const fs::path& capture) {
         if(captureTexture)captureTexture->Transition(cmd,D3D12_RESOURCE_STATE_COPY_SOURCE);
         else m_swap->Transition(cmd,D3D12_RESOURCE_STATE_COPY_SOURCE);
         D3D12_TEXTURE_COPY_LOCATION from{};
-        from.pResource=back;
+        from.pResource=captureResource;
         from.Type=D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
         D3D12_TEXTURE_COPY_LOCATION to{};
         to.pResource=readback.Get();

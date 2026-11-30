@@ -24,7 +24,7 @@ function Capture([string]$label,[int]$samples,[int]$frames,[string]$flags){
     if($p.ExitCode -ne 0 -or !(Test-Path -LiteralPath $image)){throw "$label failed; inspect $log"}
     $output=(Get-Content -LiteralPath $log -Raw)+"`n"+(Get-Content -LiteralPath $err -Raw)
     if($output -notmatch '\[DX12 validation\]\s+0\s+errors?' -or $output -match '(?im)\[ERROR\]|\[DX12 validation\]\s+[1-9][0-9]*\s+errors?'){throw "$label GPU validation failed"}
-    if($samples -eq 8 -and $output -notmatch '\[MSAA\] Requested 8x, active 8x'){throw "$label: actual 8x MSAA was not confirmed"}
+    if($samples -eq 8 -and $output -notmatch '\[MSAA\] Requested 8x, active 8x'){throw "${label}: actual 8x MSAA was not confirmed"}
     Write-Host "$label passed"
 }
 foreach($samples in 1,2,4,8){
