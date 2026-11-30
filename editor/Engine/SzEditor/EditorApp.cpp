@@ -730,6 +730,10 @@ void EditorApp::MainMenu() {
             m_renderer->PopulateBMW(*m_ctx.scene);
             m_sceneView->UseBMWCamera();
         });
+        if (ImGui::MenuItem("BMW Sunset Reference",nullptr,false,c.hasProject)) Guard([this] {
+            const auto path=m_ctx.assets.AbsPath("Assets/Scenes/BMW 2002 - Sunset Reference.szscene");
+            if(OpenSceneFile(path))m_hierarchyPanel->ExpandBMWPartsOnce();
+        });
         if (ImGui::MenuItem("BMW Palm Showcase Demo")) Guard([this] {
             const auto existing=m_ctx.assets.AbsPath("Assets/Scenes/BMW 2002 - Palm Showcase.szscene");
             if(fs::exists(existing)){if(OpenSceneFile(existing))m_hierarchyPanel->ExpandBMWPartsOnce();return;}
@@ -1193,6 +1197,7 @@ bool EditorApp::OpenSceneFile(const fs::path& abs) {
     m_ctx.scene = std::move(tmp); m_ctx.scenePath = abs;
     if (m_sceneView && m_ctx.scene->name == "GTA VI - Leonida Demo") m_sceneView->UseGTACamera();
     else if (m_sceneView && m_ctx.scene->name == "GraphicsFeaturesDemo") m_sceneView->UseGraphicsCamera();
+    else if (m_sceneView && m_ctx.scene->name == "BMW 2002 - Sunset Reference") m_sceneView->UseBMWSunsetReferenceCamera();
     else if (m_sceneView && m_ctx.scene->name == "BMW 2002 - Palm Showcase") m_sceneView->UsePalmShowcaseCamera();
     m_ctx.undo.Clear(); m_ctx.selection.Clear();
     SZ_INFO("Editor", "Opened scene '{}' ({} objects)", PathToUtf8(abs.filename()), m_ctx.scene->Count());

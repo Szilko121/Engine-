@@ -691,7 +691,8 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
         }
         return cached.index>=0 ? cached.index : fallback;
     };
-    m_native->SetEditorEnvironment(usesBMW || scene.name=="PBR Material Laboratory" || scene.name=="Physical Lighting Test");
+    m_native->SetEditorEnvironment(usesBMW || scene.name=="PBR Material Laboratory" || scene.name=="Physical Lighting Test",
+        scene.name=="BMW 2002 - Sunset Reference");
     m_native->SetGraphicsDemo(scene.name=="GraphicsFeaturesDemo" || scene.name=="GTA VI - Leonida Demo");
     m_native->SetPalmShowcaseMode((scene.name=="BMW 2002 - Palm Showcase" || scene.name=="Cinematic Car Test"));
     if(scene.name=="BMW 2002 - Palm Showcase")m_native->SetHeadlightsEnabled(true);

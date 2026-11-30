@@ -90,12 +90,13 @@ public:
         // ContactOcclusion in DisplayScene handles MSAA-aware screen-space AO.
         m_SSAOEnabled=false;
     }
-    void SetEditorEnvironment(bool showroom) {
+    void SetEditorEnvironment(bool showroom,bool sunsetReference=false) {
+        m_SunsetReferenceLighting=sunsetReference;
         // ContactOcclusion consumes the resolved native geometry buffer.
         m_SSAOEnabled=false;
         m_SkyMode = showroom ? 3 : 0;
-        m_ExposureEV = showroom ? -0.4f : 0.0f;
-        m_CloudCoverage = showroom ? 0.53f : 0.65f;
+        m_ExposureEV = sunsetReference ? -0.65f : showroom ? -0.4f : 0.0f;
+        m_CloudCoverage = sunsetReference ? 0.68f : showroom ? 0.53f : 0.65f;
     }
     // Dedicated preview context: same PBR pipeline, neutral illumination,
     // no scene-specific atmosphere, temporal effects or expensive scene DXR.
@@ -283,6 +284,7 @@ private:
     int m_SelectedMaterial = -1;
     float m_ExposureEV = 0.0f;
     bool m_MaterialPreviewLighting = false;
+    bool m_SunsetReferenceLighting = false;
     bool m_PhysicalCamera = false;
     float m_PhysicalCameraEV = 0;
     float m_WhiteBalanceKelvin = 6500;

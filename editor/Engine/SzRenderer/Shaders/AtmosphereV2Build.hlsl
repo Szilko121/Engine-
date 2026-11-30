@@ -101,10 +101,14 @@ float CloudDensityKm(float3 p,float coverage)
     float h=(p.y-0.85f)/1.8f;
     if(h<=0||h>=1)return 0;
     float profile=smoothstep(0,.16f,h)*(1-smoothstep(.58f,1,h));
-    float3 q=p*float3(.65f,1.2f,.65f)+float3(17,3,31);
-    float shape=.65f*CloudNoise3(q)+.25f*CloudNoise3(q*2.7f)+.10f*CloudNoise3(q*7.1f);
-    float cutoff=lerp(.83f,.30f,coverage);
-    return smoothstep(cutoff,cutoff+.16f,shape)*profile;
+    // Broad weather cells form distinct cumulus banks; higher frequency
+    // erosion breaks up the edges rather than tinting a 2D cloud texture.
+    float3 q=p*float3(.85f,1.2f,.85f)+float3(17,3,31);
+    float weather=CloudNoise3(float3(q.x*.32f,2.0f,q.z*.32f));
+    float shape=.72f*CloudNoise3(q)+.28f*CloudNoise3(q*2.7f);
+    float erosion=(1.0f-CloudNoise3(q*7.1f))*.075f;
+    float cutoff=lerp(.83f,.30f,coverage)+(.5f-weather)*.22f;
+    return smoothstep(cutoff,cutoff+.14f,shape-erosion)*profile;
 }
 float4 CompositeCloud(float r,float3 ray,float3 sun,float3 clearSky)
 {
@@ -112,21 +116,32 @@ float4 CompositeCloud(float r,float3 ray,float3 sun,float3 clearSky)
     if(coverage<=.001f||ray.y<=.025f||altitude>=2.65f)return float4(clearSky,1);
     float nearT=max(0,(.85f-altitude)/ray.y),farT=min(35.0f,(2.65f-altitude)/ray.y);
     if(farT<=nearT)return float4(clearSky,1);
-    float stepKm=(farT-nearT)/20.0f;
+    const uint cloudSteps=28u;
+    float stepKm=(farT-nearT)/float(cloudSteps);
     float T=1;float3 L=0;
-    const float cosTheta=dot(ray,sun),g=.50f;
-    float phase=(1-g*g)/(4*SZ_PI*pow(max(1+g*g-2*g*cosTheta,.01f),1.5f));
+    const float cosTheta=dot(ray,sun),g=.65f;
+    // Forward scattering creates the luminous silver lining; a broad
+    // backward lobe approximates multiple scattering inside cloud droplets.
+    float phase=.85f*(1-g*g)/(4*SZ_PI*pow(max(1+g*g-2*g*cosTheta,.01f),1.5f))
+        +.15f*(1-.2f*.2f)/(4*SZ_PI*pow(max(1+.2f*.2f+.4f*cosTheta,.01f),1.5f));
     float3 solar=SzAtmoSunT(SZ_R+1.6f,sun.y);
-    float3 ambient=clearSky*.45f+solar*.035f*max(sun.y,0);
-    [loop]for(uint i=0;i<20&&T>.015f;++i){
+    float3 ambient=clearSky*.40f+solar*.025f*max(sun.y,0);
+    [loop]for(uint i=0;i<cloudSteps&&T>.015f;++i){
         float3 p=ray*(nearT+(float(i)+.5f)*stepKm)+float3(0,altitude,0);
         float density=CloudDensityKm(p,coverage);
         if(density<.001f)continue;
-        float optical=CloudDensityKm(p+sun*.28f,coverage)*.28f+
-            CloudDensityKm(p+sun*.85f,coverage)*.57f;
+        // Beer-Lambert optical depth along the light ray, with longer
+        // samples for low sun. Cached in the sky LUT, not per surface pixel.
+        float optical=0;
+        [unroll]for(uint j=0;j<5u;j++){
+            float a=float(j)/5.0f,b=float(j+1u)/5.0f;
+            float t0=3.0f*a*a,t1=3.0f*b*b;
+            optical+=CloudDensityKm(p+sun*((t0+t1)*.5f),coverage)*(t1-t0);
+        }
         float visibility=exp(-3.2f*optical);
         float alpha=1-exp(-3.2f*density*stepKm);
-        float3 source=ambient+solar*(phase*visibility+.095f*(.35f+.65f*visibility));
+        float multiple=.085f*exp(-.65f*optical);
+        float3 source=ambient+solar*(phase*visibility+multiple);
         L+=T*alpha*source;T*=1-alpha;
     }
     float fade=smoothstep(.025f,.12f,ray.y)*(1-smoothstep(22,35,nearT));
