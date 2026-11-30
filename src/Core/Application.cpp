@@ -542,6 +542,7 @@ void Application::LoadBMWModel()
         std::vector<DX12Vertex> vertices(vertexCount);
         std::vector<uint32_t> indices(indexCount);
         input.read(material.Name.data(), nameSize);
+        section.BodyPaint=material.Name.starts_with("body_paint_");
         if (material.AlbedoLayer) baseMaps.emplace_back(material.AlbedoLayer, material.Name);
         ReadMaterialAsset(material);
         if (material.AlbedoLayer > m_AlbedoLayerCount) material.AlbedoLayer = 0;
@@ -550,12 +551,14 @@ void Application::LoadBMWModel()
         // their clear coat, glazing stays transmissive, and the lamp lenses
         // stay emissive.  ReadMaterialAsset preserves these when the caller
         // already supplied a non-default value.
-        if (material.Name.starts_with("body_paint_")) {
+        if (section.BodyPaint) {
             material.rustAmount = 0.0f;
+            // Classic solid pigment; artist-authored project overrides are
+            // resolved later and are not forced to these defaults.
             material.Metallic = std::min(material.Metallic, 0.02f);
-            material.Roughness = std::clamp(material.Roughness, 0.20f, 0.36f);
+            material.Roughness = std::clamp(material.Roughness, 0.28f, 0.42f);
             material.ClearCoat = std::max(material.ClearCoat, 0.96f);
-            if (material.CoatRoughness <= 0.0f) material.CoatRoughness = 0.075f;
+            material.CoatRoughness = std::clamp(material.CoatRoughness,0.045f,0.085f);
         }
         if (material.Name.starts_with("body_glass_global_") || material.Name.starts_with("body_glass_white_") ||
             material.Name.starts_with("int_glass_global_"))
@@ -1732,6 +1735,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                     const auto& material = sectionMaterial(entity, slot);
                     if ((material.Opacity < 1.0f) != translucent) continue;
                     bindMaterial(material, entity.Color);
+                    if(m_BMWMaterials[slot].BodyPaint)
+                        constants.MaterialFlags.x=float(uint32_t(constants.MaterialFlags.x)|64u);
                     if (!(uint32_t(constants.MaterialFlags.x) & 8u)) constants.Finish.w = static_cast<float>(m_BMWMaterials[slot].NormalMap);
                     if (m_BMWMaterials[slot].Headlight) {
                         if (!m_Headlights || m_SunsetReferenceLighting) constants.Emission = {};
@@ -1830,13 +1835,22 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         cmd->RSSetScissorRects(1, &m_SceneRect);
     }
     m_DX12->BindMainRenderTarget();
-    m_Pipeline.DrawToneMap(cmd, m_DX12->GetDevice(), m_DX12->GetSceneColorSrvHeap(), viewProj,
+    // Immutable view-level inputs for the coat SSR environment replacement.
+    FrameCB postEnvironment{};
+    postEnvironment.Material={0,0,atmosphereAltitude,skyStyle};
+    postEnvironment.RenderOptions=renderOptions;
+    postEnvironment.ShadowCameraForward=glm::vec4(cameraForward,environment);
+    postEnvironment.Corrosion.y=m_PalmShowcaseMode?1.0f:0.0f;
+    postEnvironment.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_MaterialPreviewLighting?1.0f:(m_LegacyPBR?-1.0f:0.0f)};
+    postEnvironment.AtmosphereControls={physicalSky?1.0f:0.0f,atmosphereAltitude,observerAltitude,0};
+    m_Pipeline.DrawToneMap(cmd, m_DX12->GetSceneColorSrvHeap(), viewProj,
         {viewport.TopLeftX, viewport.TopLeftY, width, height},
         {m_PhysicalCamera ? m_PhysicalCameraEV : m_ExposureEV,
             static_cast<float>(m_GraphicsProfile) + m_WhiteBalanceKelvin/100000.0f, 0.40f,
             (m_PalmShowcaseMode ? 3.0f : (m_GraphicsDemo ? 2.0f : 1.0f)) + 4.0f*float(m_ToneMapping)},
         glm::vec4(cameraPosition, m_Camera.IsOrthographic() ? 0.0f : 1.0f),
-        historyValid ? history.previous : viewProj,
+        glm::vec4(-lightDir,sunSinHalfAngle),lightColor,uploadConstants(postEnvironment),
+        m_MaterialTexels->GetGPUVirtualAddress(),atmosphere,
         {m_SunsetReferenceLighting ? 0.12f : m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_GBufferDebug>=2 ? -float(m_GBufferDebug) : (m_MotionDebug ? -1.0f : (m_MotionBlur && !m_SunsetReferenceLighting ? 0.5f : 0.0f)),
             m_EditorGrid.w > 0.5f ? m_EditorGrid.z : 0.0f});
     history={viewProj,cameraPosition,cameraForward,historyTime,historyStamp,true,history.jitterIndex,std::move(nextObjects),

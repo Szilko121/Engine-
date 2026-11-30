@@ -97,9 +97,10 @@ public:
                  glm::vec4 sunDirection, glm::vec4 sunColor, glm::vec4 observer, glm::vec4 renderOptions,
                  D3D12_GPU_VIRTUAL_ADDRESS materialTexels, glm::vec4 environmentSettings,
                  D3D12_GPU_VIRTUAL_ADDRESS atmosphere) const;
-    void DrawToneMap(ID3D12GraphicsCommandList* cmd, ID3D12Device* device, ID3D12DescriptorHeap* scene,
+    void DrawToneMap(ID3D12GraphicsCommandList* cmd, ID3D12DescriptorHeap* scene,
                      const glm::mat4& viewProjection, glm::vec4 viewport, glm::vec4 options, glm::vec4 camera,
-                     const glm::mat4& previous, glm::vec3 effects) const;
+                     glm::vec4 sun,glm::vec4 sunColor,D3D12_GPU_VIRTUAL_ADDRESS environmentCB,
+                     D3D12_GPU_VIRTUAL_ADDRESS materials,D3D12_GPU_VIRTUAL_ADDRESS atmosphere,glm::vec3 effects) const;
 
     // Update Hillaire atmosphere constants (register b2)
 

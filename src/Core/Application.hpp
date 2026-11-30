@@ -275,6 +275,7 @@ private:
         int Material = -1;
         unsigned NormalMap = 0;
         bool Headlight = false;
+        bool BodyPaint = false;
     };
     std::vector<ModelSection> m_BMWMaterials;
     std::array<std::vector<glm::vec3>,8> m_bmwPreviewEdges;

@@ -46,7 +46,6 @@ cbuffer DisplayConstants : register(b2)
     float4 DisplayOptions;
     float4x4 DisplayViewProjection;
     float4 DisplayCamera;
-    float4x4 PreviousViewProjection;
     float3 DisplayEffects;
 };
 
@@ -524,27 +523,40 @@ float3 FilamentEnvironmentDirection(float3 direction)
 {
     float c=cos(EnvironmentControls.z),s=sin(EnvironmentControls.z);
     return EnvironmentDirection(float3(c*direction.x-s*direction.z,direction.y,s*direction.x+c*direction.z));
-}float3 FilamentEnvironmentTexel(int2 pixel,uint size,uint face,uint start)
+}float3 FilamentCubeDirection(uint face,float2 uv)
 {
+    if(face==0u)return float3(1,-uv.y,-uv.x);
+    if(face==1u)return float3(-1,-uv.y,uv.x);
+    if(face==2u)return float3(uv.x,1,uv.y);
+    if(face==3u)return float3(uv.x,-1,-uv.y);
+    if(face==4u)return float3(uv.x,-uv.y,1);
+    return float3(-uv.x,-uv.y,-1);
+}
+void FilamentCubeCoordinates(float3 ray,out uint face,out float2 uv)
+{
+    float3 a=abs(ray);
+    float major=max(max(a.x,a.y),max(a.z,1e-8f));
+    if(a.x>=a.y && a.x>=a.z){face=ray.x>=0?0u:1u;uv=float2(ray.x>=0?-ray.z:ray.z,-ray.y)/major;}
+    else if(a.y>=a.z){face=ray.y>=0?2u:3u;uv=float2(ray.x,ray.y>=0?ray.z:-ray.z)/major;}
+    else {face=ray.z>=0?4u:5u;uv=float2(ray.z>=0?ray.x:-ray.x,-ray.y)/major;}
+}
+float3 FilamentEnvironmentTexel(int2 pixel,uint size,uint face,uint start)
+{
+    // Remap out-of-face bilinear taps to the adjacent cube face. Clamping
+    // each face independently produces visible straight reflection seams.
+    if(any(pixel<0)||any(pixel>=int(size))){
+        float2 uv=(float2(pixel)+.5f)*2.0f/float(size)-1.0f;
+        float3 ray=FilamentCubeDirection(face,uv);
+        FilamentCubeCoordinates(ray,face,uv);
+        pixel=int2(floor((uv*.5f+.5f)*size));
+    }
     uint2 q=(uint2)clamp(pixel,0,(int)size-1);
     return asfloat(MaterialTexels.Load3(start+12*(face*size*size+q.y*size+q.x)));
 }
 float3 FilamentEnvironmentMip(float3 ray,uint level)
 {
-    float3 magnitude=abs(ray);
-    uint face;
-    float2 uv;
-    float major=max(max(magnitude.x,magnitude.y),magnitude.z);
-    if(magnitude.x>=magnitude.y && magnitude.x>=magnitude.z) {
-        face=ray.x>=0 ? 0u : 1u;
-        uv=float2(ray.x>=0 ? -ray.z : ray.z,-ray.y)/major;
-    } else if(magnitude.y>=magnitude.z) {
-        face=ray.y>=0 ? 2u : 3u;
-        uv=float2(ray.x,ray.y>=0 ? ray.z : -ray.z)/major;
-    } else {
-        face=ray.z>=0 ? 4u : 5u;
-        uv=float2(ray.z>=0 ? ray.x : -ray.x,-ray.y)/major;
-    }
+    uint face;float2 uv;
+    FilamentCubeCoordinates(ray,face,uv);
     uint size=max(1u,256u>>level);
     uint start=(uint)EnvironmentControls.x;
     [loop] for(uint i=0;i<level;i++) { uint side=max(1u,256u>>i); start+=72u*side*side; }
@@ -595,6 +607,22 @@ float3 DaylightIrradiance(float3 normal, uint baseByte, bool sunset)
     return result * EnvironmentControls.y;
 }
 
+// Shared forward/post environment evaluation. The screen-space reflection
+// pass replaces ONLY this coat contribution, never the lit pigment layer.
+float3 AutomotiveCoatEnvironment(float3 ray,float roughness,float3 world)
+{
+    const float3 environmentRadiance=max(SkyColor.w,0.0f).xxx;
+    if(AtmosphereControls.x>.5f)
+        return SzAtmoSpec(ray,roughness)*environmentRadiance*EnvironmentControls.y;
+    uint panorama=(uint)ShadowCameraForward.w;
+    if(panorama) return DaylightEnvironment(ray,roughness,panorama);
+    return SkyRadiance(ray,SkySun.xyz,environmentRadiance,0,roughness,
+        Material.z+world.y*.001f,Material.w,RenderOptions,roughness*.015f);
+}
+float AutomotiveCoatAO(float nv,float ao,float roughness)
+{
+    return saturate(pow(max(nv+ao,.0001f),exp2(-16*roughness*roughness-1))-1+ao);
+}
 struct SkyVertex { float4 position : SV_Position; float2 clip : TEXCOORD0; };
 SkyVertex SkyVS(uint id : SV_VertexID)
 {
@@ -773,7 +801,8 @@ float4 TraceGlossySurface(float2 pixel, bool multisampled)
     float4 surface = ReadGeometry(int2(pixel), multisampled);
     uint coating = (uint)max(0.0f, round(length(surface.xyz)) - 1.0f);
     float reflectionWeight = (coating & 255u) / 255.0f;
-    float surfaceRoughness = (coating >> 8u) / 63.0f;
+    const bool automotive=(coating & 16384u)!=0;
+    float surfaceRoughness = ((coating >> 8u)&63u) / 63.0f;
     if (reflectionWeight < 0.025f || surface.w >= 1.0f) return 0;
     float3 world = WorldFromDepth(pixel, surface.w);
     float3 normal = normalize(surface.xyz);
@@ -815,7 +844,8 @@ float4 TraceGlossySurface(float2 pixel, bool multisampled)
         float2 edge = min(uv, 1.0f - uv);
         float confidence = smoothstep(0.0f, 0.065f, min(edge.x, edge.y)) *
             (1.0f - smoothstep(6.5f, 9.1f, distance)) * (1.0f - smoothstep(0.035f, 0.10f + 0.10f * distance, gap));
-        float fresnel = F_Schlick(0.02f.xxx, saturate(dot(normal, -incident))).r;
+        float nv=saturate(dot(normal,-incident));
+        float fresnel = F_Schlick((automotive?.04f:.02f).xxx,nv).r;
         float3 reflected = SceneHDR.Load(int3(samplePixel,0)).rgb;
         float total = 1;
         float radius = clamp(surfaceRoughness*surfaceRoughness * back * DisplayViewport.w / max(clipPosition.w,0.1f),0,16);
@@ -834,7 +864,19 @@ float4 TraceGlossySurface(float2 pixel, bool multisampled)
         // allowing a single MSAA sample to create an isolated bright dot.
         confidence*=GeometryCoverage(samplePixel,multisampled,hit);
         confidence*=smoothstep(.05f,.25f,dot(normalize(hit.xyz),-ray));
-        return float4(reflected/total, reflectionWeight * fresnel * saturate(confidence));
+        float3 hitRadiance=reflected/total;
+        if(automotive){
+            const SurfaceSample ss=ReadSurface(int2(pixel),multisampled);
+            if(ss.material.w>=1)return 0;
+            // Do not blend paint, sunlight or diffuse GI out of the image.
+            // Replace the matching environment term with a real HDR hit.
+            float3 fallback=AutomotiveCoatEnvironment(ray,surfaceRoughness,world);
+            float ao=AutomotiveCoatAO(nv,ss.material.y,surfaceRoughness);
+            float3 delta=hitRadiance-fallback;
+            if(!all(isfinite(delta)))return 0;
+            return float4(delta,reflectionWeight*fresnel*ao*saturate(confidence));
+        }
+        return float4(hitRadiance, reflectionWeight * fresnel * saturate(confidence));
     }
     return 0;
 }
@@ -934,7 +976,11 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
         const SurfaceSample ss=ReadSurface(int2(input.position.xy),multisampled);
         const bool wetFilm=ss.material.w<1 && ss.albedo.w<.1f && ss.material.z<.1f && ss.material.x<.4f;
         float ssrStrength=DisplayStyle()>2.5f?(wetFilm?.65f:.20f):.85f;
-        hdr=lerp(hdr,reflection.rgb,reflection.a*coverageConfidence*ssrStrength);
+        const uint reflectionTag=(uint)max(0.0f,round(length(surface.xyz))-1.0f);
+        const bool automotive=(reflectionTag&16384u)!=0;
+        if(automotive)
+            hdr=max(hdr+reflection.rgb*(reflection.a*coverageConfidence*.85f),0);
+        else hdr=lerp(hdr,reflection.rgb,reflection.a*coverageConfidence*ssrStrength);
     }
     if(DisplayEffects.x>0) {
         float3 glow=0;
@@ -1157,8 +1203,10 @@ float3 LayeredDirectLight(float3 n, float3 coatNormal, float3 v, float3 l,
 {
     float3 base = FilamentSurfaceLobe(n,v,l,diffuse,f0,roughness,radius);
     if (strength <= 0.0f) return base;
-    return base * CoatLightTransmission(v,l,strength)
-         + strength * FilamentCoatLobe(coatNormal,v,l,coatRoughness);
+    float fv=F_Schlick(.04f.xxx,saturate(dot(coatNormal,v))).r;
+    float fl=F_Schlick(.04f.xxx,saturate(dot(coatNormal,l))).r;
+    return base*(1-strength*(fv+fl-fv*fl))
+         + strength * FilamentCoatLobe(coatNormal,v,l,coatRoughness,radius);
 }
 float3 HeadlightRadiance(float4 lamp, float3 worldPosition, float3 n, float3 coatNormal, float3 v,
     float3 diffuse, float3 f0, float roughness, float coatRoughness, float coatStrength)
@@ -1278,6 +1326,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 baseColor = SrgbToLinear(saturate(Color.rgb * tint));
     float2 materialUV = input.UV * TextureTransform.xy + TextureTransform.zw;
     const bool terrainSurface = ((uint)MaterialFlags.x & 24u) == 24u;
+    const bool automotive=((uint)MaterialFlags.x & 64u)!=0;
     if (terrainSurface) {
         float2 p = input.WorldPos.xz;
         float2 warp = float2(CloudNoise(p*.37+18.0),CloudNoise(p*.31+39.0))-.5;
@@ -1286,6 +1335,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     if (Corrosion.y > 0.5f && SurfaceControls.x > 0.5f) materialUV = input.WorldPos.xz * 0.62f;
     float2 uvDx = ddx(materialUV), uvDy = ddy(materialUV);
     float3 worldDx = ddx(input.WorldPos), worldDy = ddy(input.WorldPos);
+    const float3 objectDx=ddx(input.ObjectPosition),objectDy=ddy(input.ObjectPosition);
     float texelFootprint = max(length(uvDx), length(uvDy)) * 128.0f;
     const bool editorSurfaceMap = (((uint)MaterialFlags.x & 8u) != 0);
     const bool hornbeamMaterial = MaterialFlags.z > 0.5f && !editorSurfaceMap;
@@ -1485,6 +1535,20 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             }
         }
     }
+    // Object-space, band-limited orange peel: millimetre-scale varnish
+    // waves, not a screen-locked noise texture. Apply to coat only.
+    if(automotive && Finish.y>0.0f){
+        float footprint=max(length(objectDx),length(objectDy));
+        float3 q=input.ObjectPosition;
+        const float3 a=normalize(float3(.71f,.49f,.31f));
+        const float3 b=normalize(float3(-.29f,.83f,.48f));
+        const float3 c=normalize(float3(.37f,-.21f,.90f));
+        float3 micro=.012f*a*cos(dot(q,a)*1800.0f)*(1-smoothstep(.00045f,.0015f,footprint))
+                   +.009f*b*cos(dot(q,b)*2900.0f)*(1-smoothstep(.0003f,.0010f,footprint))
+                   +.005f*c*cos(dot(q,c)*4100.0f)*(1-smoothstep(.0002f,.00065f,footprint));
+        micro=mul(micro,(float3x3)NormalMatrix);
+        coatNormal=normalize(coatNormal+micro-coatNormal*dot(micro,coatNormal));
+    }
     packedPbr.r *= saturate(PbrControls.y);
     // Filter the final shading normal after procedural surface perturbations.
     const float asphaltScale=max(SurfaceControls.z,0.01f)*.42f;
@@ -1618,7 +1682,10 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float coatRoughness = FilterSurfaceRoughness(clamp(Finish.z, 0.042f, 1.0f), ddx(coatNormal), ddy(coatNormal), kCoatVarianceCap);
     float3 coatRay = reflect(-v,coatNormal);
     float3 coatRayDx = ddx(coatRay), coatRayDy = ddy(coatRay);
-    float coatVariance = min(0.035f,0.06f*(dot(coatRayDx,coatRayDx)+dot(coatRayDy,coatRayDy)));
+    // Use normal variance for varnish filtering, not view-ray curvature
+    // across a large close-up triangle. The latter erased narrow highlights.
+    float coatVariance=automotive?min(.008f,.025f*(dot(ddx(coatNormal),ddx(coatNormal))+dot(ddy(coatNormal),ddy(coatNormal))))
+        :min(0.035f,0.06f*(dot(coatRayDx,coatRayDx)+dot(coatRayDy,coatRayDy)));
     coatRoughness = sqrt(saturate(coatRoughness*coatRoughness+coatVariance));
     float3 direct = LayeredDirectLight(n,coatNormal,v,l,baseColor*(1.0f-metallic),f0,roughness,coatRoughness,coatStrength,SkySun.w) * directLight;
     const uint4 lightGrid=SceneLights.Load4(0); // total, columns, rows, tile size
@@ -1682,7 +1749,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 localReflection = 0;
     float localWeight = 0;
 #if USE_INLINE_DXR
-    if (MaterialAtlas.y && (Finish.y>0.1f || metallic>0.5f || puddleReflection>0.1f)) {
+    // Packed instance ID contains only albedo, not reflected radiance.
+    // Never use that approximation for automotive paint.
+    if (!automotive && MaterialAtlas.y && (Finish.y>0.1f || metallic>0.5f || puddleReflection>0.1f)) {
         float3 tangent=normalize(cross(reflection,abs(reflection.y)<0.9f ? float3(0,1,0) : float3(1,0,0)));
         float3 bitangent=cross(reflection,tangent);
         float cone=Finish.y>0.1f ? Finish.z*Finish.z : roughness*roughness;
@@ -1792,7 +1861,14 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             SkyRadiance(coatReflection,l,environmentRadiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions,
                 max(length(coatRayDx),length(coatRayDy)));
         if (!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w < 0.0f) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
-        // Base-layer local DXR samples are not valid for a different coat normal.
+        // The post SSR pass uses the same quantized roughness, normal and
+        // environment evaluation as the forward coat, so a hit can replace
+        // the coat radiance without counting the sky twice.
+        if(automotive){
+            float reflectionRoughness=round(saturate(coatRoughness)*63)/63.0f;
+            coatEnvironment=AutomotiveCoatEnvironment(coatReflection,reflectionRoughness,input.WorldPos);
+            coatRoughness=reflectionRoughness;
+        }
         float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV,packedPbr.r,coatRoughness);
         float coatIndirectTransmit = 1.0f - coatStrength * coatFresnel;
         linearColor = direct + transmitted * CoatLightTransmission(v,l,coatStrength)
@@ -1878,7 +1954,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         polish >= metalGloss ? coatRoughness : roughness;
     uint packed = reflectivity > 0 ? ((uint)round(saturate(rayRoughness)*63) << 8u) |
         (uint)round(saturate(reflectivity)*255) : 0u;
-    output.Geometry = float4(n * (1.0f+(float)packed),input.Position.z);
+    if(automotive && coatStrength>0.0f && giDebug==0){
+        packed=16384u | ((uint)round(saturate(coatRoughness)*63)<<8u) |
+            (uint)round(coatStrength*255);
+    }
+    output.Geometry = float4((automotive&&coatStrength>0.0f?coatNormal:n) * (1.0f+(float)packed),input.Position.z);
     output.Albedo=float4(max(baseColor,0.0f),saturate(metallic));
     output.MaterialData=float4(saturate(roughness),saturate(packedPbr.r),coatStrength,input.Position.z);
     output.Motion=0;

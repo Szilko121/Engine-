@@ -254,15 +254,22 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     postRanges[3].OffsetInDescriptorsFromTableStart=3;
     postRanges[4].BaseShaderRegister=sampleCount>1?17:16;
     postRanges[4].OffsetInDescriptorsFromTableStart=4;
-    D3D12_ROOT_PARAMETER post[3]{};
+    // 62 DWORDs: descriptor table 1 + b1 24 + b2 31 + three root descriptors 6.
+    D3D12_ROOT_PARAMETER post[6]{};
     post[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
     post[0].DescriptorTable = {5, postRanges};
     post[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-    post[1].Constants = {1, 0, 16};
+    post[1].Constants = {1, 0, 24};
     post[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-    post[2].Constants = {2, 0, 47};
+    post[2].Constants = {2, 0, 31};
+    post[3].ParameterType=D3D12_ROOT_PARAMETER_TYPE_CBV;
+    post[3].Descriptor.ShaderRegister=0;
+    post[4].ParameterType=D3D12_ROOT_PARAMETER_TYPE_SRV;
+    post[4].Descriptor.ShaderRegister=1;
+    post[5].ParameterType=D3D12_ROOT_PARAMETER_TYPE_SRV;
+    post[5].Descriptor.ShaderRegister=10;
     for (auto& param : post) param.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-    const D3D12_ROOT_SIGNATURE_DESC postDesc{3, post, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_NONE};
+    const D3D12_ROOT_SIGNATURE_DESC postDesc{6, post, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_NONE};
     if (FAILED(D3D12SerializeRootSignature(&postDesc, D3D_ROOT_SIGNATURE_VERSION_1,
             sigBlob.ReleaseAndGetAddressOf(), errBlob.ReleaseAndGetAddressOf())) ||
         FAILED(device->CreateRootSignature(0, sigBlob->GetBufferPointer(), sigBlob->GetBufferSize(),
@@ -302,9 +309,10 @@ void DX12Pipeline::BindInstanced(ID3D12GraphicsCommandList* cmd,bool twoSided) c
     cmd->SetPipelineState(twoSided?m_InstancedTwoSidedPSO.Get():m_InstancedPSO.Get());
 }
 
-void DX12Pipeline::DrawToneMap(ID3D12GraphicsCommandList* cmd, ID3D12Device* device, ID3D12DescriptorHeap* scene,
+void DX12Pipeline::DrawToneMap(ID3D12GraphicsCommandList* cmd, ID3D12DescriptorHeap* scene,
                                const glm::mat4& viewProjection, glm::vec4 viewport, glm::vec4 options, glm::vec4 camera,
-                               const glm::mat4& previous, glm::vec3 effects) const
+                               glm::vec4 sun,glm::vec4 sunColor,D3D12_GPU_VIRTUAL_ADDRESS environmentCB,
+                               D3D12_GPU_VIRTUAL_ADDRESS materials,D3D12_GPU_VIRTUAL_ADDRESS atmosphere,glm::vec3 effects) const
 {
     cmd->SetGraphicsRootSignature(m_PostRootSignature.Get());
     cmd->SetPipelineState(m_ToneMapPSO.Get());
@@ -316,8 +324,12 @@ void DX12Pipeline::DrawToneMap(ID3D12GraphicsCommandList* cmd, ID3D12Device* dev
     cmd->SetGraphicsRoot32BitConstants(2, 4, &options, 4);
     cmd->SetGraphicsRoot32BitConstants(2, 16, &viewProjection, 8);
     cmd->SetGraphicsRoot32BitConstants(2, 4, &camera, 24);
-    cmd->SetGraphicsRoot32BitConstants(2, 16, &previous, 28);
-    cmd->SetGraphicsRoot32BitConstants(2, 3, &effects, 44);
+    cmd->SetGraphicsRoot32BitConstants(1,4,&sun,16);
+    cmd->SetGraphicsRoot32BitConstants(1,4,&sunColor,20);
+    cmd->SetGraphicsRoot32BitConstants(2,3,&effects,28);
+    cmd->SetGraphicsRootConstantBufferView(3,environmentCB);
+    cmd->SetGraphicsRootShaderResourceView(4,materials);
+    cmd->SetGraphicsRootShaderResourceView(5,atmosphere);
     cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     cmd->DrawInstanced(3, 1, 0, 0);
 }

@@ -53,16 +53,20 @@ float3 FilamentSurfaceLobe(float3 n, float3 v, float3 l, float3 diffuse, float3 
     const float roughDiffuse=min(viewScatter*lightScatter,1.0f);
     return nl * (diffuse * (1-f)*roughDiffuse + k*k*visibility*f*compensation) / Pi;
 }
-float FilamentCoatLobe(float3 normal, float3 view, float3 light, float perceptual)
+float FilamentCoatLobe(float3 normal, float3 view, float3 light, float perceptual,float sunRadius)
 {
     float3 sum = light + view;
     float3 halfVector = sum * rsqrt(max(dot(sum,sum), 1e-8));
+    float nl=saturate(dot(normal,light)),nv=saturate(dot(normal,view));
+    if(nl<=0||nv<=0)return 0;
     float nh = saturate(dot(normal,halfVector));
     float lh = saturate(dot(light,halfVector));
     float alpha = max(perceptual * perceptual, 0.002025);
-    float k = min(453.5, alpha / max(1e-8, (1-nh)*(1+nh) + nh*nh*alpha*alpha));
+    float a2=min(1.0f,alpha*alpha+sunRadius*sunRadius);
+    float k=sqrt(a2)/max(1e-8,(1-nh)*(1+nh)+nh*nh*a2);
+    float visibility=.5f/max(.0000077f,nl*sqrt(lerp(nv*nv,1.0f,a2))+nv*sqrt(lerp(nl*nl,1.0f,a2)));
     float fresnel = 0.04 + 0.96 * pow(1-lh,5);
-    return saturate(dot(normal,light)) * (k*k/Pi) * fresnel * 0.25 / max(lh*lh, 0.0000039);
+    return nl*(k*k/Pi)*fresnel*visibility;
 }
 
 float FilamentSpecularAO(float noV, float visibility, float perceptual)
