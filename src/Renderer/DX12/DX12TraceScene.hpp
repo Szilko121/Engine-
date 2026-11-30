@@ -9,6 +9,13 @@ struct TraceInstance {
     const DX12Mesh* mesh;
     glm::mat4 transform;
     glm::vec3 color;
+    glm::vec3 emission{};
+    float metallic=0;
+    ID3D12Resource* albedoMap=nullptr;
+    UINT albedoOffset=0,albedoSize=0;
+    glm::vec4 uvTransform{1,1,0,0};
+    float alphaCutoff=0;
+    bool twoSided=false;
 };
 class DX12TraceScene {
     struct Buffers {

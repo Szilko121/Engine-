@@ -37,6 +37,7 @@ set(ENGINE_SOURCES
     src/Renderer/DX12/DX12Mesh.cpp
     src/Renderer/DX12/DX12Pipeline.cpp
     src/Renderer/DX12/DX12TraceScene.cpp
+    src/Renderer/DX12/DX12DDGI.cpp
     src/Renderer/DX12/DX12ShaderCompiler.cpp
     src/Renderer/DX12/DX12Shadows.cpp
     src/Renderer/DX12/LumenClearProbe.cpp
@@ -88,6 +89,7 @@ target_compile_definitions(shader_hash PRIVATE BLAKE3_NO_SSE2 BLAKE3_NO_SSE41 BL
 target_link_libraries(MyEngine PRIVATE shader_hash)
 target_compile_definitions(MyEngine PRIVATE "MYENGINE_SHADER_CACHE_DIR=L\"${CMAKE_CURRENT_BINARY_DIR}/ShaderCache\"")
 include(cmake/UnrealLighting.cmake)
+include(cmake/RTXGI.cmake)
 target_include_directories(MyEngine PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 
 if(SZ_EMBED_RENDERER)

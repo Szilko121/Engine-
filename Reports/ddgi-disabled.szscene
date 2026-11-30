@@ -1,0 +1,503 @@
+{
+  "name": "RTXGI DDGI Color Bounce",
+  "version": 1,
+  "format": "szscene",
+  "objects": [
+    {
+      "id": 1,
+      "components": [
+        {
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              8,
+              0.3,
+              10
+            ],
+            "position": [
+              0,
+              -0.15,
+              3
+            ]
+          },
+          "type": "Transform"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          },
+          "type": "MeshFilter"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [
+              0.75,
+              0.75,
+              0.75,
+              1
+            ]
+          },
+          "type": "MeshRenderer"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "roughness": 0.8,
+            "mesh": "Standard",
+            "metallic": 0
+          },
+          "type": "NativeSurface"
+        }
+      ],
+      "active": true,
+      "name": "Floor"
+    },
+    {
+      "id": 2,
+      "components": [
+        {
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.3,
+              4,
+              10
+            ],
+            "position": [
+              -4,
+              2,
+              3
+            ]
+          },
+          "type": "Transform"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          },
+          "type": "MeshFilter"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [
+              0.8,
+              0.08,
+              0.05,
+              1
+            ]
+          },
+          "type": "MeshRenderer"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "roughness": 0.8,
+            "mesh": "Standard",
+            "metallic": 0
+          },
+          "type": "NativeSurface"
+        }
+      ],
+      "active": true,
+      "name": "Red wall"
+    },
+    {
+      "id": 3,
+      "components": [
+        {
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.3,
+              4,
+              10
+            ],
+            "position": [
+              4,
+              2,
+              3
+            ]
+          },
+          "type": "Transform"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          },
+          "type": "MeshFilter"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [
+              0.08,
+              0.7,
+              0.12,
+              1
+            ]
+          },
+          "type": "MeshRenderer"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "roughness": 0.8,
+            "mesh": "Standard",
+            "metallic": 0
+          },
+          "type": "NativeSurface"
+        }
+      ],
+      "active": true,
+      "name": "Green wall"
+    },
+    {
+      "id": 4,
+      "components": [
+        {
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              8,
+              4,
+              0.3
+            ],
+            "position": [
+              0,
+              2,
+              8
+            ]
+          },
+          "type": "Transform"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          },
+          "type": "MeshFilter"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [
+              0.75,
+              0.75,
+              0.75,
+              1
+            ]
+          },
+          "type": "MeshRenderer"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "roughness": 0.8,
+            "mesh": "Standard",
+            "metallic": 0
+          },
+          "type": "NativeSurface"
+        }
+      ],
+      "active": true,
+      "name": "Back wall"
+    },
+    {
+      "id": 5,
+      "components": [
+        {
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              8,
+              0.3,
+              10
+            ],
+            "position": [
+              0,
+              4.1,
+              3
+            ]
+          },
+          "type": "Transform"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          },
+          "type": "MeshFilter"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [
+              0.75,
+              0.75,
+              0.75,
+              1
+            ]
+          },
+          "type": "MeshRenderer"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "roughness": 0.8,
+            "mesh": "Standard",
+            "metallic": 0
+          },
+          "type": "NativeSurface"
+        }
+      ],
+      "active": true,
+      "name": "Ceiling"
+    },
+    {
+      "id": 6,
+      "components": [
+        {
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.8,
+              1.8,
+              1.8
+            ],
+            "position": [
+              -1.7,
+              1,
+              3
+            ]
+          },
+          "type": "Transform"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Sphere"
+          },
+          "type": "MeshFilter"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [
+              0.8,
+              0.8,
+              0.8,
+              1
+            ]
+          },
+          "type": "MeshRenderer"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "roughness": 0.8,
+            "mesh": "Standard",
+            "metallic": 0
+          },
+          "type": "NativeSurface"
+        }
+      ],
+      "active": true,
+      "name": "Diffuse sphere"
+    },
+    {
+      "id": 7,
+      "components": [
+        {
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.5,
+              2.4,
+              1.5
+            ],
+            "position": [
+              1.4,
+              1.2,
+              4.3
+            ]
+          },
+          "type": "Transform"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          },
+          "type": "MeshFilter"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "materialAsset": "",
+            "baseColor": [
+              0.65,
+              0.65,
+              0.65,
+              1
+            ]
+          },
+          "type": "MeshRenderer"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "roughness": 0.8,
+            "mesh": "Standard",
+            "metallic": 0
+          },
+          "type": "NativeSurface"
+        }
+      ],
+      "active": true,
+      "name": "Occluder"
+    },
+    {
+      "id": 8,
+      "components": [
+        {
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "position": [
+              0,
+              3.3,
+              4
+            ]
+          },
+          "type": "Transform"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "intensity": 150000,
+            "type": "Point",
+            "range": 20,
+            "physicalUnits": true,
+            "color": [
+              1,
+              0.93,
+              0.82,
+              1
+            ],
+            "kelvin": 4500
+          },
+          "type": "Light"
+        }
+      ],
+      "active": true,
+      "name": "Interior area approximation"
+    },
+    {
+      "id": 9,
+      "components": [
+        {
+          "enabled": true,
+          "props": {
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "position": [
+              0,
+              2,
+              -8
+            ]
+          },
+          "type": "Transform"
+        },
+        {
+          "enabled": true,
+          "props": {
+            "physicalExposure": false,
+            "environmentIntensity": 0.1,
+            "ddgiIntensity": 1,
+            "ddgiEnabled": false,
+            "farClip": 1000,
+            "ddgiClassification": true,
+            "nearClip": 0.1,
+            "ddgiSpacing": 0.75,
+            "ddgiHysteresis": 0.95,
+            "fov": 60,
+            "ddgiRelocation": true
+          },
+          "type": "Camera"
+        }
+      ],
+      "active": true,
+      "name": "DDGI Camera"
+    }
+  ]
+}

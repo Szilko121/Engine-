@@ -27,6 +27,7 @@ public:
 
     D3D12_GPU_DESCRIPTOR_HANDLE GetShadowSrvGpu() const { return m_ShadowSrvGpu; }
     ID3D12DescriptorHeap* GetSrvHeap() const { return m_SrvHeap.Get(); }
+    ID3D12Resource* GetShadowResource() const { return m_ShadowMap.Get(); }
     ID3D12PipelineState* GetShadowPSO() const { return m_ShadowPSO.Get(); }
     ID3D12RootSignature* GetShadowRootSig() const { return m_ShadowRootSig.Get(); }
 

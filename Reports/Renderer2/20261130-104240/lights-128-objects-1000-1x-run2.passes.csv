@@ -1,0 +1,2701 @@
+sample,pass,gpu_ms
+0,Viewport 0,0.63472
+0,View 0 / DXR acceleration,0
+0,View 0 / CSM shadows,0.029984
+0,View 0 / Atmosphere LUT,0
+0,View 0 / Sky,0.01264
+0,View 0 / Surface lighting,0.471136
+0,View 0 / Auxiliary renderers,0
+0,View 0 / Resolve and display,0.104448
+0,UI composite,0.015168
+1,Viewport 0,0.63584
+1,View 0 / DXR acceleration,0
+1,View 0 / CSM shadows,0.029984
+1,View 0 / Atmosphere LUT,0
+1,View 0 / Sky,0.012672
+1,View 0 / Surface lighting,0.472352
+1,View 0 / Auxiliary renderers,0
+1,View 0 / Resolve and display,0.103872
+1,UI composite,0.015008
+2,Viewport 0,0.635104
+2,View 0 / DXR acceleration,0
+2,View 0 / CSM shadows,0.029984
+2,View 0 / Atmosphere LUT,0
+2,View 0 / Sky,0.012128
+2,View 0 / Surface lighting,0.468736
+2,View 0 / Auxiliary renderers,0
+2,View 0 / Resolve and display,0.107744
+2,UI composite,0.015616
+3,Viewport 0,0.636352
+3,View 0 / DXR acceleration,0
+3,View 0 / CSM shadows,0.030176
+3,View 0 / Atmosphere LUT,0
+3,View 0 / Sky,0.012992
+3,View 0 / Surface lighting,0.472544
+3,View 0 / Auxiliary renderers,0
+3,View 0 / Resolve and display,0.104192
+3,UI composite,0.015424
+4,Viewport 0,0.636416
+4,View 0 / DXR acceleration,0
+4,View 0 / CSM shadows,0.030048
+4,View 0 / Atmosphere LUT,0
+4,View 0 / Sky,0.012576
+4,View 0 / Surface lighting,0.472384
+4,View 0 / Auxiliary renderers,0
+4,View 0 / Resolve and display,0.104896
+4,UI composite,0.01504
+5,Viewport 0,0.63312
+5,View 0 / DXR acceleration,0
+5,View 0 / CSM shadows,0.030528
+5,View 0 / Atmosphere LUT,0
+5,View 0 / Sky,0.012416
+5,View 0 / Surface lighting,0.468064
+5,View 0 / Auxiliary renderers,0
+5,View 0 / Resolve and display,0.1056
+5,UI composite,0.015136
+6,Viewport 0,0.633536
+6,View 0 / DXR acceleration,0
+6,View 0 / CSM shadows,0.029984
+6,View 0 / Atmosphere LUT,0
+6,View 0 / Sky,0.012576
+6,View 0 / Surface lighting,0.470208
+6,View 0 / Auxiliary renderers,0
+6,View 0 / Resolve and display,0.104576
+6,UI composite,0.01552
+7,Viewport 0,0.63808
+7,View 0 / DXR acceleration,0
+7,View 0 / CSM shadows,0.029888
+7,View 0 / Atmosphere LUT,0
+7,View 0 / Sky,0.013184
+7,View 0 / Surface lighting,0.474368
+7,View 0 / Auxiliary renderers,0
+7,View 0 / Resolve and display,0.103808
+7,UI composite,0.015776
+8,Viewport 0,0.637184
+8,View 0 / DXR acceleration,0
+8,View 0 / CSM shadows,0.02976
+8,View 0 / Atmosphere LUT,0
+8,View 0 / Sky,0.01232
+8,View 0 / Surface lighting,0.470784
+8,View 0 / Auxiliary renderers,3.2e-05
+8,View 0 / Resolve and display,0.107776
+8,UI composite,0.015136
+9,Viewport 0,0.634112
+9,View 0 / DXR acceleration,0
+9,View 0 / CSM shadows,0.03008
+9,View 0 / Atmosphere LUT,0
+9,View 0 / Sky,0.012672
+9,View 0 / Surface lighting,0.470144
+9,View 0 / Auxiliary renderers,0
+9,View 0 / Resolve and display,0.104352
+9,UI composite,0.015136
+10,Viewport 0,0.636928
+10,View 0 / DXR acceleration,0
+10,View 0 / CSM shadows,0.029728
+10,View 0 / Atmosphere LUT,0
+10,View 0 / Sky,0.012608
+10,View 0 / Surface lighting,0.471872
+10,View 0 / Auxiliary renderers,0
+10,View 0 / Resolve and display,0.10656
+10,UI composite,0.015296
+11,Viewport 0,0.634496
+11,View 0 / DXR acceleration,0
+11,View 0 / CSM shadows,0.030048
+11,View 0 / Atmosphere LUT,0
+11,View 0 / Sky,0.01248
+11,View 0 / Surface lighting,0.47008
+11,View 0 / Auxiliary renderers,0
+11,View 0 / Resolve and display,0.10544
+11,UI composite,0.015392
+12,Viewport 0,0.634624
+12,View 0 / DXR acceleration,0
+12,View 0 / CSM shadows,0.029824
+12,View 0 / Atmosphere LUT,0
+12,View 0 / Sky,0.012512
+12,View 0 / Surface lighting,0.470816
+12,View 0 / Auxiliary renderers,0
+12,View 0 / Resolve and display,0.104928
+12,UI composite,0.015456
+13,Viewport 0,0.636704
+13,View 0 / DXR acceleration,0
+13,View 0 / CSM shadows,0.029856
+13,View 0 / Atmosphere LUT,3.2e-05
+13,View 0 / Sky,0.01296
+13,View 0 / Surface lighting,0.472672
+13,View 0 / Auxiliary renderers,0
+13,View 0 / Resolve and display,0.104736
+13,UI composite,0.015328
+14,Viewport 0,0.630432
+14,View 0 / DXR acceleration,0
+14,View 0 / CSM shadows,0.029984
+14,View 0 / Atmosphere LUT,0
+14,View 0 / Sky,0.011744
+14,View 0 / Surface lighting,0.466432
+14,View 0 / Auxiliary renderers,0
+14,View 0 / Resolve and display,0.10704
+14,UI composite,0.014976
+15,Viewport 0,0.63536
+15,View 0 / DXR acceleration,0
+15,View 0 / CSM shadows,0.02992
+15,View 0 / Atmosphere LUT,0
+15,View 0 / Sky,0.012576
+15,View 0 / Surface lighting,0.472512
+15,View 0 / Auxiliary renderers,0
+15,View 0 / Resolve and display,0.10368
+15,UI composite,0.015264
+16,Viewport 0,0.632256
+16,View 0 / DXR acceleration,0
+16,View 0 / CSM shadows,0.029952
+16,View 0 / Atmosphere LUT,0
+16,View 0 / Sky,0.012576
+16,View 0 / Surface lighting,0.467808
+16,View 0 / Auxiliary renderers,0
+16,View 0 / Resolve and display,0.105824
+16,UI composite,0.015104
+17,Viewport 0,0.63088
+17,View 0 / DXR acceleration,0
+17,View 0 / CSM shadows,0.029888
+17,View 0 / Atmosphere LUT,3.2e-05
+17,View 0 / Sky,0.01264
+17,View 0 / Surface lighting,0.4664
+17,View 0 / Auxiliary renderers,0
+17,View 0 / Resolve and display,0.105376
+17,UI composite,0.01552
+18,Viewport 0,0.633504
+18,View 0 / DXR acceleration,0
+18,View 0 / CSM shadows,0.03008
+18,View 0 / Atmosphere LUT,0
+18,View 0 / Sky,0.01232
+18,View 0 / Surface lighting,0.47024
+18,View 0 / Auxiliary renderers,0
+18,View 0 / Resolve and display,0.10448
+18,UI composite,0.015296
+19,Viewport 0,0.631488
+19,View 0 / DXR acceleration,0
+19,View 0 / CSM shadows,0.029984
+19,View 0 / Atmosphere LUT,0
+19,View 0 / Sky,0.012832
+19,View 0 / Surface lighting,0.468096
+19,View 0 / Auxiliary renderers,0
+19,View 0 / Resolve and display,0.104128
+19,UI composite,0.015424
+20,Viewport 0,0.644064
+20,View 0 / DXR acceleration,0
+20,View 0 / CSM shadows,0.030112
+20,View 0 / Atmosphere LUT,0
+20,View 0 / Sky,0.012096
+20,View 0 / Surface lighting,0.477824
+20,View 0 / Auxiliary renderers,0
+20,View 0 / Resolve and display,0.107488
+20,UI composite,0.015456
+21,Viewport 0,0.6336
+21,View 0 / DXR acceleration,0
+21,View 0 / CSM shadows,0.030176
+21,View 0 / Atmosphere LUT,0
+21,View 0 / Sky,0.013472
+21,View 0 / Surface lighting,0.469024
+21,View 0 / Auxiliary renderers,0
+21,View 0 / Resolve and display,0.104416
+21,UI composite,0.015776
+22,Viewport 0,0.635904
+22,View 0 / DXR acceleration,0
+22,View 0 / CSM shadows,0.02992
+22,View 0 / Atmosphere LUT,0
+22,View 0 / Sky,0.012864
+22,View 0 / Surface lighting,0.472224
+22,View 0 / Auxiliary renderers,0
+22,View 0 / Resolve and display,0.104608
+22,UI composite,0.01504
+23,Viewport 0,0.635904
+23,View 0 / DXR acceleration,0
+23,View 0 / CSM shadows,0.030144
+23,View 0 / Atmosphere LUT,0
+23,View 0 / Sky,0.012576
+23,View 0 / Surface lighting,0.47024
+23,View 0 / Auxiliary renderers,0
+23,View 0 / Resolve and display,0.106496
+23,UI composite,0.015456
+24,Viewport 0,0.636512
+24,View 0 / DXR acceleration,0
+24,View 0 / CSM shadows,0.02976
+24,View 0 / Atmosphere LUT,0
+24,View 0 / Sky,0.01232
+24,View 0 / Surface lighting,0.472768
+24,View 0 / Auxiliary renderers,0
+24,View 0 / Resolve and display,0.10512
+24,UI composite,0.0152
+25,Viewport 0,0.629824
+25,View 0 / DXR acceleration,0
+25,View 0 / CSM shadows,0.02976
+25,View 0 / Atmosphere LUT,0
+25,View 0 / Sky,0.01248
+25,View 0 / Surface lighting,0.46672
+25,View 0 / Auxiliary renderers,0
+25,View 0 / Resolve and display,0.104448
+25,UI composite,0.01568
+26,Viewport 0,0.63968
+26,View 0 / DXR acceleration,0
+26,View 0 / CSM shadows,0.030016
+26,View 0 / Atmosphere LUT,3.2e-05
+26,View 0 / Sky,0.012768
+26,View 0 / Surface lighting,0.474752
+26,View 0 / Auxiliary renderers,0
+26,View 0 / Resolve and display,0.105856
+26,UI composite,0.01552
+27,Viewport 0,0.6392
+27,View 0 / DXR acceleration,0
+27,View 0 / CSM shadows,0.029984
+27,View 0 / Atmosphere LUT,0
+27,View 0 / Sky,0.013344
+27,View 0 / Surface lighting,0.47504
+27,View 0 / Auxiliary renderers,0
+27,View 0 / Resolve and display,0.104416
+27,UI composite,0.015552
+28,Viewport 0,0.6376
+28,View 0 / DXR acceleration,0
+28,View 0 / CSM shadows,0.0296
+28,View 0 / Atmosphere LUT,0
+28,View 0 / Sky,0.012576
+28,View 0 / Surface lighting,0.472288
+28,View 0 / Auxiliary renderers,0
+28,View 0 / Resolve and display,0.1064
+28,UI composite,0.015584
+29,Viewport 0,0.632192
+29,View 0 / DXR acceleration,0
+29,View 0 / CSM shadows,0.030016
+29,View 0 / Atmosphere LUT,0
+29,View 0 / Sky,0.012416
+29,View 0 / Surface lighting,0.46672
+29,View 0 / Auxiliary renderers,0
+29,View 0 / Resolve and display,0.10656
+29,UI composite,0.015136
+30,Viewport 0,0.6304
+30,View 0 / DXR acceleration,0
+30,View 0 / CSM shadows,0.029536
+30,View 0 / Atmosphere LUT,0
+30,View 0 / Sky,0.012256
+30,View 0 / Surface lighting,0.468704
+30,View 0 / Auxiliary renderers,0
+30,View 0 / Resolve and display,0.103264
+30,UI composite,0.015552
+31,Viewport 0,0.64112
+31,View 0 / DXR acceleration,0
+31,View 0 / CSM shadows,0.030272
+31,View 0 / Atmosphere LUT,0
+31,View 0 / Sky,0.012864
+31,View 0 / Surface lighting,0.476256
+31,View 0 / Auxiliary renderers,0
+31,View 0 / Resolve and display,0.105152
+31,UI composite,0.01536
+32,Viewport 0,0.638848
+32,View 0 / DXR acceleration,3.2e-05
+32,View 0 / CSM shadows,0.029984
+32,View 0 / Atmosphere LUT,3.2e-05
+32,View 0 / Sky,0.012192
+32,View 0 / Surface lighting,0.472672
+32,View 0 / Auxiliary renderers,0
+32,View 0 / Resolve and display,0.107648
+32,UI composite,0.0152
+33,Viewport 0,0.626592
+33,View 0 / DXR acceleration,0
+33,View 0 / CSM shadows,0.02992
+33,View 0 / Atmosphere LUT,0
+33,View 0 / Sky,0.012832
+33,View 0 / Surface lighting,0.463328
+33,View 0 / Auxiliary renderers,0
+33,View 0 / Resolve and display,0.103968
+33,UI composite,0.01568
+34,Viewport 0,0.626016
+34,View 0 / DXR acceleration,0
+34,View 0 / CSM shadows,0.029376
+34,View 0 / Atmosphere LUT,0
+34,View 0 / Sky,0.012448
+34,View 0 / Surface lighting,0.462848
+34,View 0 / Auxiliary renderers,0
+34,View 0 / Resolve and display,0.104896
+34,UI composite,0.014976
+35,Viewport 0,0.847584
+35,View 0 / DXR acceleration,0
+35,View 0 / CSM shadows,0.030176
+35,View 0 / Atmosphere LUT,0
+35,View 0 / Sky,0.012352
+35,View 0 / Surface lighting,0.683072
+35,View 0 / Auxiliary renderers,0
+35,View 0 / Resolve and display,0.10496
+35,UI composite,0.015168
+36,Viewport 0,0.622464
+36,View 0 / DXR acceleration,0
+36,View 0 / CSM shadows,0.02944
+36,View 0 / Atmosphere LUT,0
+36,View 0 / Sky,0.011072
+36,View 0 / Surface lighting,0.461984
+36,View 0 / Auxiliary renderers,3.2e-05
+36,View 0 / Resolve and display,0.103488
+36,UI composite,0.015488
+37,Viewport 0,0.629024
+37,View 0 / DXR acceleration,0
+37,View 0 / CSM shadows,0.029952
+37,View 0 / Atmosphere LUT,0
+37,View 0 / Sky,0.011232
+37,View 0 / Surface lighting,0.468352
+37,View 0 / Auxiliary renderers,0
+37,View 0 / Resolve and display,0.1032
+37,UI composite,0.015328
+38,Viewport 0,0.623968
+38,View 0 / DXR acceleration,0
+38,View 0 / CSM shadows,0.029792
+38,View 0 / Atmosphere LUT,0
+38,View 0 / Sky,0.011424
+38,View 0 / Surface lighting,0.461152
+38,View 0 / Auxiliary renderers,0
+38,View 0 / Resolve and display,0.105088
+38,UI composite,0.01504
+39,Viewport 0,0.630144
+39,View 0 / DXR acceleration,0
+39,View 0 / CSM shadows,0.02992
+39,View 0 / Atmosphere LUT,3.2e-05
+39,View 0 / Sky,0.011328
+39,View 0 / Surface lighting,0.468768
+39,View 0 / Auxiliary renderers,0
+39,View 0 / Resolve and display,0.103648
+39,UI composite,0.01552
+40,Viewport 0,0.6272
+40,View 0 / DXR acceleration,0
+40,View 0 / CSM shadows,0.029536
+40,View 0 / Atmosphere LUT,0
+40,View 0 / Sky,0.011168
+40,View 0 / Surface lighting,0.466016
+40,View 0 / Auxiliary renderers,0
+40,View 0 / Resolve and display,0.104096
+40,UI composite,0.015008
+41,Viewport 0,0.628704
+41,View 0 / DXR acceleration,0
+41,View 0 / CSM shadows,0.029824
+41,View 0 / Atmosphere LUT,0
+41,View 0 / Sky,0.011136
+41,View 0 / Surface lighting,0.466976
+41,View 0 / Auxiliary renderers,0
+41,View 0 / Resolve and display,0.104448
+41,UI composite,0.014848
+42,Viewport 0,0.625664
+42,View 0 / DXR acceleration,0
+42,View 0 / CSM shadows,0.029536
+42,View 0 / Atmosphere LUT,0
+42,View 0 / Sky,0.011136
+42,View 0 / Surface lighting,0.46528
+42,View 0 / Auxiliary renderers,3.2e-05
+42,View 0 / Resolve and display,0.10336
+42,UI composite,0.015104
+43,Viewport 0,0.625088
+43,View 0 / DXR acceleration,0
+43,View 0 / CSM shadows,0.029664
+43,View 0 / Atmosphere LUT,3.2e-05
+43,View 0 / Sky,0.011072
+43,View 0 / Surface lighting,0.46432
+43,View 0 / Auxiliary renderers,0
+43,View 0 / Resolve and display,0.103648
+43,UI composite,0.014624
+44,Viewport 0,0.626656
+44,View 0 / DXR acceleration,0
+44,View 0 / CSM shadows,0.029504
+44,View 0 / Atmosphere LUT,3.2e-05
+44,View 0 / Sky,0.011072
+44,View 0 / Surface lighting,0.464608
+44,View 0 / Auxiliary renderers,0
+44,View 0 / Resolve and display,0.105216
+44,UI composite,0.015136
+45,Viewport 0,0.625184
+45,View 0 / DXR acceleration,0
+45,View 0 / CSM shadows,0.029696
+45,View 0 / Atmosphere LUT,0
+45,View 0 / Sky,0.010976
+45,View 0 / Surface lighting,0.4648
+45,View 0 / Auxiliary renderers,0
+45,View 0 / Resolve and display,0.103328
+45,UI composite,0.015264
+46,Viewport 0,0.623616
+46,View 0 / DXR acceleration,0
+46,View 0 / CSM shadows,0.029472
+46,View 0 / Atmosphere LUT,0
+46,View 0 / Sky,0.011072
+46,View 0 / Surface lighting,0.4624
+46,View 0 / Auxiliary renderers,0
+46,View 0 / Resolve and display,0.104256
+46,UI composite,0.015104
+47,Viewport 0,0.629056
+47,View 0 / DXR acceleration,0
+47,View 0 / CSM shadows,0.029824
+47,View 0 / Atmosphere LUT,0
+47,View 0 / Sky,0.011104
+47,View 0 / Surface lighting,0.46832
+47,View 0 / Auxiliary renderers,0
+47,View 0 / Resolve and display,0.103392
+47,UI composite,0.01552
+48,Viewport 0,0.622528
+48,View 0 / DXR acceleration,0
+48,View 0 / CSM shadows,0.029472
+48,View 0 / Atmosphere LUT,0
+48,View 0 / Sky,0.011136
+48,View 0 / Surface lighting,0.461536
+48,View 0 / Auxiliary renderers,0
+48,View 0 / Resolve and display,0.103936
+48,UI composite,0.014976
+49,Viewport 0,0.627392
+49,View 0 / DXR acceleration,3.2e-05
+49,View 0 / CSM shadows,0.029728
+49,View 0 / Atmosphere LUT,0
+49,View 0 / Sky,0.01104
+49,View 0 / Surface lighting,0.466336
+49,View 0 / Auxiliary renderers,0
+49,View 0 / Resolve and display,0.104
+49,UI composite,0.015136
+50,Viewport 0,0.629376
+50,View 0 / DXR acceleration,0
+50,View 0 / CSM shadows,0.02976
+50,View 0 / Atmosphere LUT,0
+50,View 0 / Sky,0.011072
+50,View 0 / Surface lighting,0.466176
+50,View 0 / Auxiliary renderers,0
+50,View 0 / Resolve and display,0.105984
+50,UI composite,0.015168
+51,Viewport 0,0.620736
+51,View 0 / DXR acceleration,0
+51,View 0 / CSM shadows,0.029888
+51,View 0 / Atmosphere LUT,0
+51,View 0 / Sky,0.011072
+51,View 0 / Surface lighting,0.460768
+51,View 0 / Auxiliary renderers,0
+51,View 0 / Resolve and display,0.102688
+51,UI composite,0.014656
+52,Viewport 0,0.618016
+52,View 0 / DXR acceleration,0
+52,View 0 / CSM shadows,0.02976
+52,View 0 / Atmosphere LUT,0
+52,View 0 / Sky,0.011136
+52,View 0 / Surface lighting,0.456928
+52,View 0 / Auxiliary renderers,0
+52,View 0 / Resolve and display,0.103712
+52,UI composite,0.0152
+53,Viewport 0,0.635104
+53,View 0 / DXR acceleration,0
+53,View 0 / CSM shadows,0.029856
+53,View 0 / Atmosphere LUT,0
+53,View 0 / Sky,0.01104
+53,View 0 / Surface lighting,0.472576
+53,View 0 / Auxiliary renderers,0
+53,View 0 / Resolve and display,0.105184
+53,UI composite,0.01552
+54,Viewport 0,0.62896
+54,View 0 / DXR acceleration,0
+54,View 0 / CSM shadows,0.029856
+54,View 0 / Atmosphere LUT,0
+54,View 0 / Sky,0.011104
+54,View 0 / Surface lighting,0.468096
+54,View 0 / Auxiliary renderers,0
+54,View 0 / Resolve and display,0.103424
+54,UI composite,0.015264
+55,Viewport 0,0.62096
+55,View 0 / DXR acceleration,0
+55,View 0 / CSM shadows,0.029728
+55,View 0 / Atmosphere LUT,0
+55,View 0 / Sky,0.011008
+55,View 0 / Surface lighting,0.46048
+55,View 0 / Auxiliary renderers,0
+55,View 0 / Resolve and display,0.103456
+55,UI composite,0.014912
+56,Viewport 0,0.624672
+56,View 0 / DXR acceleration,0
+56,View 0 / CSM shadows,0.029792
+56,View 0 / Atmosphere LUT,0
+56,View 0 / Sky,0.01104
+56,View 0 / Surface lighting,0.463328
+56,View 0 / Auxiliary renderers,0
+56,View 0 / Resolve and display,0.104
+56,UI composite,0.0152
+57,Viewport 0,0.62336
+57,View 0 / DXR acceleration,0
+57,View 0 / CSM shadows,0.029824
+57,View 0 / Atmosphere LUT,0
+57,View 0 / Sky,0.011136
+57,View 0 / Surface lighting,0.462304
+57,View 0 / Auxiliary renderers,3.2e-05
+57,View 0 / Resolve and display,0.103648
+57,UI composite,0.0152
+58,Viewport 0,0.618848
+58,View 0 / DXR acceleration,0
+58,View 0 / CSM shadows,0.029696
+58,View 0 / Atmosphere LUT,0
+58,View 0 / Sky,0.011072
+58,View 0 / Surface lighting,0.458304
+58,View 0 / Auxiliary renderers,0
+58,View 0 / Resolve and display,0.103264
+58,UI composite,0.015392
+59,Viewport 0,0.627872
+59,View 0 / DXR acceleration,0
+59,View 0 / CSM shadows,0.029984
+59,View 0 / Atmosphere LUT,0
+59,View 0 / Sky,0.011008
+59,View 0 / Surface lighting,0.465344
+59,View 0 / Auxiliary renderers,0
+59,View 0 / Resolve and display,0.105184
+59,UI composite,0.015072
+60,Viewport 0,0.622112
+60,View 0 / DXR acceleration,0
+60,View 0 / CSM shadows,0.029856
+60,View 0 / Atmosphere LUT,0
+60,View 0 / Sky,0.011072
+60,View 0 / Surface lighting,0.461696
+60,View 0 / Auxiliary renderers,0
+60,View 0 / Resolve and display,0.103136
+60,UI composite,0.014816
+61,Viewport 0,0.630944
+61,View 0 / DXR acceleration,0
+61,View 0 / CSM shadows,0.029856
+61,View 0 / Atmosphere LUT,0
+61,View 0 / Sky,0.011072
+61,View 0 / Surface lighting,0.470048
+61,View 0 / Auxiliary renderers,0
+61,View 0 / Resolve and display,0.103648
+61,UI composite,0.01488
+62,Viewport 0,0.627104
+62,View 0 / DXR acceleration,0
+62,View 0 / CSM shadows,0.029472
+62,View 0 / Atmosphere LUT,0
+62,View 0 / Sky,0.011072
+62,View 0 / Surface lighting,0.46464
+62,View 0 / Auxiliary renderers,0
+62,View 0 / Resolve and display,0.105376
+62,UI composite,0.015296
+63,Viewport 0,0.623264
+63,View 0 / DXR acceleration,0
+63,View 0 / CSM shadows,0.029952
+63,View 0 / Atmosphere LUT,3.2e-05
+63,View 0 / Sky,0.01104
+63,View 0 / Surface lighting,0.462816
+63,View 0 / Auxiliary renderers,3.2e-05
+63,View 0 / Resolve and display,0.10304
+63,UI composite,0.015008
+64,Viewport 0,0.621216
+64,View 0 / DXR acceleration,0
+64,View 0 / CSM shadows,0.029504
+64,View 0 / Atmosphere LUT,0
+64,View 0 / Sky,0.011168
+64,View 0 / Surface lighting,0.460064
+64,View 0 / Auxiliary renderers,0
+64,View 0 / Resolve and display,0.104192
+64,UI composite,0.01536
+65,Viewport 0,0.626144
+65,View 0 / DXR acceleration,0
+65,View 0 / CSM shadows,0.029824
+65,View 0 / Atmosphere LUT,0
+65,View 0 / Sky,0.011136
+65,View 0 / Surface lighting,0.464608
+65,View 0 / Auxiliary renderers,0
+65,View 0 / Resolve and display,0.104352
+65,UI composite,0.014976
+66,Viewport 0,0.625792
+66,View 0 / DXR acceleration,0
+66,View 0 / CSM shadows,0.029664
+66,View 0 / Atmosphere LUT,0
+66,View 0 / Sky,0.011552
+66,View 0 / Surface lighting,0.464448
+66,View 0 / Auxiliary renderers,3.2e-05
+66,View 0 / Resolve and display,0.103648
+66,UI composite,0.014944
+67,Viewport 0,0.625632
+67,View 0 / DXR acceleration,0
+67,View 0 / CSM shadows,0.02976
+67,View 0 / Atmosphere LUT,3.2e-05
+67,View 0 / Sky,0.01104
+67,View 0 / Surface lighting,0.465216
+67,View 0 / Auxiliary renderers,0
+67,View 0 / Resolve and display,0.103232
+67,UI composite,0.014912
+68,Viewport 0,0.626464
+68,View 0 / DXR acceleration,0
+68,View 0 / CSM shadows,0.029664
+68,View 0 / Atmosphere LUT,0
+68,View 0 / Sky,0.011104
+68,View 0 / Surface lighting,0.465376
+68,View 0 / Auxiliary renderers,0
+68,View 0 / Resolve and display,0.103744
+68,UI composite,0.015168
+69,Viewport 0,0.62464
+69,View 0 / DXR acceleration,3.2e-05
+69,View 0 / CSM shadows,0.029984
+69,View 0 / Atmosphere LUT,0
+69,View 0 / Sky,0.011008
+69,View 0 / Surface lighting,0.463904
+69,View 0 / Auxiliary renderers,0
+69,View 0 / Resolve and display,0.103424
+69,UI composite,0.014688
+70,Viewport 0,0.63216
+70,View 0 / DXR acceleration,0
+70,View 0 / CSM shadows,0.029696
+70,View 0 / Atmosphere LUT,0
+70,View 0 / Sky,0.011168
+70,View 0 / Surface lighting,0.470592
+70,View 0 / Auxiliary renderers,3.2e-05
+70,View 0 / Resolve and display,0.104256
+70,UI composite,0.015008
+71,Viewport 0,0.624064
+71,View 0 / DXR acceleration,0
+71,View 0 / CSM shadows,0.029952
+71,View 0 / Atmosphere LUT,0
+71,View 0 / Sky,0.011104
+71,View 0 / Surface lighting,0.461984
+71,View 0 / Auxiliary renderers,0
+71,View 0 / Resolve and display,0.104544
+71,UI composite,0.015104
+72,Viewport 0,0.618944
+72,View 0 / DXR acceleration,0
+72,View 0 / CSM shadows,0.029696
+72,View 0 / Atmosphere LUT,0
+72,View 0 / Sky,0.0112
+72,View 0 / Surface lighting,0.45936
+72,View 0 / Auxiliary renderers,0
+72,View 0 / Resolve and display,0.102528
+72,UI composite,0.015296
+73,Viewport 0,0.629664
+73,View 0 / DXR acceleration,0
+73,View 0 / CSM shadows,0.029728
+73,View 0 / Atmosphere LUT,0
+73,View 0 / Sky,0.011104
+73,View 0 / Surface lighting,0.469088
+73,View 0 / Auxiliary renderers,3.2e-05
+73,View 0 / Resolve and display,0.103392
+73,UI composite,0.0152
+74,Viewport 0,0.633376
+74,View 0 / DXR acceleration,3.2e-05
+74,View 0 / CSM shadows,0.029504
+74,View 0 / Atmosphere LUT,0
+74,View 0 / Sky,0.011104
+74,View 0 / Surface lighting,0.46992
+74,View 0 / Auxiliary renderers,0
+74,View 0 / Resolve and display,0.106208
+74,UI composite,0.015104
+75,Viewport 0,0.625152
+75,View 0 / DXR acceleration,0
+75,View 0 / CSM shadows,0.029856
+75,View 0 / Atmosphere LUT,0
+75,View 0 / Sky,0.011072
+75,View 0 / Surface lighting,0.46448
+75,View 0 / Auxiliary renderers,0
+75,View 0 / Resolve and display,0.10336
+75,UI composite,0.015136
+76,Viewport 0,0.625824
+76,View 0 / DXR acceleration,0
+76,View 0 / CSM shadows,0.0296
+76,View 0 / Atmosphere LUT,3.2e-05
+76,View 0 / Sky,0.011104
+76,View 0 / Surface lighting,0.465024
+76,View 0 / Auxiliary renderers,0
+76,View 0 / Resolve and display,0.104
+76,UI composite,0.015296
+77,Viewport 0,0.627424
+77,View 0 / DXR acceleration,0
+77,View 0 / CSM shadows,0.03008
+77,View 0 / Atmosphere LUT,0
+77,View 0 / Sky,0.011104
+77,View 0 / Surface lighting,0.465984
+77,View 0 / Auxiliary renderers,0
+77,View 0 / Resolve and display,0.103872
+77,UI composite,0.015328
+78,Viewport 0,0.627744
+78,View 0 / DXR acceleration,0
+78,View 0 / CSM shadows,0.029536
+78,View 0 / Atmosphere LUT,0
+78,View 0 / Sky,0.011104
+78,View 0 / Surface lighting,0.4672
+78,View 0 / Auxiliary renderers,0
+78,View 0 / Resolve and display,0.103456
+78,UI composite,0.01552
+79,Viewport 0,0.627552
+79,View 0 / DXR acceleration,0
+79,View 0 / CSM shadows,0.029856
+79,View 0 / Atmosphere LUT,0
+79,View 0 / Sky,0.011072
+79,View 0 / Surface lighting,0.467104
+79,View 0 / Auxiliary renderers,0
+79,View 0 / Resolve and display,0.103168
+79,UI composite,0.015136
+80,Viewport 0,0.626816
+80,View 0 / DXR acceleration,0
+80,View 0 / CSM shadows,0.030016
+80,View 0 / Atmosphere LUT,0
+80,View 0 / Sky,0.01104
+80,View 0 / Surface lighting,0.464736
+80,View 0 / Auxiliary renderers,0
+80,View 0 / Resolve and display,0.1048
+80,UI composite,0.014848
+81,Viewport 0,0.62688
+81,View 0 / DXR acceleration,0
+81,View 0 / CSM shadows,0.02992
+81,View 0 / Atmosphere LUT,0
+81,View 0 / Sky,0.011136
+81,View 0 / Surface lighting,0.465408
+81,View 0 / Auxiliary renderers,0
+81,View 0 / Resolve and display,0.103936
+81,UI composite,0.014944
+82,Viewport 0,0.631296
+82,View 0 / DXR acceleration,0
+82,View 0 / CSM shadows,0.029664
+82,View 0 / Atmosphere LUT,0
+82,View 0 / Sky,0.011136
+82,View 0 / Surface lighting,0.469376
+82,View 0 / Auxiliary renderers,0
+82,View 0 / Resolve and display,0.104608
+82,UI composite,0.015232
+83,Viewport 0,0.630464
+83,View 0 / DXR acceleration,0
+83,View 0 / CSM shadows,0.029952
+83,View 0 / Atmosphere LUT,0
+83,View 0 / Sky,0.011072
+83,View 0 / Surface lighting,0.468576
+83,View 0 / Auxiliary renderers,0
+83,View 0 / Resolve and display,0.104544
+83,UI composite,0.015328
+84,Viewport 0,0.624992
+84,View 0 / DXR acceleration,0
+84,View 0 / CSM shadows,0.0296
+84,View 0 / Atmosphere LUT,0
+84,View 0 / Sky,0.0112
+84,View 0 / Surface lighting,0.46416
+84,View 0 / Auxiliary renderers,3.2e-05
+84,View 0 / Resolve and display,0.10352
+84,UI composite,0.01536
+85,Viewport 0,0.631872
+85,View 0 / DXR acceleration,0
+85,View 0 / CSM shadows,0.029728
+85,View 0 / Atmosphere LUT,0
+85,View 0 / Sky,0.011104
+85,View 0 / Surface lighting,0.470912
+85,View 0 / Auxiliary renderers,0
+85,View 0 / Resolve and display,0.103648
+85,UI composite,0.014976
+86,Viewport 0,0.628832
+86,View 0 / DXR acceleration,0
+86,View 0 / CSM shadows,0.030048
+86,View 0 / Atmosphere LUT,0
+86,View 0 / Sky,0.011168
+86,View 0 / Surface lighting,0.46512
+86,View 0 / Auxiliary renderers,0
+86,View 0 / Resolve and display,0.106016
+86,UI composite,0.0152
+87,Viewport 0,0.627648
+87,View 0 / DXR acceleration,0
+87,View 0 / CSM shadows,0.029984
+87,View 0 / Atmosphere LUT,0
+87,View 0 / Sky,0.011072
+87,View 0 / Surface lighting,0.466784
+87,View 0 / Auxiliary renderers,0
+87,View 0 / Resolve and display,0.10336
+87,UI composite,0.015296
+88,Viewport 0,0.622304
+88,View 0 / DXR acceleration,0
+88,View 0 / CSM shadows,0.029504
+88,View 0 / Atmosphere LUT,0
+88,View 0 / Sky,0.011136
+88,View 0 / Surface lighting,0.460864
+88,View 0 / Auxiliary renderers,0
+88,View 0 / Resolve and display,0.10448
+88,UI composite,0.015392
+89,Viewport 0,0.624384
+89,View 0 / DXR acceleration,0
+89,View 0 / CSM shadows,0.02992
+89,View 0 / Atmosphere LUT,3.2e-05
+89,View 0 / Sky,0.010976
+89,View 0 / Surface lighting,0.462976
+89,View 0 / Auxiliary renderers,0
+89,View 0 / Resolve and display,0.104096
+89,UI composite,0.015072
+90,Viewport 0,0.62224
+90,View 0 / DXR acceleration,0
+90,View 0 / CSM shadows,0.02944
+90,View 0 / Atmosphere LUT,0
+90,View 0 / Sky,0.011104
+90,View 0 / Surface lighting,0.461888
+90,View 0 / Auxiliary renderers,0
+90,View 0 / Resolve and display,0.103328
+90,UI composite,0.01504
+91,Viewport 0,0.628128
+91,View 0 / DXR acceleration,0
+91,View 0 / CSM shadows,0.029792
+91,View 0 / Atmosphere LUT,0
+91,View 0 / Sky,0.01104
+91,View 0 / Surface lighting,0.46784
+91,View 0 / Auxiliary renderers,0
+91,View 0 / Resolve and display,0.103008
+91,UI composite,0.015136
+92,Viewport 0,0.626272
+92,View 0 / DXR acceleration,0
+92,View 0 / CSM shadows,0.029664
+92,View 0 / Atmosphere LUT,0
+92,View 0 / Sky,0.011168
+92,View 0 / Surface lighting,0.463584
+92,View 0 / Auxiliary renderers,0
+92,View 0 / Resolve and display,0.105376
+92,UI composite,0.014784
+93,Viewport 0,0.623936
+93,View 0 / DXR acceleration,0
+93,View 0 / CSM shadows,0.029728
+93,View 0 / Atmosphere LUT,0
+93,View 0 / Sky,0.0112
+93,View 0 / Surface lighting,0.463456
+93,View 0 / Auxiliary renderers,0
+93,View 0 / Resolve and display,0.10304
+93,UI composite,0.015008
+94,Viewport 0,0.623936
+94,View 0 / DXR acceleration,0
+94,View 0 / CSM shadows,0.029344
+94,View 0 / Atmosphere LUT,0
+94,View 0 / Sky,0.011104
+94,View 0 / Surface lighting,0.463712
+94,View 0 / Auxiliary renderers,0
+94,View 0 / Resolve and display,0.103584
+94,UI composite,0.015264
+95,Viewport 0,0.63216
+95,View 0 / DXR acceleration,3.2e-05
+95,View 0 / CSM shadows,0.029824
+95,View 0 / Atmosphere LUT,0
+95,View 0 / Sky,0.01104
+95,View 0 / Surface lighting,0.470272
+95,View 0 / Auxiliary renderers,0
+95,View 0 / Resolve and display,0.104608
+95,UI composite,0.015072
+96,Viewport 0,0.62832
+96,View 0 / DXR acceleration,3.2e-05
+96,View 0 / CSM shadows,0.029696
+96,View 0 / Atmosphere LUT,0
+96,View 0 / Sky,0.011168
+96,View 0 / Surface lighting,0.467136
+96,View 0 / Auxiliary renderers,0
+96,View 0 / Resolve and display,0.103744
+96,UI composite,0.015072
+97,Viewport 0,0.629856
+97,View 0 / DXR acceleration,0
+97,View 0 / CSM shadows,0.02992
+97,View 0 / Atmosphere LUT,0
+97,View 0 / Sky,0.011072
+97,View 0 / Surface lighting,0.468864
+97,View 0 / Auxiliary renderers,0
+97,View 0 / Resolve and display,0.10368
+97,UI composite,0.015072
+98,Viewport 0,0.628192
+98,View 0 / DXR acceleration,0
+98,View 0 / CSM shadows,0.0296
+98,View 0 / Atmosphere LUT,0
+98,View 0 / Sky,0.01104
+98,View 0 / Surface lighting,0.46752
+98,View 0 / Auxiliary renderers,0
+98,View 0 / Resolve and display,0.103488
+98,UI composite,0.014848
+99,Viewport 0,0.628448
+99,View 0 / DXR acceleration,0
+99,View 0 / CSM shadows,0.029888
+99,View 0 / Atmosphere LUT,0
+99,View 0 / Sky,0.011296
+99,View 0 / Surface lighting,0.467424
+99,View 0 / Auxiliary renderers,0
+99,View 0 / Resolve and display,0.103488
+99,UI composite,0.01504
+100,Viewport 0,0.623872
+100,View 0 / DXR acceleration,0
+100,View 0 / CSM shadows,0.029696
+100,View 0 / Atmosphere LUT,3.2e-05
+100,View 0 / Sky,0.011072
+100,View 0 / Surface lighting,0.46256
+100,View 0 / Auxiliary renderers,0
+100,View 0 / Resolve and display,0.104064
+100,UI composite,0.015104
+101,Viewport 0,0.628672
+101,View 0 / DXR acceleration,0
+101,View 0 / CSM shadows,0.029984
+101,View 0 / Atmosphere LUT,0
+101,View 0 / Sky,0.011104
+101,View 0 / Surface lighting,0.465696
+101,View 0 / Auxiliary renderers,0
+101,View 0 / Resolve and display,0.105504
+101,UI composite,0.015232
+102,Viewport 0,0.627776
+102,View 0 / DXR acceleration,0
+102,View 0 / CSM shadows,0.029248
+102,View 0 / Atmosphere LUT,0
+102,View 0 / Sky,0.011104
+102,View 0 / Surface lighting,0.467392
+102,View 0 / Auxiliary renderers,0
+102,View 0 / Resolve and display,0.103488
+102,UI composite,0.0152
+103,Viewport 0,0.625824
+103,View 0 / DXR acceleration,0
+103,View 0 / CSM shadows,0.02992
+103,View 0 / Atmosphere LUT,0
+103,View 0 / Sky,0.011104
+103,View 0 / Surface lighting,0.464512
+103,View 0 / Auxiliary renderers,0
+103,View 0 / Resolve and display,0.103936
+103,UI composite,0.015168
+104,Viewport 0,0.626144
+104,View 0 / DXR acceleration,0
+104,View 0 / CSM shadows,0.029472
+104,View 0 / Atmosphere LUT,0
+104,View 0 / Sky,0.011136
+104,View 0 / Surface lighting,0.465152
+104,View 0 / Auxiliary renderers,0
+104,View 0 / Resolve and display,0.103872
+104,UI composite,0.015136
+105,Viewport 0,0.628704
+105,View 0 / DXR acceleration,3.2e-05
+105,View 0 / CSM shadows,0.02976
+105,View 0 / Atmosphere LUT,0
+105,View 0 / Sky,0.011168
+105,View 0 / Surface lighting,0.468064
+105,View 0 / Auxiliary renderers,0
+105,View 0 / Resolve and display,0.103296
+105,UI composite,0.015392
+106,Viewport 0,0.625664
+106,View 0 / DXR acceleration,0
+106,View 0 / CSM shadows,0.029696
+106,View 0 / Atmosphere LUT,0
+106,View 0 / Sky,0.011168
+106,View 0 / Surface lighting,0.46416
+106,View 0 / Auxiliary renderers,0
+106,View 0 / Resolve and display,0.10448
+106,UI composite,0.015104
+107,Viewport 0,0.62432
+107,View 0 / DXR acceleration,0
+107,View 0 / CSM shadows,0.02976
+107,View 0 / Atmosphere LUT,0
+107,View 0 / Sky,0.011008
+107,View 0 / Surface lighting,0.462336
+107,View 0 / Auxiliary renderers,0
+107,View 0 / Resolve and display,0.104864
+107,UI composite,0.01488
+108,Viewport 0,0.626816
+108,View 0 / DXR acceleration,0
+108,View 0 / CSM shadows,0.029504
+108,View 0 / Atmosphere LUT,0
+108,View 0 / Sky,0.011136
+108,View 0 / Surface lighting,0.466848
+108,View 0 / Auxiliary renderers,0
+108,View 0 / Resolve and display,0.10304
+108,UI composite,0.014752
+109,Viewport 0,0.621984
+109,View 0 / DXR acceleration,0
+109,View 0 / CSM shadows,0.029824
+109,View 0 / Atmosphere LUT,0
+109,View 0 / Sky,0.01104
+109,View 0 / Surface lighting,0.46144
+109,View 0 / Auxiliary renderers,0
+109,View 0 / Resolve and display,0.103232
+109,UI composite,0.01504
+110,Viewport 0,0.627872
+110,View 0 / DXR acceleration,0
+110,View 0 / CSM shadows,0.029376
+110,View 0 / Atmosphere LUT,0
+110,View 0 / Sky,0.01104
+110,View 0 / Surface lighting,0.465632
+110,View 0 / Auxiliary renderers,0
+110,View 0 / Resolve and display,0.105312
+110,UI composite,0.015328
+111,Viewport 0,0.62256
+111,View 0 / DXR acceleration,0
+111,View 0 / CSM shadows,0.02976
+111,View 0 / Atmosphere LUT,0
+111,View 0 / Sky,0.01104
+111,View 0 / Surface lighting,0.461856
+111,View 0 / Auxiliary renderers,0
+111,View 0 / Resolve and display,0.10352
+111,UI composite,0.015296
+112,Viewport 0,0.625504
+112,View 0 / DXR acceleration,0
+112,View 0 / CSM shadows,0.029696
+112,View 0 / Atmosphere LUT,0
+112,View 0 / Sky,0.011104
+112,View 0 / Surface lighting,0.464544
+112,View 0 / Auxiliary renderers,0
+112,View 0 / Resolve and display,0.104096
+112,UI composite,0.015264
+113,Viewport 0,0.629664
+113,View 0 / DXR acceleration,0
+113,View 0 / CSM shadows,0.029824
+113,View 0 / Atmosphere LUT,0
+113,View 0 / Sky,0.011072
+113,View 0 / Surface lighting,0.467744
+113,View 0 / Auxiliary renderers,0
+113,View 0 / Resolve and display,0.104608
+113,UI composite,0.01488
+114,Viewport 0,0.621888
+114,View 0 / DXR acceleration,0
+114,View 0 / CSM shadows,0.02944
+114,View 0 / Atmosphere LUT,0
+114,View 0 / Sky,0.011168
+114,View 0 / Surface lighting,0.461568
+114,View 0 / Auxiliary renderers,0
+114,View 0 / Resolve and display,0.103328
+114,UI composite,0.01536
+115,Viewport 0,0.627168
+115,View 0 / DXR acceleration,0
+115,View 0 / CSM shadows,0.029728
+115,View 0 / Atmosphere LUT,0
+115,View 0 / Sky,0.010976
+115,View 0 / Surface lighting,0.466912
+115,View 0 / Auxiliary renderers,0
+115,View 0 / Resolve and display,0.103072
+115,UI composite,0.015008
+116,Viewport 0,0.624896
+116,View 0 / DXR acceleration,0
+116,View 0 / CSM shadows,0.02976
+116,View 0 / Atmosphere LUT,0
+116,View 0 / Sky,0.011136
+116,View 0 / Surface lighting,0.4624
+116,View 0 / Auxiliary renderers,0
+116,View 0 / Resolve and display,0.105184
+116,UI composite,0.015328
+117,Viewport 0,0.625504
+117,View 0 / DXR acceleration,0
+117,View 0 / CSM shadows,0.02976
+117,View 0 / Atmosphere LUT,3.2e-05
+117,View 0 / Sky,0.011008
+117,View 0 / Surface lighting,0.46496
+117,View 0 / Auxiliary renderers,0
+117,View 0 / Resolve and display,0.103424
+117,UI composite,0.015136
+118,Viewport 0,0.623456
+118,View 0 / DXR acceleration,0
+118,View 0 / CSM shadows,0.029344
+118,View 0 / Atmosphere LUT,0
+118,View 0 / Sky,0.011104
+118,View 0 / Surface lighting,0.462528
+118,View 0 / Auxiliary renderers,0
+118,View 0 / Resolve and display,0.104256
+118,UI composite,0.01536
+119,Viewport 0,0.624672
+119,View 0 / DXR acceleration,0
+119,View 0 / CSM shadows,0.029952
+119,View 0 / Atmosphere LUT,0
+119,View 0 / Sky,0.01104
+119,View 0 / Surface lighting,0.462496
+119,View 0 / Auxiliary renderers,0
+119,View 0 / Resolve and display,0.104832
+119,UI composite,0.015328
+120,Viewport 0,0.621568
+120,View 0 / DXR acceleration,0
+120,View 0 / CSM shadows,0.029664
+120,View 0 / Atmosphere LUT,3.2e-05
+120,View 0 / Sky,0.011168
+120,View 0 / Surface lighting,0.460512
+120,View 0 / Auxiliary renderers,0
+120,View 0 / Resolve and display,0.103616
+120,UI composite,0.015616
+121,Viewport 0,0.631072
+121,View 0 / DXR acceleration,0
+121,View 0 / CSM shadows,0.029824
+121,View 0 / Atmosphere LUT,0
+121,View 0 / Sky,0.01104
+121,View 0 / Surface lighting,0.46896
+121,View 0 / Auxiliary renderers,0
+121,View 0 / Resolve and display,0.104832
+121,UI composite,0.015104
+122,Viewport 0,0.626624
+122,View 0 / DXR acceleration,0
+122,View 0 / CSM shadows,0.029664
+122,View 0 / Atmosphere LUT,0
+122,View 0 / Sky,0.011072
+122,View 0 / Surface lighting,0.46368
+122,View 0 / Auxiliary renderers,0
+122,View 0 / Resolve and display,0.105664
+122,UI composite,0.015008
+123,Viewport 0,0.624064
+123,View 0 / DXR acceleration,0
+123,View 0 / CSM shadows,0.029952
+123,View 0 / Atmosphere LUT,0
+123,View 0 / Sky,0.0112
+123,View 0 / Surface lighting,0.463008
+123,View 0 / Auxiliary renderers,0
+123,View 0 / Resolve and display,0.103488
+123,UI composite,0.015264
+124,Viewport 0,0.62256
+124,View 0 / DXR acceleration,0
+124,View 0 / CSM shadows,0.029792
+124,View 0 / Atmosphere LUT,0
+124,View 0 / Sky,0.011008
+124,View 0 / Surface lighting,0.46128
+124,View 0 / Auxiliary renderers,0
+124,View 0 / Resolve and display,0.104
+124,UI composite,0.015264
+125,Viewport 0,0.628256
+125,View 0 / DXR acceleration,0
+125,View 0 / CSM shadows,0.030016
+125,View 0 / Atmosphere LUT,0
+125,View 0 / Sky,0.011072
+125,View 0 / Surface lighting,0.466816
+125,View 0 / Auxiliary renderers,0
+125,View 0 / Resolve and display,0.103872
+125,UI composite,0.015072
+126,Viewport 0,0.61936
+126,View 0 / DXR acceleration,0
+126,View 0 / CSM shadows,0.029312
+126,View 0 / Atmosphere LUT,0
+126,View 0 / Sky,0.011104
+126,View 0 / Surface lighting,0.459616
+126,View 0 / Auxiliary renderers,0
+126,View 0 / Resolve and display,0.102944
+126,UI composite,0.015296
+127,Viewport 0,0.620992
+127,View 0 / DXR acceleration,3.2e-05
+127,View 0 / CSM shadows,0.029664
+127,View 0 / Atmosphere LUT,0
+127,View 0 / Sky,0.01104
+127,View 0 / Surface lighting,0.460832
+127,View 0 / Auxiliary renderers,0
+127,View 0 / Resolve and display,0.102976
+127,UI composite,0.014976
+128,Viewport 0,0.620704
+128,View 0 / DXR acceleration,0
+128,View 0 / CSM shadows,0.029888
+128,View 0 / Atmosphere LUT,0
+128,View 0 / Sky,0.011104
+128,View 0 / Surface lighting,0.4576
+128,View 0 / Auxiliary renderers,0
+128,View 0 / Resolve and display,0.105568
+128,UI composite,0.015008
+129,Viewport 0,0.629248
+129,View 0 / DXR acceleration,0
+129,View 0 / CSM shadows,0.02992
+129,View 0 / Atmosphere LUT,0
+129,View 0 / Sky,0.011232
+129,View 0 / Surface lighting,0.468288
+129,View 0 / Auxiliary renderers,0
+129,View 0 / Resolve and display,0.10352
+129,UI composite,0.015072
+130,Viewport 0,0.620928
+130,View 0 / DXR acceleration,0
+130,View 0 / CSM shadows,0.029504
+130,View 0 / Atmosphere LUT,0
+130,View 0 / Sky,0.011168
+130,View 0 / Surface lighting,0.46
+130,View 0 / Auxiliary renderers,0
+130,View 0 / Resolve and display,0.103776
+130,UI composite,0.015232
+131,Viewport 0,0.629824
+131,View 0 / DXR acceleration,3.2e-05
+131,View 0 / CSM shadows,0.029792
+131,View 0 / Atmosphere LUT,0
+131,View 0 / Sky,0.011008
+131,View 0 / Surface lighting,0.467648
+131,View 0 / Auxiliary renderers,3.2e-05
+131,View 0 / Resolve and display,0.104992
+131,UI composite,0.015072
+132,Viewport 0,0.625184
+132,View 0 / DXR acceleration,0
+132,View 0 / CSM shadows,0.029344
+132,View 0 / Atmosphere LUT,0
+132,View 0 / Sky,0.0112
+132,View 0 / Surface lighting,0.46448
+132,View 0 / Auxiliary renderers,0
+132,View 0 / Resolve and display,0.103552
+132,UI composite,0.0152
+133,Viewport 0,0.626688
+133,View 0 / DXR acceleration,0
+133,View 0 / CSM shadows,0.029792
+133,View 0 / Atmosphere LUT,0
+133,View 0 / Sky,0.011072
+133,View 0 / Surface lighting,0.466048
+133,View 0 / Auxiliary renderers,0
+133,View 0 / Resolve and display,0.10336
+133,UI composite,0.015072
+134,Viewport 0,0.62576
+134,View 0 / DXR acceleration,0
+134,View 0 / CSM shadows,0.02976
+134,View 0 / Atmosphere LUT,0
+134,View 0 / Sky,0.011168
+134,View 0 / Surface lighting,0.463872
+134,View 0 / Auxiliary renderers,0
+134,View 0 / Resolve and display,0.10432
+134,UI composite,0.01552
+135,Viewport 0,0.630592
+135,View 0 / DXR acceleration,0
+135,View 0 / CSM shadows,0.029952
+135,View 0 / Atmosphere LUT,0
+135,View 0 / Sky,0.01104
+135,View 0 / Surface lighting,0.469568
+135,View 0 / Auxiliary renderers,0
+135,View 0 / Resolve and display,0.103648
+135,UI composite,0.015712
+136,Viewport 0,0.623136
+136,View 0 / DXR acceleration,0
+136,View 0 / CSM shadows,0.029888
+136,View 0 / Atmosphere LUT,3.2e-05
+136,View 0 / Sky,0.011136
+136,View 0 / Surface lighting,0.461792
+136,View 0 / Auxiliary renderers,0
+136,View 0 / Resolve and display,0.103936
+136,UI composite,0.014976
+137,Viewport 0,0.63072
+137,View 0 / DXR acceleration,0
+137,View 0 / CSM shadows,0.029696
+137,View 0 / Atmosphere LUT,0
+137,View 0 / Sky,0.01104
+137,View 0 / Surface lighting,0.469344
+137,View 0 / Auxiliary renderers,3.2e-05
+137,View 0 / Resolve and display,0.104288
+137,UI composite,0.014944
+138,Viewport 0,0.62304
+138,View 0 / DXR acceleration,0
+138,View 0 / CSM shadows,0.029472
+138,View 0 / Atmosphere LUT,0
+138,View 0 / Sky,0.011136
+138,View 0 / Surface lighting,0.46304
+138,View 0 / Auxiliary renderers,0
+138,View 0 / Resolve and display,0.103136
+138,UI composite,0.015136
+139,Viewport 0,0.629888
+139,View 0 / DXR acceleration,0
+139,View 0 / CSM shadows,0.029632
+139,View 0 / Atmosphere LUT,0
+139,View 0 / Sky,0.011104
+139,View 0 / Surface lighting,0.469248
+139,View 0 / Auxiliary renderers,3.2e-05
+139,View 0 / Resolve and display,0.10336
+139,UI composite,0.015264
+140,Viewport 0,0.626912
+140,View 0 / DXR acceleration,0
+140,View 0 / CSM shadows,0.029696
+140,View 0 / Atmosphere LUT,0
+140,View 0 / Sky,0.011136
+140,View 0 / Surface lighting,0.46448
+140,View 0 / Auxiliary renderers,0
+140,View 0 / Resolve and display,0.10512
+140,UI composite,0.014976
+141,Viewport 0,0.634432
+141,View 0 / DXR acceleration,0
+141,View 0 / CSM shadows,0.029792
+141,View 0 / Atmosphere LUT,0
+141,View 0 / Sky,0.011008
+141,View 0 / Surface lighting,0.473376
+141,View 0 / Auxiliary renderers,0
+141,View 0 / Resolve and display,0.103968
+141,UI composite,0.0152
+142,Viewport 0,0.624352
+142,View 0 / DXR acceleration,0
+142,View 0 / CSM shadows,0.0296
+142,View 0 / Atmosphere LUT,0
+142,View 0 / Sky,0.010976
+142,View 0 / Surface lighting,0.46336
+142,View 0 / Auxiliary renderers,0
+142,View 0 / Resolve and display,0.104064
+142,UI composite,0.015264
+143,Viewport 0,0.636288
+143,View 0 / DXR acceleration,0
+143,View 0 / CSM shadows,0.029888
+143,View 0 / Atmosphere LUT,0
+143,View 0 / Sky,0.01104
+143,View 0 / Surface lighting,0.473792
+143,View 0 / Auxiliary renderers,0
+143,View 0 / Resolve and display,0.104704
+143,UI composite,0.01488
+144,Viewport 0,0.62704
+144,View 0 / DXR acceleration,0
+144,View 0 / CSM shadows,0.029376
+144,View 0 / Atmosphere LUT,0
+144,View 0 / Sky,0.011136
+144,View 0 / Surface lighting,0.466272
+144,View 0 / Auxiliary renderers,0
+144,View 0 / Resolve and display,0.103712
+144,UI composite,0.015296
+145,Viewport 0,0.627936
+145,View 0 / DXR acceleration,0
+145,View 0 / CSM shadows,0.029728
+145,View 0 / Atmosphere LUT,0
+145,View 0 / Sky,0.011104
+145,View 0 / Surface lighting,0.466816
+145,View 0 / Auxiliary renderers,0
+145,View 0 / Resolve and display,0.103808
+145,UI composite,0.01536
+146,Viewport 0,0.628704
+146,View 0 / DXR acceleration,0
+146,View 0 / CSM shadows,0.029376
+146,View 0 / Atmosphere LUT,0
+146,View 0 / Sky,0.011072
+146,View 0 / Surface lighting,0.467648
+146,View 0 / Auxiliary renderers,0
+146,View 0 / Resolve and display,0.104192
+146,UI composite,0.01504
+147,Viewport 0,0.633728
+147,View 0 / DXR acceleration,0
+147,View 0 / CSM shadows,0.02992
+147,View 0 / Atmosphere LUT,0
+147,View 0 / Sky,0.011008
+147,View 0 / Surface lighting,0.472224
+147,View 0 / Auxiliary renderers,0
+147,View 0 / Resolve and display,0.104224
+147,UI composite,0.015008
+148,Viewport 0,0.623776
+148,View 0 / DXR acceleration,0
+148,View 0 / CSM shadows,0.029664
+148,View 0 / Atmosphere LUT,0
+148,View 0 / Sky,0.011136
+148,View 0 / Surface lighting,0.46224
+148,View 0 / Auxiliary renderers,0
+148,View 0 / Resolve and display,0.104352
+148,UI composite,0.015296
+149,Viewport 0,0.626688
+149,View 0 / DXR acceleration,3.2e-05
+149,View 0 / CSM shadows,0.029888
+149,View 0 / Atmosphere LUT,0
+149,View 0 / Sky,0.011008
+149,View 0 / Surface lighting,0.46336
+149,View 0 / Auxiliary renderers,0
+149,View 0 / Resolve and display,0.105984
+149,UI composite,0.014944
+150,Viewport 0,0.625376
+150,View 0 / DXR acceleration,0
+150,View 0 / CSM shadows,0.0296
+150,View 0 / Atmosphere LUT,0
+150,View 0 / Sky,0.011264
+150,View 0 / Surface lighting,0.464736
+150,View 0 / Auxiliary renderers,0
+150,View 0 / Resolve and display,0.103296
+150,UI composite,0.01488
+151,Viewport 0,0.631296
+151,View 0 / DXR acceleration,0
+151,View 0 / CSM shadows,0.029664
+151,View 0 / Atmosphere LUT,0
+151,View 0 / Sky,0.011104
+151,View 0 / Surface lighting,0.470656
+151,View 0 / Auxiliary renderers,0
+151,View 0 / Resolve and display,0.103584
+151,UI composite,0.015168
+152,Viewport 0,0.623072
+152,View 0 / DXR acceleration,0
+152,View 0 / CSM shadows,0.029792
+152,View 0 / Atmosphere LUT,0
+152,View 0 / Sky,0.011008
+152,View 0 / Surface lighting,0.460704
+152,View 0 / Auxiliary renderers,0
+152,View 0 / Resolve and display,0.105152
+152,UI composite,0.015008
+153,Viewport 0,0.630496
+153,View 0 / DXR acceleration,0
+153,View 0 / CSM shadows,0.029728
+153,View 0 / Atmosphere LUT,0
+153,View 0 / Sky,0.011136
+153,View 0 / Surface lighting,0.46944
+153,View 0 / Auxiliary renderers,0
+153,View 0 / Resolve and display,0.103776
+153,UI composite,0.015296
+154,Viewport 0,0.622944
+154,View 0 / DXR acceleration,0
+154,View 0 / CSM shadows,0.029664
+154,View 0 / Atmosphere LUT,0
+154,View 0 / Sky,0.0112
+154,View 0 / Surface lighting,0.461696
+154,View 0 / Auxiliary renderers,0
+154,View 0 / Resolve and display,0.104096
+154,UI composite,0.015488
+155,Viewport 0,0.62048
+155,View 0 / DXR acceleration,0
+155,View 0 / CSM shadows,0.030048
+155,View 0 / Atmosphere LUT,0
+155,View 0 / Sky,0.0112
+155,View 0 / Surface lighting,0.458912
+155,View 0 / Auxiliary renderers,3.2e-05
+155,View 0 / Resolve and display,0.103936
+155,UI composite,0.015232
+156,Viewport 0,0.625888
+156,View 0 / DXR acceleration,0
+156,View 0 / CSM shadows,0.029568
+156,View 0 / Atmosphere LUT,0
+156,View 0 / Sky,0.01104
+156,View 0 / Surface lighting,0.465056
+156,View 0 / Auxiliary renderers,0
+156,View 0 / Resolve and display,0.103808
+156,UI composite,0.015616
+157,Viewport 0,0.622912
+157,View 0 / DXR acceleration,0
+157,View 0 / CSM shadows,0.029856
+157,View 0 / Atmosphere LUT,0
+157,View 0 / Sky,0.01104
+157,View 0 / Surface lighting,0.462208
+157,View 0 / Auxiliary renderers,0
+157,View 0 / Resolve and display,0.103456
+157,UI composite,0.015072
+158,Viewport 0,0.63264
+158,View 0 / DXR acceleration,3.2e-05
+158,View 0 / CSM shadows,0.029952
+158,View 0 / Atmosphere LUT,0
+158,View 0 / Sky,0.01104
+158,View 0 / Surface lighting,0.468512
+158,View 0 / Auxiliary renderers,0
+158,View 0 / Resolve and display,0.106272
+158,UI composite,0.015232
+159,Viewport 0,0.62736
+159,View 0 / DXR acceleration,0
+159,View 0 / CSM shadows,0.029792
+159,View 0 / Atmosphere LUT,0
+159,View 0 / Sky,0.011008
+159,View 0 / Surface lighting,0.466816
+159,View 0 / Auxiliary renderers,0
+159,View 0 / Resolve and display,0.103424
+159,UI composite,0.01536
+160,Viewport 0,0.618624
+160,View 0 / DXR acceleration,0
+160,View 0 / CSM shadows,0.029472
+160,View 0 / Atmosphere LUT,0
+160,View 0 / Sky,0.011072
+160,View 0 / Surface lighting,0.457984
+160,View 0 / Auxiliary renderers,0
+160,View 0 / Resolve and display,0.103552
+160,UI composite,0.01536
+161,Viewport 0,0.632544
+161,View 0 / DXR acceleration,0
+161,View 0 / CSM shadows,0.029696
+161,View 0 / Atmosphere LUT,0
+161,View 0 / Sky,0.010976
+161,View 0 / Surface lighting,0.47088
+161,View 0 / Auxiliary renderers,0
+161,View 0 / Resolve and display,0.10464
+161,UI composite,0.014912
+162,Viewport 0,0.626624
+162,View 0 / DXR acceleration,0
+162,View 0 / CSM shadows,0.029536
+162,View 0 / Atmosphere LUT,0
+162,View 0 / Sky,0.011168
+162,View 0 / Surface lighting,0.466176
+162,View 0 / Auxiliary renderers,0
+162,View 0 / Resolve and display,0.10352
+162,UI composite,0.015328
+163,Viewport 0,0.629952
+163,View 0 / DXR acceleration,0
+163,View 0 / CSM shadows,0.029664
+163,View 0 / Atmosphere LUT,0
+163,View 0 / Sky,0.0112
+163,View 0 / Surface lighting,0.468256
+163,View 0 / Auxiliary renderers,3.2e-05
+163,View 0 / Resolve and display,0.104288
+163,UI composite,0.014912
+164,Viewport 0,0.629632
+164,View 0 / DXR acceleration,0
+164,View 0 / CSM shadows,0.029472
+164,View 0 / Atmosphere LUT,0
+164,View 0 / Sky,0.011072
+164,View 0 / Surface lighting,0.467168
+164,View 0 / Auxiliary renderers,3.2e-05
+164,View 0 / Resolve and display,0.105408
+164,UI composite,0.015424
+165,Viewport 0,0.628864
+165,View 0 / DXR acceleration,0
+165,View 0 / CSM shadows,0.029856
+165,View 0 / Atmosphere LUT,0
+165,View 0 / Sky,0.01104
+165,View 0 / Surface lighting,0.468128
+165,View 0 / Auxiliary renderers,0
+165,View 0 / Resolve and display,0.103424
+165,UI composite,0.015232
+166,Viewport 0,0.619712
+166,View 0 / DXR acceleration,3.2e-05
+166,View 0 / CSM shadows,0.029504
+166,View 0 / Atmosphere LUT,0
+166,View 0 / Sky,0.011072
+166,View 0 / Surface lighting,0.459424
+166,View 0 / Auxiliary renderers,0
+166,View 0 / Resolve and display,0.10352
+166,UI composite,0.01488
+167,Viewport 0,0.624832
+167,View 0 / DXR acceleration,0
+167,View 0 / CSM shadows,0.029888
+167,View 0 / Atmosphere LUT,0
+167,View 0 / Sky,0.011104
+167,View 0 / Surface lighting,0.46416
+167,View 0 / Auxiliary renderers,3.2e-05
+167,View 0 / Resolve and display,0.103328
+167,UI composite,0.015168
+168,Viewport 0,0.628704
+168,View 0 / DXR acceleration,0
+168,View 0 / CSM shadows,0.02992
+168,View 0 / Atmosphere LUT,0
+168,View 0 / Sky,0.011072
+168,View 0 / Surface lighting,0.467872
+168,View 0 / Auxiliary renderers,0
+168,View 0 / Resolve and display,0.103456
+168,UI composite,0.015392
+169,Viewport 0,0.623904
+169,View 0 / DXR acceleration,0
+169,View 0 / CSM shadows,0.0296
+169,View 0 / Atmosphere LUT,0
+169,View 0 / Sky,0.01104
+169,View 0 / Surface lighting,0.463232
+169,View 0 / Auxiliary renderers,0
+169,View 0 / Resolve and display,0.103648
+169,UI composite,0.015584
+170,Viewport 0,0.626464
+170,View 0 / DXR acceleration,0
+170,View 0 / CSM shadows,0.029472
+170,View 0 / Atmosphere LUT,0
+170,View 0 / Sky,0.010976
+170,View 0 / Surface lighting,0.463872
+170,View 0 / Auxiliary renderers,0
+170,View 0 / Resolve and display,0.105504
+170,UI composite,0.014944
+171,Viewport 0,0.629952
+171,View 0 / DXR acceleration,0
+171,View 0 / CSM shadows,0.029664
+171,View 0 / Atmosphere LUT,3.2e-05
+171,View 0 / Sky,0.010976
+171,View 0 / Surface lighting,0.469344
+171,View 0 / Auxiliary renderers,0
+171,View 0 / Resolve and display,0.10368
+171,UI composite,0.015232
+172,Viewport 0,0.629024
+172,View 0 / DXR acceleration,0
+172,View 0 / CSM shadows,0.029312
+172,View 0 / Atmosphere LUT,0
+172,View 0 / Sky,0.011104
+172,View 0 / Surface lighting,0.468224
+172,View 0 / Auxiliary renderers,0
+172,View 0 / Resolve and display,0.104
+172,UI composite,0.015328
+173,Viewport 0,0.63424
+173,View 0 / DXR acceleration,0
+173,View 0 / CSM shadows,0.030176
+173,View 0 / Atmosphere LUT,0
+173,View 0 / Sky,0.011168
+173,View 0 / Surface lighting,0.470944
+173,View 0 / Auxiliary renderers,0
+173,View 0 / Resolve and display,0.105376
+173,UI composite,0.015328
+174,Viewport 0,0.624032
+174,View 0 / DXR acceleration,0
+174,View 0 / CSM shadows,0.029664
+174,View 0 / Atmosphere LUT,0
+174,View 0 / Sky,0.011168
+174,View 0 / Surface lighting,0.463712
+174,View 0 / Auxiliary renderers,0
+174,View 0 / Resolve and display,0.103232
+174,UI composite,0.01568
+175,Viewport 0,0.630944
+175,View 0 / DXR acceleration,0
+175,View 0 / CSM shadows,0.029856
+175,View 0 / Atmosphere LUT,0
+175,View 0 / Sky,0.011136
+175,View 0 / Surface lighting,0.469792
+175,View 0 / Auxiliary renderers,0
+175,View 0 / Resolve and display,0.10368
+175,UI composite,0.0152
+176,Viewport 0,0.6304
+176,View 0 / DXR acceleration,0
+176,View 0 / CSM shadows,0.02992
+176,View 0 / Atmosphere LUT,0
+176,View 0 / Sky,0.0112
+176,View 0 / Surface lighting,0.4688
+176,View 0 / Auxiliary renderers,0
+176,View 0 / Resolve and display,0.104
+176,UI composite,0.015424
+177,Viewport 0,0.620832
+177,View 0 / DXR acceleration,0
+177,View 0 / CSM shadows,0.029728
+177,View 0 / Atmosphere LUT,0
+177,View 0 / Sky,0.011072
+177,View 0 / Surface lighting,0.460032
+177,View 0 / Auxiliary renderers,0
+177,View 0 / Resolve and display,0.103776
+177,UI composite,0.015424
+178,Viewport 0,0.623392
+178,View 0 / DXR acceleration,0
+178,View 0 / CSM shadows,0.0296
+178,View 0 / Atmosphere LUT,0
+178,View 0 / Sky,0.010976
+178,View 0 / Surface lighting,0.462496
+178,View 0 / Auxiliary renderers,0
+178,View 0 / Resolve and display,0.10384
+178,UI composite,0.015232
+179,Viewport 0,0.625824
+179,View 0 / DXR acceleration,0
+179,View 0 / CSM shadows,0.029856
+179,View 0 / Atmosphere LUT,0
+179,View 0 / Sky,0.011008
+179,View 0 / Surface lighting,0.463648
+179,View 0 / Auxiliary renderers,0
+179,View 0 / Resolve and display,0.104448
+179,UI composite,0.014752
+180,Viewport 0,0.621376
+180,View 0 / DXR acceleration,0
+180,View 0 / CSM shadows,0.02928
+180,View 0 / Atmosphere LUT,0
+180,View 0 / Sky,0.011232
+180,View 0 / Surface lighting,0.46096
+180,View 0 / Auxiliary renderers,0
+180,View 0 / Resolve and display,0.10352
+180,UI composite,0.015392
+181,Viewport 0,0.629632
+181,View 0 / DXR acceleration,0
+181,View 0 / CSM shadows,0.029824
+181,View 0 / Atmosphere LUT,0
+181,View 0 / Sky,0.01104
+181,View 0 / Surface lighting,0.468608
+181,View 0 / Auxiliary renderers,0
+181,View 0 / Resolve and display,0.10368
+181,UI composite,0.0152
+182,Viewport 0,0.627104
+182,View 0 / DXR acceleration,3.2e-05
+182,View 0 / CSM shadows,0.029632
+182,View 0 / Atmosphere LUT,0
+182,View 0 / Sky,0.0112
+182,View 0 / Surface lighting,0.4648
+182,View 0 / Auxiliary renderers,0
+182,View 0 / Resolve and display,0.104992
+182,UI composite,0.015136
+183,Viewport 0,0.622912
+183,View 0 / DXR acceleration,0
+183,View 0 / CSM shadows,0.029952
+183,View 0 / Atmosphere LUT,0
+183,View 0 / Sky,0.011072
+183,View 0 / Surface lighting,0.461952
+183,View 0 / Auxiliary renderers,0
+183,View 0 / Resolve and display,0.103616
+183,UI composite,0.014976
+184,Viewport 0,0.62544
+184,View 0 / DXR acceleration,0
+184,View 0 / CSM shadows,0.029696
+184,View 0 / Atmosphere LUT,0
+184,View 0 / Sky,0.010976
+184,View 0 / Surface lighting,0.464832
+184,View 0 / Auxiliary renderers,0
+184,View 0 / Resolve and display,0.103488
+184,UI composite,0.014688
+185,Viewport 0,0.62784
+185,View 0 / DXR acceleration,3.2e-05
+185,View 0 / CSM shadows,0.029824
+185,View 0 / Atmosphere LUT,0
+185,View 0 / Sky,0.010976
+185,View 0 / Surface lighting,0.466432
+185,View 0 / Auxiliary renderers,0
+185,View 0 / Resolve and display,0.104288
+185,UI composite,0.014816
+186,Viewport 0,0.633536
+186,View 0 / DXR acceleration,0
+186,View 0 / CSM shadows,0.029696
+186,View 0 / Atmosphere LUT,0
+186,View 0 / Sky,0.011168
+186,View 0 / Surface lighting,0.472768
+186,View 0 / Auxiliary renderers,0
+186,View 0 / Resolve and display,0.103456
+186,UI composite,0.015072
+187,Viewport 0,0.629088
+187,View 0 / DXR acceleration,0
+187,View 0 / CSM shadows,0.029696
+187,View 0 / Atmosphere LUT,0
+187,View 0 / Sky,0.011072
+187,View 0 / Surface lighting,0.46864
+187,View 0 / Auxiliary renderers,0
+187,View 0 / Resolve and display,0.103328
+187,UI composite,0.015072
+188,Viewport 0,0.630752
+188,View 0 / DXR acceleration,0
+188,View 0 / CSM shadows,0.0296
+188,View 0 / Atmosphere LUT,0
+188,View 0 / Sky,0.01104
+188,View 0 / Surface lighting,0.46848
+188,View 0 / Auxiliary renderers,0
+188,View 0 / Resolve and display,0.105216
+188,UI composite,0.01584
+189,Viewport 0,0.623584
+189,View 0 / DXR acceleration,0
+189,View 0 / CSM shadows,0.02992
+189,View 0 / Atmosphere LUT,0
+189,View 0 / Sky,0.011008
+189,View 0 / Surface lighting,0.462496
+189,View 0 / Auxiliary renderers,0
+189,View 0 / Resolve and display,0.103872
+189,UI composite,0.015136
+190,Viewport 0,0.62
+190,View 0 / DXR acceleration,0
+190,View 0 / CSM shadows,0.029824
+190,View 0 / Atmosphere LUT,0
+190,View 0 / Sky,0.011008
+190,View 0 / Surface lighting,0.458848
+190,View 0 / Auxiliary renderers,0
+190,View 0 / Resolve and display,0.10384
+190,UI composite,0.01488
+191,Viewport 0,0.62624
+191,View 0 / DXR acceleration,0
+191,View 0 / CSM shadows,0.02992
+191,View 0 / Atmosphere LUT,3.2e-05
+191,View 0 / Sky,0.010944
+191,View 0 / Surface lighting,0.464384
+191,View 0 / Auxiliary renderers,3.2e-05
+191,View 0 / Resolve and display,0.104672
+191,UI composite,0.01536
+192,Viewport 0,0.629024
+192,View 0 / DXR acceleration,0
+192,View 0 / CSM shadows,0.029312
+192,View 0 / Atmosphere LUT,0
+192,View 0 / Sky,0.011232
+192,View 0 / Surface lighting,0.468128
+192,View 0 / Auxiliary renderers,0
+192,View 0 / Resolve and display,0.103776
+192,UI composite,0.01536
+193,Viewport 0,0.62688
+193,View 0 / DXR acceleration,3.2e-05
+193,View 0 / CSM shadows,0.029792
+193,View 0 / Atmosphere LUT,0
+193,View 0 / Sky,0.01104
+193,View 0 / Surface lighting,0.466336
+193,View 0 / Auxiliary renderers,0
+193,View 0 / Resolve and display,0.102848
+193,UI composite,0.014976
+194,Viewport 0,0.624832
+194,View 0 / DXR acceleration,0
+194,View 0 / CSM shadows,0.03008
+194,View 0 / Atmosphere LUT,0
+194,View 0 / Sky,0.01104
+194,View 0 / Surface lighting,0.462016
+194,View 0 / Auxiliary renderers,0
+194,View 0 / Resolve and display,0.105376
+194,UI composite,0.015424
+195,Viewport 0,0.630048
+195,View 0 / DXR acceleration,0
+195,View 0 / CSM shadows,0.02976
+195,View 0 / Atmosphere LUT,0
+195,View 0 / Sky,0.01104
+195,View 0 / Surface lighting,0.468576
+195,View 0 / Auxiliary renderers,0
+195,View 0 / Resolve and display,0.104416
+195,UI composite,0.015072
+196,Viewport 0,0.619328
+196,View 0 / DXR acceleration,0
+196,View 0 / CSM shadows,0.029824
+196,View 0 / Atmosphere LUT,0
+196,View 0 / Sky,0.01104
+196,View 0 / Surface lighting,0.458784
+196,View 0 / Auxiliary renderers,0
+196,View 0 / Resolve and display,0.10336
+196,UI composite,0.015072
+197,Viewport 0,0.630016
+197,View 0 / DXR acceleration,0
+197,View 0 / CSM shadows,0.029888
+197,View 0 / Atmosphere LUT,0
+197,View 0 / Sky,0.011104
+197,View 0 / Surface lighting,0.468032
+197,View 0 / Auxiliary renderers,0
+197,View 0 / Resolve and display,0.104576
+197,UI composite,0.015136
+198,Viewport 0,0.61808
+198,View 0 / DXR acceleration,0
+198,View 0 / CSM shadows,0.029664
+198,View 0 / Atmosphere LUT,0
+198,View 0 / Sky,0.011232
+198,View 0 / Surface lighting,0.45728
+198,View 0 / Auxiliary renderers,0
+198,View 0 / Resolve and display,0.103776
+198,UI composite,0.015104
+199,Viewport 0,0.627104
+199,View 0 / DXR acceleration,0
+199,View 0 / CSM shadows,0.029632
+199,View 0 / Atmosphere LUT,0
+199,View 0 / Sky,0.010976
+199,View 0 / Surface lighting,0.466624
+199,View 0 / Auxiliary renderers,0
+199,View 0 / Resolve and display,0.103456
+199,UI composite,0.015328
+200,Viewport 0,0.632224
+200,View 0 / DXR acceleration,0
+200,View 0 / CSM shadows,0.02992
+200,View 0 / Atmosphere LUT,0
+200,View 0 / Sky,0.011136
+200,View 0 / Surface lighting,0.468768
+200,View 0 / Auxiliary renderers,3.2e-05
+200,View 0 / Resolve and display,0.106304
+200,UI composite,0.015072
+201,Viewport 0,0.626848
+201,View 0 / DXR acceleration,0
+201,View 0 / CSM shadows,0.029888
+201,View 0 / Atmosphere LUT,0
+201,View 0 / Sky,0.011104
+201,View 0 / Surface lighting,0.465792
+201,View 0 / Auxiliary renderers,0
+201,View 0 / Resolve and display,0.103648
+201,UI composite,0.014912
+202,Viewport 0,0.627488
+202,View 0 / DXR acceleration,0
+202,View 0 / CSM shadows,0.029536
+202,View 0 / Atmosphere LUT,0
+202,View 0 / Sky,0.011072
+202,View 0 / Surface lighting,0.467008
+202,View 0 / Auxiliary renderers,0
+202,View 0 / Resolve and display,0.103296
+202,UI composite,0.015104
+203,Viewport 0,0.62176
+203,View 0 / DXR acceleration,0
+203,View 0 / CSM shadows,0.029888
+203,View 0 / Atmosphere LUT,0
+203,View 0 / Sky,0.011136
+203,View 0 / Surface lighting,0.460864
+203,View 0 / Auxiliary renderers,0
+203,View 0 / Resolve and display,0.103488
+203,UI composite,0.015136
+204,Viewport 0,0.622496
+204,View 0 / DXR acceleration,0
+204,View 0 / CSM shadows,0.029312
+204,View 0 / Atmosphere LUT,0
+204,View 0 / Sky,0.011168
+204,View 0 / Surface lighting,0.462464
+204,View 0 / Auxiliary renderers,0
+204,View 0 / Resolve and display,0.103136
+204,UI composite,0.015072
+205,Viewport 0,0.622304
+205,View 0 / DXR acceleration,0
+205,View 0 / CSM shadows,0.029632
+205,View 0 / Atmosphere LUT,0
+205,View 0 / Sky,0.011072
+205,View 0 / Surface lighting,0.461792
+205,View 0 / Auxiliary renderers,0
+205,View 0 / Resolve and display,0.103424
+205,UI composite,0.01488
+206,Viewport 0,0.626016
+206,View 0 / DXR acceleration,0
+206,View 0 / CSM shadows,0.029568
+206,View 0 / Atmosphere LUT,0
+206,View 0 / Sky,0.011008
+206,View 0 / Surface lighting,0.463168
+206,View 0 / Auxiliary renderers,0
+206,View 0 / Resolve and display,0.105952
+206,UI composite,0.015104
+207,Viewport 0,0.633376
+207,View 0 / DXR acceleration,0
+207,View 0 / CSM shadows,0.02976
+207,View 0 / Atmosphere LUT,0
+207,View 0 / Sky,0.011104
+207,View 0 / Surface lighting,0.471392
+207,View 0 / Auxiliary renderers,0
+207,View 0 / Resolve and display,0.10464
+207,UI composite,0.015584
+208,Viewport 0,0.617984
+208,View 0 / DXR acceleration,0
+208,View 0 / CSM shadows,0.029376
+208,View 0 / Atmosphere LUT,0
+208,View 0 / Sky,0.011168
+208,View 0 / Surface lighting,0.45728
+208,View 0 / Auxiliary renderers,0
+208,View 0 / Resolve and display,0.10384
+208,UI composite,0.014784
+209,Viewport 0,0.622944
+209,View 0 / DXR acceleration,0
+209,View 0 / CSM shadows,0.029824
+209,View 0 / Atmosphere LUT,0
+209,View 0 / Sky,0.010976
+209,View 0 / Surface lighting,0.462368
+209,View 0 / Auxiliary renderers,0
+209,View 0 / Resolve and display,0.10352
+209,UI composite,0.014752
+210,Viewport 0,0.626848
+210,View 0 / DXR acceleration,3.2e-05
+210,View 0 / CSM shadows,0.029344
+210,View 0 / Atmosphere LUT,0
+210,View 0 / Sky,0.011168
+210,View 0 / Surface lighting,0.465984
+210,View 0 / Auxiliary renderers,0
+210,View 0 / Resolve and display,0.103904
+210,UI composite,0.015296
+211,Viewport 0,0.623712
+211,View 0 / DXR acceleration,0
+211,View 0 / CSM shadows,0.02976
+211,View 0 / Atmosphere LUT,0
+211,View 0 / Sky,0.011008
+211,View 0 / Surface lighting,0.462656
+211,View 0 / Auxiliary renderers,0
+211,View 0 / Resolve and display,0.103936
+211,UI composite,0.0152
+212,Viewport 0,0.62256
+212,View 0 / DXR acceleration,0
+212,View 0 / CSM shadows,0.029696
+212,View 0 / Atmosphere LUT,0
+212,View 0 / Sky,0.011104
+212,View 0 / Surface lighting,0.459424
+212,View 0 / Auxiliary renderers,0
+212,View 0 / Resolve and display,0.105728
+212,UI composite,0.015328
+213,Viewport 0,0.6296
+213,View 0 / DXR acceleration,0
+213,View 0 / CSM shadows,0.029888
+213,View 0 / Atmosphere LUT,0
+213,View 0 / Sky,0.011136
+213,View 0 / Surface lighting,0.469088
+213,View 0 / Auxiliary renderers,3.2e-05
+213,View 0 / Resolve and display,0.103104
+213,UI composite,0.015232
+214,Viewport 0,0.623936
+214,View 0 / DXR acceleration,0
+214,View 0 / CSM shadows,0.029664
+214,View 0 / Atmosphere LUT,0
+214,View 0 / Sky,0.011264
+214,View 0 / Surface lighting,0.4632
+214,View 0 / Auxiliary renderers,0
+214,View 0 / Resolve and display,0.10336
+214,UI composite,0.015488
+215,Viewport 0,0.628608
+215,View 0 / DXR acceleration,0
+215,View 0 / CSM shadows,0.030016
+215,View 0 / Atmosphere LUT,0
+215,View 0 / Sky,0.01104
+215,View 0 / Surface lighting,0.466912
+215,View 0 / Auxiliary renderers,0
+215,View 0 / Resolve and display,0.104192
+215,UI composite,0.01504
+216,Viewport 0,0.624736
+216,View 0 / DXR acceleration,3.2e-05
+216,View 0 / CSM shadows,0.02928
+216,View 0 / Atmosphere LUT,0
+216,View 0 / Sky,0.011168
+216,View 0 / Surface lighting,0.46448
+216,View 0 / Auxiliary renderers,0
+216,View 0 / Resolve and display,0.103424
+216,UI composite,0.015264
+217,Viewport 0,0.626112
+217,View 0 / DXR acceleration,0
+217,View 0 / CSM shadows,0.029792
+217,View 0 / Atmosphere LUT,0
+217,View 0 / Sky,0.011072
+217,View 0 / Surface lighting,0.465024
+217,View 0 / Auxiliary renderers,0
+217,View 0 / Resolve and display,0.103808
+217,UI composite,0.015104
+218,Viewport 0,0.624928
+218,View 0 / DXR acceleration,0
+218,View 0 / CSM shadows,0.029632
+218,View 0 / Atmosphere LUT,0
+218,View 0 / Sky,0.011136
+218,View 0 / Surface lighting,0.462784
+218,View 0 / Auxiliary renderers,0
+218,View 0 / Resolve and display,0.104896
+218,UI composite,0.015008
+219,Viewport 0,0.630336
+219,View 0 / DXR acceleration,0
+219,View 0 / CSM shadows,0.02976
+219,View 0 / Atmosphere LUT,0
+219,View 0 / Sky,0.01104
+219,View 0 / Surface lighting,0.468704
+219,View 0 / Auxiliary renderers,0
+219,View 0 / Resolve and display,0.104544
+219,UI composite,0.015264
+220,Viewport 0,0.62528
+220,View 0 / DXR acceleration,0
+220,View 0 / CSM shadows,0.029536
+220,View 0 / Atmosphere LUT,0
+220,View 0 / Sky,0.011296
+220,View 0 / Surface lighting,0.46368
+220,View 0 / Auxiliary renderers,0
+220,View 0 / Resolve and display,0.104256
+220,UI composite,0.015008
+221,Viewport 0,0.626752
+221,View 0 / DXR acceleration,0
+221,View 0 / CSM shadows,0.029728
+221,View 0 / Atmosphere LUT,0
+221,View 0 / Sky,0.011072
+221,View 0 / Surface lighting,0.464928
+221,View 0 / Auxiliary renderers,0
+221,View 0 / Resolve and display,0.10448
+221,UI composite,0.01488
+222,Viewport 0,0.620096
+222,View 0 / DXR acceleration,0
+222,View 0 / CSM shadows,0.029376
+222,View 0 / Atmosphere LUT,3.2e-05
+222,View 0 / Sky,0.011136
+222,View 0 / Surface lighting,0.459776
+222,View 0 / Auxiliary renderers,0
+222,View 0 / Resolve and display,0.10336
+222,UI composite,0.014976
+223,Viewport 0,0.625952
+223,View 0 / DXR acceleration,0
+223,View 0 / CSM shadows,0.029696
+223,View 0 / Atmosphere LUT,0
+223,View 0 / Sky,0.011136
+223,View 0 / Surface lighting,0.46464
+223,View 0 / Auxiliary renderers,0
+223,View 0 / Resolve and display,0.10416
+223,UI composite,0.01504
+224,Viewport 0,0.62992
+224,View 0 / DXR acceleration,0
+224,View 0 / CSM shadows,0.029824
+224,View 0 / Atmosphere LUT,0
+224,View 0 / Sky,0.011072
+224,View 0 / Surface lighting,0.468576
+224,View 0 / Auxiliary renderers,0
+224,View 0 / Resolve and display,0.104064
+224,UI composite,0.015104
+225,Viewport 0,0.628864
+225,View 0 / DXR acceleration,0
+225,View 0 / CSM shadows,0.029888
+225,View 0 / Atmosphere LUT,0
+225,View 0 / Sky,0.011072
+225,View 0 / Surface lighting,0.467744
+225,View 0 / Auxiliary renderers,0
+225,View 0 / Resolve and display,0.103776
+225,UI composite,0.015168
+226,Viewport 0,0.630848
+226,View 0 / DXR acceleration,0
+226,View 0 / CSM shadows,0.029408
+226,View 0 / Atmosphere LUT,0
+226,View 0 / Sky,0.011104
+226,View 0 / Surface lighting,0.469472
+226,View 0 / Auxiliary renderers,0
+226,View 0 / Resolve and display,0.104192
+226,UI composite,0.015168
+227,Viewport 0,0.632416
+227,View 0 / DXR acceleration,0
+227,View 0 / CSM shadows,0.02992
+227,View 0 / Atmosphere LUT,0
+227,View 0 / Sky,0.011168
+227,View 0 / Surface lighting,0.468736
+227,View 0 / Auxiliary renderers,3.2e-05
+227,View 0 / Resolve and display,0.106144
+227,UI composite,0.015264
+228,Viewport 0,0.628896
+228,View 0 / DXR acceleration,0
+228,View 0 / CSM shadows,0.029184
+228,View 0 / Atmosphere LUT,0
+228,View 0 / Sky,0.011136
+228,View 0 / Surface lighting,0.46784
+228,View 0 / Auxiliary renderers,0
+228,View 0 / Resolve and display,0.104224
+228,UI composite,0.015168
+229,Viewport 0,0.627104
+229,View 0 / DXR acceleration,0
+229,View 0 / CSM shadows,0.029696
+229,View 0 / Atmosphere LUT,0
+229,View 0 / Sky,0.011072
+229,View 0 / Surface lighting,0.46656
+229,View 0 / Auxiliary renderers,0
+229,View 0 / Resolve and display,0.10336
+229,UI composite,0.0152
+230,Viewport 0,0.627968
+230,View 0 / DXR acceleration,0
+230,View 0 / CSM shadows,0.029792
+230,View 0 / Atmosphere LUT,0
+230,View 0 / Sky,0.011104
+230,View 0 / Surface lighting,0.465536
+230,View 0 / Auxiliary renderers,0
+230,View 0 / Resolve and display,0.105312
+230,UI composite,0.015072
+231,Viewport 0,0.622208
+231,View 0 / DXR acceleration,0
+231,View 0 / CSM shadows,0.029696
+231,View 0 / Atmosphere LUT,0
+231,View 0 / Sky,0.01104
+231,View 0 / Surface lighting,0.46176
+231,View 0 / Auxiliary renderers,0
+231,View 0 / Resolve and display,0.103296
+231,UI composite,0.014816
+232,Viewport 0,0.62224
+232,View 0 / DXR acceleration,0
+232,View 0 / CSM shadows,0.029824
+232,View 0 / Atmosphere LUT,0
+232,View 0 / Sky,0.01104
+232,View 0 / Surface lighting,0.461792
+232,View 0 / Auxiliary renderers,0
+232,View 0 / Resolve and display,0.103328
+232,UI composite,0.015264
+233,Viewport 0,0.627584
+233,View 0 / DXR acceleration,3.2e-05
+233,View 0 / CSM shadows,0.029984
+233,View 0 / Atmosphere LUT,0
+233,View 0 / Sky,0.011104
+233,View 0 / Surface lighting,0.465568
+233,View 0 / Auxiliary renderers,0
+233,View 0 / Resolve and display,0.104512
+233,UI composite,0.015072
+234,Viewport 0,0.619872
+234,View 0 / DXR acceleration,0
+234,View 0 / CSM shadows,0.029632
+234,View 0 / Atmosphere LUT,0
+234,View 0 / Sky,0.011168
+234,View 0 / Surface lighting,0.45888
+234,View 0 / Auxiliary renderers,3.2e-05
+234,View 0 / Resolve and display,0.103424
+234,UI composite,0.014816
+235,Viewport 0,0.62896
+235,View 0 / DXR acceleration,0
+235,View 0 / CSM shadows,0.029696
+235,View 0 / Atmosphere LUT,0
+235,View 0 / Sky,0.011072
+235,View 0 / Surface lighting,0.468064
+235,View 0 / Auxiliary renderers,0
+235,View 0 / Resolve and display,0.103712
+235,UI composite,0.01472
+236,Viewport 0,0.6256
+236,View 0 / DXR acceleration,0
+236,View 0 / CSM shadows,0.029984
+236,View 0 / Atmosphere LUT,0
+236,View 0 / Sky,0.011136
+236,View 0 / Surface lighting,0.463072
+236,View 0 / Auxiliary renderers,0
+236,View 0 / Resolve and display,0.105024
+236,UI composite,0.015168
+237,Viewport 0,0.63264
+237,View 0 / DXR acceleration,0
+237,View 0 / CSM shadows,0.029824
+237,View 0 / Atmosphere LUT,0
+237,View 0 / Sky,0.011168
+237,View 0 / Surface lighting,0.470848
+237,View 0 / Auxiliary renderers,0
+237,View 0 / Resolve and display,0.10448
+237,UI composite,0.01536
+238,Viewport 0,0.620704
+238,View 0 / DXR acceleration,0
+238,View 0 / CSM shadows,0.029664
+238,View 0 / Atmosphere LUT,0
+238,View 0 / Sky,0.011232
+238,View 0 / Surface lighting,0.460032
+238,View 0 / Auxiliary renderers,0
+238,View 0 / Resolve and display,0.103392
+238,UI composite,0.01536
+239,Viewport 0,0.625344
+239,View 0 / DXR acceleration,0
+239,View 0 / CSM shadows,0.029952
+239,View 0 / Atmosphere LUT,0
+239,View 0 / Sky,0.01104
+239,View 0 / Surface lighting,0.46432
+239,View 0 / Auxiliary renderers,0
+239,View 0 / Resolve and display,0.10368
+239,UI composite,0.015264
+240,Viewport 0,0.624736
+240,View 0 / DXR acceleration,0
+240,View 0 / CSM shadows,0.030016
+240,View 0 / Atmosphere LUT,0
+240,View 0 / Sky,0.01104
+240,View 0 / Surface lighting,0.46416
+240,View 0 / Auxiliary renderers,0
+240,View 0 / Resolve and display,0.102976
+240,UI composite,0.015328
+241,Viewport 0,0.625632
+241,View 0 / DXR acceleration,3.2e-05
+241,View 0 / CSM shadows,0.030016
+241,View 0 / Atmosphere LUT,0
+241,View 0 / Sky,0.01104
+241,View 0 / Surface lighting,0.465184
+241,View 0 / Auxiliary renderers,0
+241,View 0 / Resolve and display,0.103008
+241,UI composite,0.015296
+242,Viewport 0,0.624384
+242,View 0 / DXR acceleration,0
+242,View 0 / CSM shadows,0.029728
+242,View 0 / Atmosphere LUT,0
+242,View 0 / Sky,0.011008
+242,View 0 / Surface lighting,0.46144
+242,View 0 / Auxiliary renderers,0
+242,View 0 / Resolve and display,0.105696
+242,UI composite,0.015296
+243,Viewport 0,0.628832
+243,View 0 / DXR acceleration,0
+243,View 0 / CSM shadows,0.029696
+243,View 0 / Atmosphere LUT,0
+243,View 0 / Sky,0.011008
+243,View 0 / Surface lighting,0.468128
+243,View 0 / Auxiliary renderers,0
+243,View 0 / Resolve and display,0.103616
+243,UI composite,0.015296
+244,Viewport 0,0.6208
+244,View 0 / DXR acceleration,0
+244,View 0 / CSM shadows,0.029248
+244,View 0 / Atmosphere LUT,0
+244,View 0 / Sky,0.011328
+244,View 0 / Surface lighting,0.459904
+244,View 0 / Auxiliary renderers,0
+244,View 0 / Resolve and display,0.103744
+244,UI composite,0.015072
+245,Viewport 0,0.625952
+245,View 0 / DXR acceleration,0
+245,View 0 / CSM shadows,0.03008
+245,View 0 / Atmosphere LUT,0
+245,View 0 / Sky,0.011232
+245,View 0 / Surface lighting,0.464
+245,View 0 / Auxiliary renderers,0
+245,View 0 / Resolve and display,0.104224
+245,UI composite,0.015104
+246,Viewport 0,0.620992
+246,View 0 / DXR acceleration,0
+246,View 0 / CSM shadows,0.029376
+246,View 0 / Atmosphere LUT,0
+246,View 0 / Sky,0.011104
+246,View 0 / Surface lighting,0.460352
+246,View 0 / Auxiliary renderers,0
+246,View 0 / Resolve and display,0.10368
+246,UI composite,0.015072
+247,Viewport 0,0.620992
+247,View 0 / DXR acceleration,0
+247,View 0 / CSM shadows,0.029696
+247,View 0 / Atmosphere LUT,0
+247,View 0 / Sky,0.0112
+247,View 0 / Surface lighting,0.460416
+247,View 0 / Auxiliary renderers,0
+247,View 0 / Resolve and display,0.103328
+247,UI composite,0.0152
+248,Viewport 0,0.621408
+248,View 0 / DXR acceleration,0
+248,View 0 / CSM shadows,0.029504
+248,View 0 / Atmosphere LUT,0
+248,View 0 / Sky,0.011008
+248,View 0 / Surface lighting,0.458848
+248,View 0 / Auxiliary renderers,0
+248,View 0 / Resolve and display,0.105536
+248,UI composite,0.015584
+249,Viewport 0,0.627168
+249,View 0 / DXR acceleration,0
+249,View 0 / CSM shadows,0.029824
+249,View 0 / Atmosphere LUT,0
+249,View 0 / Sky,0.011232
+249,View 0 / Surface lighting,0.46624
+249,View 0 / Auxiliary renderers,0
+249,View 0 / Resolve and display,0.103488
+249,UI composite,0.015296
+250,Viewport 0,0.62192
+250,View 0 / DXR acceleration,0
+250,View 0 / CSM shadows,0.029664
+250,View 0 / Atmosphere LUT,0
+250,View 0 / Sky,0.011168
+250,View 0 / Surface lighting,0.461056
+250,View 0 / Auxiliary renderers,0
+250,View 0 / Resolve and display,0.103328
+250,UI composite,0.015008
+251,Viewport 0,0.624288
+251,View 0 / DXR acceleration,0
+251,View 0 / CSM shadows,0.030016
+251,View 0 / Atmosphere LUT,0
+251,View 0 / Sky,0.011136
+251,View 0 / Surface lighting,0.462432
+251,View 0 / Auxiliary renderers,0
+251,View 0 / Resolve and display,0.104352
+251,UI composite,0.01472
+252,Viewport 0,0.6232
+252,View 0 / DXR acceleration,0
+252,View 0 / CSM shadows,0.02976
+252,View 0 / Atmosphere LUT,0
+252,View 0 / Sky,0.01104
+252,View 0 / Surface lighting,0.462208
+252,View 0 / Auxiliary renderers,3.2e-05
+252,View 0 / Resolve and display,0.103776
+252,UI composite,0.01488
+253,Viewport 0,0.62464
+253,View 0 / DXR acceleration,0
+253,View 0 / CSM shadows,0.029856
+253,View 0 / Atmosphere LUT,3.2e-05
+253,View 0 / Sky,0.011072
+253,View 0 / Surface lighting,0.463648
+253,View 0 / Auxiliary renderers,0
+253,View 0 / Resolve and display,0.10368
+253,UI composite,0.014944
+254,Viewport 0,0.630944
+254,View 0 / DXR acceleration,0
+254,View 0 / CSM shadows,0.029696
+254,View 0 / Atmosphere LUT,0
+254,View 0 / Sky,0.011008
+254,View 0 / Surface lighting,0.468608
+254,View 0 / Auxiliary renderers,0
+254,View 0 / Resolve and display,0.105312
+254,UI composite,0.014976
+255,Viewport 0,0.625312
+255,View 0 / DXR acceleration,0
+255,View 0 / CSM shadows,0.029856
+255,View 0 / Atmosphere LUT,0
+255,View 0 / Sky,0.011136
+255,View 0 / Surface lighting,0.463936
+255,View 0 / Auxiliary renderers,0
+255,View 0 / Resolve and display,0.104032
+255,UI composite,0.015008
+256,Viewport 0,0.627424
+256,View 0 / DXR acceleration,0
+256,View 0 / CSM shadows,0.029408
+256,View 0 / Atmosphere LUT,0
+256,View 0 / Sky,0.011104
+256,View 0 / Surface lighting,0.466816
+256,View 0 / Auxiliary renderers,0
+256,View 0 / Resolve and display,0.103712
+256,UI composite,0.015168
+257,Viewport 0,0.631776
+257,View 0 / DXR acceleration,3.2e-05
+257,View 0 / CSM shadows,0.029952
+257,View 0 / Atmosphere LUT,0
+257,View 0 / Sky,0.011232
+257,View 0 / Surface lighting,0.468576
+257,View 0 / Auxiliary renderers,0
+257,View 0 / Resolve and display,0.105728
+257,UI composite,0.01488
+258,Viewport 0,0.629792
+258,View 0 / DXR acceleration,0
+258,View 0 / CSM shadows,0.029696
+258,View 0 / Atmosphere LUT,0
+258,View 0 / Sky,0.011168
+258,View 0 / Surface lighting,0.468416
+258,View 0 / Auxiliary renderers,0
+258,View 0 / Resolve and display,0.104096
+258,UI composite,0.014752
+259,Viewport 0,0.62368
+259,View 0 / DXR acceleration,0
+259,View 0 / CSM shadows,0.02992
+259,View 0 / Atmosphere LUT,0
+259,View 0 / Sky,0.01104
+259,View 0 / Surface lighting,0.46144
+259,View 0 / Auxiliary renderers,0
+259,View 0 / Resolve and display,0.104896
+259,UI composite,0.015552
+260,Viewport 0,0.632704
+260,View 0 / DXR acceleration,0
+260,View 0 / CSM shadows,0.029792
+260,View 0 / Atmosphere LUT,0
+260,View 0 / Sky,0.011104
+260,View 0 / Surface lighting,0.470176
+260,View 0 / Auxiliary renderers,0
+260,View 0 / Resolve and display,0.105024
+260,UI composite,0.0152
+261,Viewport 0,0.621664
+261,View 0 / DXR acceleration,0
+261,View 0 / CSM shadows,0.029888
+261,View 0 / Atmosphere LUT,3.2e-05
+261,View 0 / Sky,0.011104
+261,View 0 / Surface lighting,0.460544
+261,View 0 / Auxiliary renderers,0
+261,View 0 / Resolve and display,0.103744
+261,UI composite,0.015072
+262,Viewport 0,0.622208
+262,View 0 / DXR acceleration,0
+262,View 0 / CSM shadows,0.029472
+262,View 0 / Atmosphere LUT,0
+262,View 0 / Sky,0.011136
+262,View 0 / Surface lighting,0.46176
+262,View 0 / Auxiliary renderers,3.2e-05
+262,View 0 / Resolve and display,0.103296
+262,UI composite,0.015712
+263,Viewport 0,0.626176
+263,View 0 / DXR acceleration,3.2e-05
+263,View 0 / CSM shadows,0.029696
+263,View 0 / Atmosphere LUT,0
+263,View 0 / Sky,0.01104
+263,View 0 / Surface lighting,0.463808
+263,View 0 / Auxiliary renderers,3.2e-05
+263,View 0 / Resolve and display,0.105312
+263,UI composite,0.0152
+264,Viewport 0,0.626368
+264,View 0 / DXR acceleration,0
+264,View 0 / CSM shadows,0.029536
+264,View 0 / Atmosphere LUT,0
+264,View 0 / Sky,0.011136
+264,View 0 / Surface lighting,0.465952
+264,View 0 / Auxiliary renderers,0
+264,View 0 / Resolve and display,0.103648
+264,UI composite,0.015104
+265,Viewport 0,0.627968
+265,View 0 / DXR acceleration,0
+265,View 0 / CSM shadows,0.029664
+265,View 0 / Atmosphere LUT,0
+265,View 0 / Sky,0.011072
+265,View 0 / Surface lighting,0.466496
+265,View 0 / Auxiliary renderers,0
+265,View 0 / Resolve and display,0.10432
+265,UI composite,0.014784
+266,Viewport 0,0.631072
+266,View 0 / DXR acceleration,0
+266,View 0 / CSM shadows,0.029376
+266,View 0 / Atmosphere LUT,0
+266,View 0 / Sky,0.01104
+266,View 0 / Surface lighting,0.469312
+266,View 0 / Auxiliary renderers,0
+266,View 0 / Resolve and display,0.104864
+266,UI composite,0.015008
+267,Viewport 0,0.628704
+267,View 0 / DXR acceleration,0
+267,View 0 / CSM shadows,0.02976
+267,View 0 / Atmosphere LUT,0
+267,View 0 / Sky,0.011008
+267,View 0 / Surface lighting,0.467456
+267,View 0 / Auxiliary renderers,0
+267,View 0 / Resolve and display,0.104096
+267,UI composite,0.015008
+268,Viewport 0,0.619104
+268,View 0 / DXR acceleration,3.2e-05
+268,View 0 / CSM shadows,0.029504
+268,View 0 / Atmosphere LUT,0
+268,View 0 / Sky,0.011136
+268,View 0 / Surface lighting,0.458304
+268,View 0 / Auxiliary renderers,0
+268,View 0 / Resolve and display,0.103584
+268,UI composite,0.015072
+269,Viewport 0,0.63408
+269,View 0 / DXR acceleration,0
+269,View 0 / CSM shadows,0.029856
+269,View 0 / Atmosphere LUT,0
+269,View 0 / Sky,0.011008
+269,View 0 / Surface lighting,0.47136
+269,View 0 / Auxiliary renderers,3.2e-05
+269,View 0 / Resolve and display,0.105472
+269,UI composite,0.01552
+270,Viewport 0,0.627104
+270,View 0 / DXR acceleration,3.2e-05
+270,View 0 / CSM shadows,0.029664
+270,View 0 / Atmosphere LUT,0
+270,View 0 / Sky,0.011232
+270,View 0 / Surface lighting,0.466688
+270,View 0 / Auxiliary renderers,0
+270,View 0 / Resolve and display,0.103008
+270,UI composite,0.01504
+271,Viewport 0,0.626784
+271,View 0 / DXR acceleration,0
+271,View 0 / CSM shadows,0.029792
+271,View 0 / Atmosphere LUT,0
+271,View 0 / Sky,0.011168
+271,View 0 / Surface lighting,0.465984
+271,View 0 / Auxiliary renderers,0
+271,View 0 / Resolve and display,0.103488
+271,UI composite,0.015392
+272,Viewport 0,0.62624
+272,View 0 / DXR acceleration,0
+272,View 0 / CSM shadows,0.029792
+272,View 0 / Atmosphere LUT,0
+272,View 0 / Sky,0.010944
+272,View 0 / Surface lighting,0.46352
+272,View 0 / Auxiliary renderers,0
+272,View 0 / Resolve and display,0.105504
+272,UI composite,0.01504
+273,Viewport 0,0.624384
+273,View 0 / DXR acceleration,3.2e-05
+273,View 0 / CSM shadows,0.02976
+273,View 0 / Atmosphere LUT,0
+273,View 0 / Sky,0.011072
+273,View 0 / Surface lighting,0.462528
+273,View 0 / Auxiliary renderers,0
+273,View 0 / Resolve and display,0.104704
+273,UI composite,0.015296
+274,Viewport 0,0.62688
+274,View 0 / DXR acceleration,0
+274,View 0 / CSM shadows,0.029792
+274,View 0 / Atmosphere LUT,0
+274,View 0 / Sky,0.0112
+274,View 0 / Surface lighting,0.4656
+274,View 0 / Auxiliary renderers,0
+274,View 0 / Resolve and display,0.104064
+274,UI composite,0.015072
+275,Viewport 0,0.62912
+275,View 0 / DXR acceleration,0
+275,View 0 / CSM shadows,0.02992
+275,View 0 / Atmosphere LUT,0
+275,View 0 / Sky,0.010976
+275,View 0 / Surface lighting,0.466688
+275,View 0 / Auxiliary renderers,0
+275,View 0 / Resolve and display,0.105152
+275,UI composite,0.0152
+276,Viewport 0,0.624896
+276,View 0 / DXR acceleration,0
+276,View 0 / CSM shadows,0.02976
+276,View 0 / Atmosphere LUT,0
+276,View 0 / Sky,0.011168
+276,View 0 / Surface lighting,0.463552
+276,View 0 / Auxiliary renderers,3.2e-05
+276,View 0 / Resolve and display,0.103936
+276,UI composite,0.015264
+277,Viewport 0,0.620896
+277,View 0 / DXR acceleration,0
+277,View 0 / CSM shadows,0.02976
+277,View 0 / Atmosphere LUT,0
+277,View 0 / Sky,0.011008
+277,View 0 / Surface lighting,0.460224
+277,View 0 / Auxiliary renderers,0
+277,View 0 / Resolve and display,0.103488
+277,UI composite,0.014816
+278,Viewport 0,0.629824
+278,View 0 / DXR acceleration,0
+278,View 0 / CSM shadows,0.029856
+278,View 0 / Atmosphere LUT,0
+278,View 0 / Sky,0.011008
+278,View 0 / Surface lighting,0.466752
+278,View 0 / Auxiliary renderers,0
+278,View 0 / Resolve and display,0.105664
+278,UI composite,0.015328
+279,Viewport 0,0.633408
+279,View 0 / DXR acceleration,0
+279,View 0 / CSM shadows,0.029952
+279,View 0 / Atmosphere LUT,0
+279,View 0 / Sky,0.011072
+279,View 0 / Surface lighting,0.471168
+279,View 0 / Auxiliary renderers,0
+279,View 0 / Resolve and display,0.104768
+279,UI composite,0.015232
+280,Viewport 0,0.621152
+280,View 0 / DXR acceleration,0
+280,View 0 / CSM shadows,0.029568
+280,View 0 / Atmosphere LUT,0
+280,View 0 / Sky,0.011168
+280,View 0 / Surface lighting,0.460576
+280,View 0 / Auxiliary renderers,0
+280,View 0 / Resolve and display,0.103264
+280,UI composite,0.0152
+281,Viewport 0,0.62624
+281,View 0 / DXR acceleration,0
+281,View 0 / CSM shadows,0.03008
+281,View 0 / Atmosphere LUT,0
+281,View 0 / Sky,0.011072
+281,View 0 / Surface lighting,0.46512
+281,View 0 / Auxiliary renderers,0
+281,View 0 / Resolve and display,0.103616
+281,UI composite,0.015296
+282,Viewport 0,0.624416
+282,View 0 / DXR acceleration,0
+282,View 0 / CSM shadows,0.02976
+282,View 0 / Atmosphere LUT,0
+282,View 0 / Sky,0.011104
+282,View 0 / Surface lighting,0.4632
+282,View 0 / Auxiliary renderers,3.2e-05
+282,View 0 / Resolve and display,0.10352
+282,UI composite,0.015104
+283,Viewport 0,0.62832
+283,View 0 / DXR acceleration,0
+283,View 0 / CSM shadows,0.029824
+283,View 0 / Atmosphere LUT,0
+283,View 0 / Sky,0.011104
+283,View 0 / Surface lighting,0.466592
+283,View 0 / Auxiliary renderers,0
+283,View 0 / Resolve and display,0.104352
+283,UI composite,0.015136
+284,Viewport 0,0.632768
+284,View 0 / DXR acceleration,3.2e-05
+284,View 0 / CSM shadows,0.029504
+284,View 0 / Atmosphere LUT,0
+284,View 0 / Sky,0.01104
+284,View 0 / Surface lighting,0.469792
+284,View 0 / Auxiliary renderers,3.2e-05
+284,View 0 / Resolve and display,0.105696
+284,UI composite,0.015232
+285,Viewport 0,0.619584
+285,View 0 / DXR acceleration,0
+285,View 0 / CSM shadows,0.029728
+285,View 0 / Atmosphere LUT,0
+285,View 0 / Sky,0.011072
+285,View 0 / Surface lighting,0.458176
+285,View 0 / Auxiliary renderers,0
+285,View 0 / Resolve and display,0.104224
+285,UI composite,0.015168
+286,Viewport 0,0.625216
+286,View 0 / DXR acceleration,0
+286,View 0 / CSM shadows,0.029568
+286,View 0 / Atmosphere LUT,0
+286,View 0 / Sky,0.011168
+286,View 0 / Surface lighting,0.464416
+286,View 0 / Auxiliary renderers,3.2e-05
+286,View 0 / Resolve and display,0.10368
+286,UI composite,0.014816
+287,Viewport 0,0.631488
+287,View 0 / DXR acceleration,0
+287,View 0 / CSM shadows,0.029984
+287,View 0 / Atmosphere LUT,0
+287,View 0 / Sky,0.011104
+287,View 0 / Surface lighting,0.470688
+287,View 0 / Auxiliary renderers,0
+287,View 0 / Resolve and display,0.103296
+287,UI composite,0.01472
+288,Viewport 0,0.624832
+288,View 0 / DXR acceleration,0
+288,View 0 / CSM shadows,0.0296
+288,View 0 / Atmosphere LUT,0
+288,View 0 / Sky,0.011072
+288,View 0 / Surface lighting,0.463648
+288,View 0 / Auxiliary renderers,0
+288,View 0 / Resolve and display,0.104064
+288,UI composite,0.015264
+289,Viewport 0,0.624704
+289,View 0 / DXR acceleration,0
+289,View 0 / CSM shadows,0.029696
+289,View 0 / Atmosphere LUT,3.2e-05
+289,View 0 / Sky,0.011008
+289,View 0 / Surface lighting,0.463872
+289,View 0 / Auxiliary renderers,0
+289,View 0 / Resolve and display,0.103712
+289,UI composite,0.015072
+290,Viewport 0,0.625408
+290,View 0 / DXR acceleration,0
+290,View 0 / CSM shadows,0.029792
+290,View 0 / Atmosphere LUT,0
+290,View 0 / Sky,0.011072
+290,View 0 / Surface lighting,0.462336
+290,View 0 / Auxiliary renderers,0
+290,View 0 / Resolve and display,0.105632
+290,UI composite,0.015808
+291,Viewport 0,0.632832
+291,View 0 / DXR acceleration,3.2e-05
+291,View 0 / CSM shadows,0.029824
+291,View 0 / Atmosphere LUT,0
+291,View 0 / Sky,0.011136
+291,View 0 / Surface lighting,0.471648
+291,View 0 / Auxiliary renderers,0
+291,View 0 / Resolve and display,0.103872
+291,UI composite,0.015104
+292,Viewport 0,0.62608
+292,View 0 / DXR acceleration,0
+292,View 0 / CSM shadows,0.029664
+292,View 0 / Atmosphere LUT,0
+292,View 0 / Sky,0.011104
+292,View 0 / Surface lighting,0.464864
+292,View 0 / Auxiliary renderers,0
+292,View 0 / Resolve and display,0.104064
+292,UI composite,0.015136
+293,Viewport 0,0.62656
+293,View 0 / DXR acceleration,0
+293,View 0 / CSM shadows,0.029856
+293,View 0 / Atmosphere LUT,0
+293,View 0 / Sky,0.011072
+293,View 0 / Surface lighting,0.46448
+293,View 0 / Auxiliary renderers,0
+293,View 0 / Resolve and display,0.104832
+293,UI composite,0.015232
+294,Viewport 0,0.622464
+294,View 0 / DXR acceleration,0
+294,View 0 / CSM shadows,0.029664
+294,View 0 / Atmosphere LUT,0
+294,View 0 / Sky,0.011008
+294,View 0 / Surface lighting,0.462112
+294,View 0 / Auxiliary renderers,0
+294,View 0 / Resolve and display,0.103104
+294,UI composite,0.014848
+295,Viewport 0,0.626912
+295,View 0 / DXR acceleration,0
+295,View 0 / CSM shadows,0.02992
+295,View 0 / Atmosphere LUT,3.2e-05
+295,View 0 / Sky,0.011168
+295,View 0 / Surface lighting,0.465216
+295,View 0 / Auxiliary renderers,0
+295,View 0 / Resolve and display,0.104256
+295,UI composite,0.015232
+296,Viewport 0,0.624192
+296,View 0 / DXR acceleration,0
+296,View 0 / CSM shadows,0.029344
+296,View 0 / Atmosphere LUT,0
+296,View 0 / Sky,0.011104
+296,View 0 / Surface lighting,0.461536
+296,View 0 / Auxiliary renderers,0
+296,View 0 / Resolve and display,0.105632
+296,UI composite,0.015232
+297,Viewport 0,0.625216
+297,View 0 / DXR acceleration,0
+297,View 0 / CSM shadows,0.029824
+297,View 0 / Atmosphere LUT,0
+297,View 0 / Sky,0.01104
+297,View 0 / Surface lighting,0.463328
+297,View 0 / Auxiliary renderers,0
+297,View 0 / Resolve and display,0.10448
+297,UI composite,0.014976
+298,Viewport 0,0.628064
+298,View 0 / DXR acceleration,0
+298,View 0 / CSM shadows,0.029472
+298,View 0 / Atmosphere LUT,3.2e-05
+298,View 0 / Sky,0.011296
+298,View 0 / Surface lighting,0.466816
+298,View 0 / Auxiliary renderers,3.2e-05
+298,View 0 / Resolve and display,0.103936
+298,UI composite,0.014976
+299,Viewport 0,0.624736
+299,View 0 / DXR acceleration,0
+299,View 0 / CSM shadows,0.029856
+299,View 0 / Atmosphere LUT,0
+299,View 0 / Sky,0.011072
+299,View 0 / Surface lighting,0.46288
+299,View 0 / Auxiliary renderers,0
+299,View 0 / Resolve and display,0.104576
+299,UI composite,0.014912

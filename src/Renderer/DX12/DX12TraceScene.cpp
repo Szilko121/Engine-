@@ -64,7 +64,8 @@ UINT64 DX12TraceScene::Build(ID3D12Device* device, ID3D12GraphicsCommandList* co
         if (!bottom.result) {
             D3D12_RAYTRACING_GEOMETRY_DESC geometry{};
             geometry.Type = D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES;
-            geometry.Flags = D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE;
+            // DDGI evaluates masked coverage; legacy reflection rays explicitly force opaque.
+            geometry.Flags = D3D12_RAYTRACING_GEOMETRY_FLAG_NONE;
             auto& tris = geometry.Triangles;
             tris.VertexBuffer = {vb.BufferLocation,vb.StrideInBytes};
             tris.VertexFormat = DXGI_FORMAT_R32G32B32_FLOAT;

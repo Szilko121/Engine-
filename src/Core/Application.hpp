@@ -2,6 +2,7 @@
 
 #include "Core/Window.hpp"
 #include "Renderer/DX12/DX12TraceScene.hpp"
+#include "Renderer/DX12/DX12DDGI.hpp"
 #include "Renderer/Visibility/SpatialIndex.hpp"
 #include "Renderer/Temporal/ViewHistory.hpp"
 #include "Renderer/DX12/DX12Context.hpp"
@@ -107,6 +108,10 @@ public:
         m_ShadowsEnabled=false;
     }
     void SetEditorIBL(float intensity,float rotation) { m_IBLIntensity=glm::max(intensity,0.0f); m_IBLRotation=glm::radians(rotation); }
+    void SetEditorDDGI(bool enabled,float spacing,float intensity,float hysteresis,bool relocation,bool classification) {
+        if(m_DDGI.settings.enabled!=enabled||m_DDGI.settings.relocation!=relocation||m_DDGI.settings.classification!=classification)m_DDGI.Reset();
+        m_DDGI.settings={enabled,spacing,hysteresis,intensity,relocation,classification};
+    }
     void SetPhysicalCamera(bool enabled,float iso,float aperture,float seconds,float compensation,float kelvin);
     int ResolveEditorMaterial(const std::filesystem::path& path, const MaterialAsset* preview = nullptr);
     struct BMWSlotInfo {
@@ -154,7 +159,7 @@ public:
     void SetEditorSampleCount(UINT count);
     void SetShadowPassEnabled(bool enabled) { m_ShadowsEnabled = enabled; }
     void SetInstancingEnabled(bool enabled){m_EnableInstancing=enabled;}
-    void ResetTemporalHistory(){m_viewHistory.clear();}
+    void ResetTemporalHistory(){m_viewHistory.clear();m_DDGI.Reset();}
     void SetMotionDebug(bool enabled){m_MotionDebug=enabled;}
     void SetGBufferDebug(int mode){m_GBufferDebug=glm::clamp(mode,0,8);}
 
@@ -205,6 +210,7 @@ private:
     std::unique_ptr<ImGuiLayerDX12> m_ImGui;
 
     DX12TraceScene m_TraceScene;
+    DX12DDGI m_DDGI;
     std::map<UINT,Visibility::SpatialIndex> m_visibilityViews;
     std::map<UINT,std::vector<Visibility::Bounds>> m_visibilityBounds;
     RenderCounters m_renderCounters;

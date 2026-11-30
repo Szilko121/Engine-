@@ -24,6 +24,9 @@
           "enabled": true,
           "props": {
             "type": "Directional",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [1, 0.93, 0.82, 1],
             "intensity": 6.2,
             "sourceAngleDegrees": 0.53,
@@ -127,7 +130,7 @@
           "type": "MeshRenderer",
           "enabled": true,
           "props": {
-            "materialAsset": "",
+            "materialAsset": "Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat",
             "baseColor": [1, 1, 1, 1]
           }
         },
@@ -1791,7 +1794,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 4
+            "mesh": "PalmTrunk"
           }
         },
         {
@@ -1838,7 +1841,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 5
+            "mesh": "PalmCrown"
           }
         },
         {
@@ -1885,7 +1888,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 4
+            "mesh": "PalmTrunk"
           }
         },
         {
@@ -1932,7 +1935,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 5
+            "mesh": "PalmCrown"
           }
         },
         {
@@ -1979,7 +1982,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 4
+            "mesh": "PalmTrunk"
           }
         },
         {
@@ -2026,7 +2029,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 5
+            "mesh": "PalmCrown"
           }
         },
         {
@@ -2073,7 +2076,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 4
+            "mesh": "PalmTrunk"
           }
         },
         {
@@ -2120,7 +2123,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 5
+            "mesh": "PalmCrown"
           }
         },
         {
@@ -2167,7 +2170,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 4
+            "mesh": "PalmTrunk"
           }
         },
         {
@@ -2214,7 +2217,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 5
+            "mesh": "PalmCrown"
           }
         },
         {
@@ -2261,7 +2264,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 4
+            "mesh": "PalmTrunk"
           }
         },
         {
@@ -2308,7 +2311,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 5
+            "mesh": "PalmCrown"
           }
         },
         {
@@ -2355,7 +2358,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 4
+            "mesh": "PalmTrunk"
           }
         },
         {
@@ -2402,7 +2405,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 5
+            "mesh": "PalmCrown"
           }
         },
         {
@@ -2449,7 +2452,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 4
+            "mesh": "PalmTrunk"
           }
         },
         {
@@ -2496,7 +2499,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 5
+            "mesh": "PalmCrown"
           }
         },
         {
@@ -2543,7 +2546,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 6
+            "mesh": "Hedge"
           }
         },
         {
@@ -2590,7 +2593,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 6
+            "mesh": "Hedge"
           }
         },
         {
@@ -2637,7 +2640,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 6
+            "mesh": "Hedge"
           }
         },
         {
@@ -2684,7 +2687,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 6
+            "mesh": "Hedge"
           }
         },
         {
@@ -2731,7 +2734,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 6
+            "mesh": "Hedge"
           }
         },
         {
@@ -2778,7 +2781,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 6
+            "mesh": "Hedge"
           }
         },
         {
@@ -2825,7 +2828,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 6
+            "mesh": "Hedge"
           }
         },
         {
@@ -2872,7 +2875,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 6
+            "mesh": "Hedge"
           }
         },
         {
@@ -2919,7 +2922,7 @@
           "enabled": true,
           "props": {
             "meshAsset": "",
-            "mesh": 6
+            "mesh": "Hedge"
           }
         },
         {
@@ -3060,6 +3063,9 @@
           "enabled": true,
           "props": {
             "type": "Point",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [1, 0.77, 0.53, 1],
             "intensity": 2.6,
             "sourceAngleDegrees": 0.5357,
@@ -3184,6 +3190,9 @@
           "enabled": true,
           "props": {
             "type": "Point",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [1, 0.77, 0.53, 1],
             "intensity": 2.6,
             "sourceAngleDegrees": 0.5357,

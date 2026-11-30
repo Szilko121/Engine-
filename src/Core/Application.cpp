@@ -1250,8 +1250,15 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const auto endGpu=[&](UINT token){if(token&&m_gpuPassEnd)m_gpuPassEnd(token);};
     const auto traceTiming=beginGpu("DXR acceleration");
     UINT64 traceAddress = 0;
+    std::vector<TraceInstance> instances;
     if (m_Pipeline.SupportsTrace && m_EnableTracing) {
-        std::vector<TraceInstance> instances;
+        const auto traceMaterial=[&](TraceInstance& item,const MaterialAsset& material){
+            item.emission=material.Emission*(material.EmissiveIntensity*.0001f);item.metallic=material.Metallic;
+            item.uvTransform=material.UVTransform;item.alphaCutoff=material.AlphaCutoff;item.twoSided=material.TwoSided;
+            if(material.UseAlbedo)if(const auto* maps=SurfaceFor(material)){
+                item.albedoMap=maps->resource.Get();item.albedoOffset=maps->offset;item.albedoSize=maps->size;
+            }
+        };
         for (const auto& item : items) {
             const auto& entity = *item.entity;
             const auto& transform = item.model;
@@ -1259,11 +1266,15 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                 for (size_t slot=0;slot<m_BMWMaterials.size();++slot) {
                     const auto& mat = sectionMaterial(entity,slot);
                     if (mat.Opacity >= 1) eachVisiblePart(entity,slot,[&](const DX12Mesh& mesh) {
-                        instances.push_back({&mesh,transform,mat.Color*entity.Color});
+                        instances.push_back({&mesh,transform,mat.Color*entity.Color,
+                            mat.Emission*(mat.EmissiveIntensity*.0001f),mat.Metallic});
+                        traceMaterial(instances.back(),mat);
+                        if(m_BMWMaterials[slot].Headlight&&!m_Headlights)instances.back().emission={};
                     });
                 }
             } else if (entity.Material < 0 || (m_Materials[entity.Material].Opacity >= 1 && m_Materials[entity.Material].AlbedoLayer != 65534 && m_Materials[entity.Material].AlbedoLayer != 65532 && m_Materials[entity.Material].AlbedoLayer != 65529)) {
                 instances.push_back({&meshFor(entity),transform,entity.Material < 0 ? entity.Color : m_Materials[entity.Material].Color});
+                if(entity.Material>=0)traceMaterial(instances.back(),m_Materials[entity.Material]);
             }
         }
         m_renderCounters.rayInstances=instances.size();
@@ -1428,7 +1439,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             }
             bounds=Lighting::ProjectBounds(corners,lightWidth,lightHeight);
         }
-        if(bounds.empty)continue;
+        // Off-screen lights can still illuminate DDGI hits and bounce into the camera.
         lights.push_back({{position,intensity},{light.Color*(light.PhysicalUnits?TemperatureRGB(light.Kelvin):glm::vec3(1)),light.LightRange},
             {light.LightDirection,light.Spot?1.0f:0.0f},{innerCos,outerCos,0,0}});
         lightBounds.push_back(bounds);
@@ -1461,6 +1472,17 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kSceneLightsRootSlot,upload.buffer->GetGPUVirtualAddress());
     m_renderCounters.activeLights=lights.size();m_renderCounters.lightReferences=grid.indices.size();
     m_renderCounters.lightGridFullScan=grid.fullScan?1:0;
+    const auto ddgiTiming=beginGpu("RTXGI DDGI");
+    const bool ddgiActive=m_DDGI.Update(m_DX12->GetDevice(),cmd,m_DX12->GetFrameIndex(),viewId,
+        traceAddress,instances,cameraPosition+cameraForward*(m_DDGI.settings.spacing*4),glm::vec4(-lightDir,0),lightColor,m_IBLIntensity,atmosphere,
+        upload.buffer->GetGPUVirtualAddress(),m_Shadows.GetShadowResource());
+    if(ddgiActive){m_Pipeline.Bind(cmd);m_DDGI.Bind(cmd,viewId);}
+    else {
+        auto fallback=m_Shadows.GetShadowSrvGpu();fallback.ptr+=m_DX12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+        cmd->SetGraphicsRootDescriptorTable(8,fallback);cmd->SetGraphicsRootShaderResourceView(9,0);
+        const glm::vec4 disabled(0);cmd->SetGraphicsRoot32BitConstants(10,4,&disabled,0);
+    }
+    endGpu(ddgiTiming);
     const glm::vec4 cameraView = m_Camera.IsOrthographic()
         ? glm::vec4(-m_Camera.GetForward(), 0.0f)
         : glm::vec4(m_Camera.GetPosition(), 1.0f);
@@ -1637,6 +1659,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         }
     });
     flushBatch();
+    m_DDGI.End(cmd,viewId);
     m_DX12->BindSceneRenderTargets(); // legacy auxiliary PSOs keep two MRTs
     endGpu(geometryTiming);
     const auto auxiliaryTiming=beginGpu("Auxiliary renderers");
@@ -2284,6 +2307,16 @@ void Application::DrawUI(float deltaTime)
                 ImGui::EndMenu();
             }
             if (m_Pipeline.SupportsTrace) ImGui::Checkbox("Hardware ray tracing", &m_EnableTracing);
+            if(ImGui::TreeNode("NVIDIA RTXGI DDGI")){
+                ImGui::Checkbox("Enable diffuse GI",&m_DDGI.settings.enabled);
+                ImGui::SliderFloat("Probe spacing (m)",&m_DDGI.settings.spacing,.25f,10.0f);
+                ImGui::SliderFloat("GI intensity",&m_DDGI.settings.intensity,0.0f,2.0f);
+                ImGui::SliderFloat("Probe hysteresis",&m_DDGI.settings.hysteresis,.0f,.99f);
+                if(ImGui::Checkbox("Probe relocation",&m_DDGI.settings.relocation))m_DDGI.Reset();
+                if(ImGui::Checkbox("Probe classification",&m_DDGI.settings.classification))m_DDGI.Reset();
+                if(ImGui::Button("Reset GI history"))m_DDGI.Reset();
+                ImGui::TextWrapped("%s",m_DDGI.Status().c_str());ImGui::TreePop();
+            }
             ImGui::Checkbox("HDR bloom", &m_Bloom);
             ImGui::Checkbox("Object and camera motion blur", &m_MotionBlur);
              ImGui::Checkbox("Motion vector debug", &m_MotionDebug);

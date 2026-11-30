@@ -39,6 +39,8 @@ public:
     float iso = 100, aperture = 8, shutterSeconds = 0.008f, exposureCompensation = 0;
     float whiteBalanceKelvin = 6500;
     float environmentIntensity = 1, environmentRotation = 0;
+    bool ddgiEnabled=true, ddgiRelocation=true, ddgiClassification=true;
+    float ddgiSpacing=2.0f, ddgiIntensity=1.0f, ddgiHysteresis=.95f;
 };
 enum class LightType : int { Directional = 0, Point, Spot };
 class Light : public Component {

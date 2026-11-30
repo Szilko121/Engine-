@@ -55,7 +55,7 @@ bool DX12Shadows::Create(ID3D12Device* device)
 
     // SRV heap for sampling shadow map
     D3D12_DESCRIPTOR_HEAP_DESC srvDesc{};
-    srvDesc.NumDescriptors = 1;
+    srvDesc.NumDescriptors = 4;
     srvDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
     srvDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
     if (FAILED(device->CreateDescriptorHeap(&srvDesc, IID_PPV_ARGS(&m_SrvHeap))))
@@ -71,6 +71,14 @@ bool DX12Shadows::Create(ID3D12Device* device)
     srvView.Texture2DArray.MipLevels = 1;
     srvView.Texture2DArray.ArraySize = CascadeCount;
     device->CreateShaderResourceView(m_ShadowMap.Get(), &srvView, m_ShadowSrvCpu);
+    // Valid null DDGI texture bindings for disabled/unsupported hardware paths.
+    auto nullHandle=m_ShadowSrvCpu;
+    D3D12_SHADER_RESOURCE_VIEW_DESC nullView{};nullView.Format=DXGI_FORMAT_R16G16B16A16_FLOAT;
+    nullView.ViewDimension=D3D12_SRV_DIMENSION_TEXTURE2DARRAY;
+    nullView.Shader4ComponentMapping=D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+    nullView.Texture2DArray.ArraySize=1;nullView.Texture2DArray.MipLevels=1;
+    for(UINT i=0;i<3;++i){nullHandle.ptr+=device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+        device->CreateShaderResourceView(nullptr,&nullView,nullHandle);}
 
     // Vertex constants plus the material buffer/mask parameters used by foliage cutouts.
     D3D12_ROOT_PARAMETER params[3]{};

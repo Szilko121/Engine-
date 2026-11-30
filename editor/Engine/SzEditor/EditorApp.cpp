@@ -92,12 +92,12 @@ int EditorApp::Run(const EditorOptions& o) {
     } catch (const rhi::DeviceRemovedError& e) {
         SZ_ERROR("Editor", "GPU device removed: {}", e.what());
         TryRecoverySave();
-        MessageBoxA(nullptr, (std::string(e.what()) + "\n\nThe scene was written to Library/Recovery.szscene if a project was open.").c_str(), "SzEngine - GPU device removed", MB_ICONERROR);
+        if(o.maxFrames<=0)MessageBoxA(nullptr, (std::string(e.what()) + "\n\nThe scene was written to Library/Recovery.szscene if a project was open.").c_str(), "SzEngine - GPU device removed", MB_ICONERROR);
         return 4;
     } catch (const std::exception& e) {
         SZ_ERROR("Editor", "Fatal error: {}", e.what());
         TryRecoverySave();
-        MessageBoxA(nullptr, e.what(), "SzEngine - fatal error", MB_ICONERROR);
+        if(o.maxFrames<=0)MessageBoxA(nullptr, e.what(), "SzEngine - fatal error", MB_ICONERROR);
         return 1;
     }
 }

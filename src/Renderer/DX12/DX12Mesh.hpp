@@ -38,6 +38,8 @@ public:
     const D3D12_VERTEX_BUFFER_VIEW& Vertices() const { return m_VBV; }
     const D3D12_INDEX_BUFFER_VIEW& Indices() const { return m_IBV; }
     UINT GetIndexCount() const { return m_IndexCount; }
+    ID3D12Resource* VertexResource() const { return m_VertexBuffer.Get(); }
+    ID3D12Resource* IndexResource() const { return m_IndexBuffer.Get(); }
     const glm::vec3& BoundsMin() const { return m_boundsMin; }
     const glm::vec3& BoundsMax() const { return m_boundsMax; }
 

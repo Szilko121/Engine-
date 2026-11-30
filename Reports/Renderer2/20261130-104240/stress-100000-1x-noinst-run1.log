@@ -1,0 +1,105 @@
+[    0.000] [INFO ] [Editor] SzEngine Next editor (F1) starting. Log: C:/Users/cseke/Downloads/MyEngine/build/vs2022/UserData/Logs/editor.log
+[    0.070] [INFO ] [RHI] Adapter 0: NVIDIA GeForce RTX 5090 | VRAM 32187 MB | D3D12 FL12_0 ok
+[    0.070] [INFO ] [RHI] Adapter 1: Microsoft Basic Render Driver | VRAM 0 MB | software not usable
+[    0.267] [INFO ] [RHI] Using 'NVIDIA GeForce RTX 5090' | shader model 6_6 | ray tracing tier 1 | mesh shader tier 1 | tearing true | debug layer false
+[    0.305] [INFO ] [RHI] GPU timing: 1000000000 Hz, heap on
+[    0.309] [INFO ] [Shader] DXC loaded, target shader model 6_6
+[    0.703] [INFO ] [Editor] Opened scene 'AgricultureTerrainDemo.szscene' (3 objects)
+[    0.703] [INFO ] [Project] Opened project 'My Project' at C:/Users/cseke/Downloads/MyEngine/Projects/My Project
+[    0.705] [INFO ] [Editor] Opened scene 'BMW 2002 - Palm Showcase.szscene' (102 objects)
+[    0.705] [INFO ] [Editor] New scene
+[    0.740] [INFO ] [Perf] Generated editable stress scene: 100000 requested instances, 100402 objects
+========================================
+  SzEngine Next - DirectX 12
+========================================
+[Shader cache] loaded CS_Trans cs_6_0
+[Shader cache] loaded CS_Multi cs_6_0
+[Shader cache] loaded CS_Sky cs_6_0
+[Shader cache] loaded CS_Diffuse cs_6_0
+[Shader cache] loaded CS_Spec cs_6_0
+[Shader cache] loaded CS_Aerial cs_6_0
+[Atmosphere] Six LUT compute pipelines ready
+[Shader cache] loaded VSMain vs_6_0
+[Shader cache] loaded PSMain ps_6_5
+[DX12] Main PSO created
+[Shader cache] loaded VSInstanced vs_6_0
+[Shader cache] loaded SkyVS vs_6_0
+[Shader cache] loaded SkyPS ps_6_0
+[DX12] Sky PSO created
+[Shader cache] loaded ToneMapMSPS ps_6_0
+[DX12] Tone map PSO created
+[DX12] DXC scene, sky and HDR pipelines ready; hardware inline DXR: available
+[Shader cache] loaded VSMain vs_6_0
+[Shader cache] loaded PSMain ps_6_0
+[Shader cache] loaded VSInstanced vs_6_0
+[DX12] 3 shadow cascades (2048x2048)
+[Shader cache] loaded OceanVS vs_6_0
+[Shader cache] loaded OceanPS ps_6_0
+[OceanRenderer] Ready — 128x128 grid, 98304 triangles
+[GTA] OceanRenderer OK
+[Shader cache] loaded PostVS vs_6_0
+[Shader cache] loaded PostPS ps_6_0
+[Shader cache] loaded BloomExtractPS ps_6_0
+[Shader cache] loaded BloomDownPS ps_6_0
+[Shader cache] loaded BloomUpPS ps_6_0
+[GTA] PostProcessRenderer OK (GTA VI preset betöltve)
+[Shader cache] loaded VegetationVS vs_6_0
+[Shader cache] loaded VegetationPS ps_6_0
+[Shader cache] loaded GrassVS vs_6_0
+[Shader cache] loaded GrassPS ps_6_0
+[GTA] VegetationRenderer OK
+[Shader cache] loaded TerrainVS vs_6_0
+[Shader cache] loaded TerrainHS hs_6_0
+[Shader cache] loaded TerrainDS ds_6_0
+[Shader cache] loaded TerrainPS ps_6_0
+[GTA] TerrainRenderer OK (1024×1024 Perlin FBM heightmap)
+[Shader cache] loaded RainVS vs_6_0
+[Shader cache] loaded RainPS ps_6_0
+[Shader cache] loaded SmokeVS vs_6_0
+[Shader cache] loaded SmokePS ps_6_0
+[Shader cache] loaded SparkVS vs_6_0
+[Shader cache] loaded SparkPS ps_6_0
+[ParticleRenderer] Initialized — max 16384 particles
+[GTA] ParticleRenderer OK
+[Shader cache] loaded StreetVS vs_6_0
+[Shader cache] loaded StreetPS ps_6_0
+[Shader cache] loaded BuildingVS vs_6_0
+[Shader cache] loaded BuildingPS ps_6_0
+[CityRenderer] Initialized
+[GTA] CityRenderer OK (Miami teszt blokk generálva)
+[GTA] Trópusi növényzet: 24 pálma + 80 fűcsomó hozzáadva
+[Shader cache] loaded SSAOFullscreenVS vs_6_0
+[Shader cache] loaded SSAOPS ps_6_0
+[Shader cache] loaded SSAOBlurPS ps_6_0
+[GTA] SSAORenderer OK (HBAO+ 1280x720)
+[Application] Ready
+[Shader cache] loaded CS_Trans cs_6_0
+[Shader cache] loaded CS_Multi cs_6_0
+[Shader cache] loaded CS_Sky cs_6_0
+[Shader cache] loaded CS_Diffuse cs_6_0
+[Shader cache] loaded CS_Spec cs_6_0
+[Shader cache] loaded CS_Aerial cs_6_0
+[Atmosphere] Six LUT compute pipelines ready
+[Shader cache] loaded VSMain vs_6_0
+[Shader cache] loaded PSMain ps_6_5
+[DX12] Main PSO created
+[Shader cache] loaded VSInstanced vs_6_0
+[Shader cache] loaded SkyVS vs_6_0
+[Shader cache] loaded SkyPS ps_6_0
+[DX12] Sky PSO created
+[Shader cache] loaded ToneMapPS ps_6_0
+[DX12] Tone map PSO created
+[DX12] DXC scene, sky and HDR pipelines ready; hardware inline DXR: available
+[DX12] Scene targets: 1x MSAA
+[Atmosphere] Physical sky active
+[Atmosphere] View LUTs generated
+[Atmosphere] Physical sky active
+[Atmosphere] View LUTs generated
+[   63.237] [INFO ] [Perf] Frame timing: 300 frames | interval ms avg 139.49 p50 138.57 p95 144.46 p99 160.77 max 180.21
+[   63.237] [INFO ] [Perf] CPU ms | UI build p50 43.77 p99 55.37 | record p50 94.42 p99 105.14 | present wait p50 0.22 p99 0.26 | GPU p50 10.22 p99 12.92
+[   63.237] [INFO ] [Perf] Slow frames (>1.5x median): 0 (0.00%)
+[   63.237] [INFO ] [Perf] UI panels (avg per frame): <begin frame> 0.02 ms | <shortcuts> 0.00 ms | <menu> 0.01 ms | <toolbar> 0.01 ms | <status> 0.01 ms | <dockspace> 0.02 ms | <layout> 0.00 ms | Hierarchy 0.22 ms | Inspector 0.00 ms | Scene 43.76 ms | Project 0.01 ms | Console 0.03 ms | <modals> 0.00 ms | <imgui render> 0.01 ms | 
+[   63.241] [INFO ] [Perf] Frame timing CSV: C:/Users/cseke/Downloads/MyEngine/Reports/Renderer2/20261130-104240/stress-100000-1x-noinst-run1.csv
+[DX12] Context shut down
+[DX12] Context shut down
+[   63.385] [INFO ] [Editor] Shutdown complete

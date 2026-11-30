@@ -1000,12 +1000,15 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
         if (foundPhysicalCamera || !object.active) return;
         if (auto* camera=object.Get<Camera>(); camera && camera->enabled) {
             m_native->SetEditorIBL(camera->environmentIntensity,camera->environmentRotation);
+            m_native->SetEditorDDGI(camera->ddgiEnabled,camera->ddgiSpacing,camera->ddgiIntensity,camera->ddgiHysteresis,
+                camera->ddgiRelocation,camera->ddgiClassification);
             m_native->SetPhysicalCamera(camera->physicalExposure,camera->iso,camera->aperture,camera->shutterSeconds,
                 camera->exposureCompensation,camera->whiteBalanceKelvin);
             foundPhysicalCamera=true;
         }
     });
     m_native->SetPhysicalAtmosphere(view.physicalAtmosphere);
+    if(!foundPhysicalCamera)m_native->SetEditorDDGI(true,2,1,.95f,true,true);
     m_native->SetAtmosphereMedium(view.atmosphereRayleigh,view.atmosphereMie,view.atmosphereOzone,view.atmosphereGround);
     m_native->SetSunElevationOverride(view.sunElevationOverride);
     m_native->SetToneMapping(view.toneMapping);

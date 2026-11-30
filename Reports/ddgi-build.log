@@ -1,0 +1,44 @@
+
+  Checking File Globs
+  shader_hash.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\shader_hash.dir\Release\shader_hash.lib
+  unreal_shader_preprocessor.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\unreal_shader_preprocessor.dir\Release\unreal_shader_preprocessor.lib
+  MyEngineRTXGI.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\Release\MyEngineRTXGI.lib
+  glfw.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\_deps\glfw-build\src\Release\glfw3.lib
+  glm.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\_deps\glm-build\glm\Release\glm.lib
+  imgui.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\imgui.lib
+  Application.cpp
+  DX12DDGI.cpp
+C:\Users\cseke\Downloads\MyEngine\ThirdParty\RTXGI-DDGI\repo\rtxgi-sdk\include\rtxgi\ddgi\DDGIRootConstants.h(16,17): warning C4515: 'rtxgi': namespace uses itself [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+  (compiling source file '../../../src/Renderer/DX12/DX12DDGI.cpp')
+  
+C:\Users\cseke\Downloads\MyEngine\ThirdParty\RTXGI-DDGI\repo\rtxgi-sdk\include\rtxgi\ddgi\DDGIVolumeDescGPU.h(17,17): warning C4515: 'rtxgi': namespace uses itself [C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\MyEngine.vcxproj]
+  (compiling source file '../../../src/Renderer/DX12/DX12DDGI.cpp')
+  
+  Generating Code...
+  MyEngine.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\Release\SzEngine Next.lib
+  SzCore.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzCore.lib
+  SzAssets.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzAssets.lib
+  SzPlatform.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzPlatform.lib
+  SzRHI.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzRHI.lib
+  SzScene.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzScene.lib
+  SzShader.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzShader.lib
+  SzRenderer.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzRenderer.lib
+  SzEditor.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzEditor.lib
+  SzEditorApp.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\bin\Release\SzEngine Next.exe
+
+  Checking File Globs
+  shader_hash.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\shader_hash.dir\Release\shader_hash.lib
+  unreal_shader_preprocessor.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\unreal_shader_preprocessor.dir\Release\unreal_shader_preprocessor.lib
+  MyEngineRTXGI.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\Release\MyEngineRTXGI.lib
+  glfw.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\_deps\glfw-build\src\Release\glfw3.lib
+  glm.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\_deps\glm-build\glm\Release\glm.lib
+  imgui.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\imgui.lib
+  MyEngine.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\Release\SzEngine Next.lib
+  SzCore.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzCore.lib
+  SzAssets.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzAssets.lib
+  SzPlatform.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzPlatform.lib
+  SzRHI.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzRHI.lib
+  SzScene.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzScene.lib
+  SzShader.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzShader.lib
+  SzRenderer.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzRenderer.lib
+  SzTests.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\bin\Release\SzTests.exe

@@ -1,0 +1,53 @@
+
+  Checking File Globs
+  -- GLOB mismatch!
+  The following files were added:
+    +C:/Users/cseke/Downloads/MyEngine/editor/Tests/test_ddgi.cpp
+  1>Checking Build System
+  CMake is re-running because C:/Users/cseke/Downloads/MyEngine/build/vs2022/CMakeFiles/generate.stamp is out-of-date.
+    the file 'C:/Users/cseke/Downloads/MyEngine/build/vs2022/CMakeFiles/cmake.verify_globs'
+    is newer than 'C:/Users/cseke/Downloads/MyEngine/build/vs2022/CMakeFiles/generate.stamp.depend'
+    result='-1'
+  -- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26300.
+  -- Including Win32 support
+  CMake Warning (deprecated) at C:/Users/cseke/Downloads/MyEngine/build/_deps/glm-src/CMakeLists.txt:1 (cmake_minimum_required):
+    Compatibility with CMake < 3.10 will be removed from a future version of
+    CMake.
+  
+    Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+    to tell CMake that the project requires at least <min> but has been updated
+    to work with policies introduced by <max> or earlier.
+  This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+  to suppress it.
+  
+  CMake Warning (deprecated) at C:/Users/cseke/Downloads/MyEngine/build/_deps/glm-src/CMakeLists.txt:2 (cmake_policy):
+    Compatibility with CMake < 3.10 will be removed from a future version of
+    CMake.
+  
+    Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+    to tell CMake that the project requires at least <min> but has been updated
+    to work with policies introduced by <max> or earlier.
+  This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+  to suppress it.
+  
+  -- GLM: Version 1.0.1
+  -- GLM: Build with C++ features auto detection
+  -- SzEngine Next - DirectX 12
+  -- Configuring done (0.1s)
+  -- Generating done (0.5s)
+  -- Build files have been written to: C:/Users/cseke/Downloads/MyEngine/build/vs2022
+  shader_hash.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\shader_hash.dir\Release\shader_hash.lib
+  unreal_shader_preprocessor.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\unreal_shader_preprocessor.dir\Release\unreal_shader_preprocessor.lib
+  MyEngineRTXGI.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\Release\MyEngineRTXGI.lib
+  glfw.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\_deps\glfw-build\src\Release\glfw3.lib
+  glm.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\_deps\glm-build\glm\Release\glm.lib
+  imgui.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\imgui.lib
+  MyEngine.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\native-renderer\Release\SzEngine Next.lib
+  SzCore.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzCore.lib
+  SzAssets.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzAssets.lib
+  SzPlatform.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzPlatform.lib
+  SzRHI.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzRHI.lib
+  SzScene.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzScene.lib
+  SzShader.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzShader.lib
+  SzRenderer.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\Release\SzRenderer.lib
+  SzTests.vcxproj -> C:\Users\cseke\Downloads\MyEngine\build\vs2022\bin\Release\SzTests.exe
