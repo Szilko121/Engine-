@@ -608,6 +608,8 @@ ViewTarget& SceneRenderer::RenderMaterialSphere(const MyEngine::MaterialAsset& m
     if (!m_materialSphereNative) {
         m_materialSphereNative=std::make_unique<MyEngine::Application>(m_dev.Get());
         m_materialSphereNative->SetEditorSampleCount(4);
+        // A 256px material preview is already multisampled and has no stable motion history.
+        m_materialSphereNative->SetTAAEnabled(false);
     }
     auto& preview=*m_materialSphereNative;
     preview.SetMaterialPreviewLighting();
@@ -1035,6 +1037,7 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
     m_native->SetToneMapping(view.toneMapping);
     m_native->SetShadowPassEnabled(view.shadows);
     m_native->SetSunContactShadows(view.sunContactShadows);
+    m_native->SetTAAEnabled(view.taaEnabled);
     m_native->SetComparisonMode(view.legacySunProjection,view.comparisonFreeze);
     m_native->SetInstancingEnabled(view.instancing);
     m_native->SetMotionDebug(view.motionDebug);

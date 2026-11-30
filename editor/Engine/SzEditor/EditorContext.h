@@ -62,6 +62,7 @@ struct EditorContext {
     int nativeMsaa = 4;                                // native viewport MSAA (1, 2, 4 or 8)
     bool nativeShadows = true;
     bool sunContactShadows=false;
+    bool taaEnabled=true;
     bool legacySunProjection=false, comparisonFreeze=false;
     bool nativeMotionDebug=false;
     int nativeGBufferDebug=0;

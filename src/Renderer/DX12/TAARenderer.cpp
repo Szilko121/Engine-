@@ -39,6 +39,7 @@ bool TAARenderer::Init(ID3D12Device* device,UINT width,UINT height,UINT frame,
     m_Scene[0]=color;m_Scene[1]=motion;m_Scene[2]=geometry;
     if(!CreateTargets(device,width,height)){ReleaseTargets();return false;}
     m_Width=width;m_Height=height;m_Write=0;m_LastWritten=0;m_ResetFrames=2;m_Initialized=true;
+    std::cout << "[TAA] Active: " << width << "x" << height << ", " << motion->GetDesc().SampleDesc.Count << "x motion samples\n";
     return true;
 }
 

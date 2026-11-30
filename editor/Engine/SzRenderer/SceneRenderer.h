@@ -41,6 +41,7 @@ struct RenderView {
     int msaa = 4;                                       // native viewport MSAA (1/2/4/8)
     bool shadows = true;
     bool sunContactShadows=false;
+    bool taaEnabled=true;
     bool legacySunProjection=false, comparisonFreeze=false;
     bool motionDebug=false;
     int gBufferDebug=0;

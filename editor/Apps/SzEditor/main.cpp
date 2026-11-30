@@ -7,6 +7,8 @@ int main(int argc, char** argv) {
 #ifndef NDEBUG
     o.debugLayer = true;
 #endif
+    wchar_t taaEnv[8]{};
+    if(GetEnvironmentVariableW(L"SZENGINE_TAA",taaEnv,8)&&taaEnv[0]==L'0')o.taaEnabled=false;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--project" && i + 1 < argc) o.projectPath = sz::PathFromUtf8(argv[++i]);
@@ -48,6 +50,8 @@ int main(int argc, char** argv) {
         else if (a == "--freeze-render-time") { o.comparisonFreeze=true; }
         else if (a == "--capture-viewport") { o.captureViewport=true; }
         else if (a == "--capture-sequence" && i+1<argc) { o.captureSequence=std::clamp(std::atoi(argv[++i]),1,120); }
+        else if (a == "--no-taa") { o.taaEnabled=false; }
+        else if (a == "--taa") { o.taaEnabled=true; }
         else if (a == "--sun-contact-shadows") { o.sunContactShadows=true; }
         else if (a == "--no-shadows") { o.shadows = false; o.shadowsExplicit = true; }
         else if (a == "--no-instancing") o.instancing=false;

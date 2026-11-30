@@ -121,6 +121,7 @@ private:
     Device() = default;
     void Init(const DeviceDesc& desc);
     void WaitForFence(u64 value);
+    mutable bool m_reportedRemoval=false;
     void ProcessDeferred(bool all);
 
     struct Frame {

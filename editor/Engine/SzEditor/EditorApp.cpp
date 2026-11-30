@@ -96,6 +96,7 @@ int EditorApp::Run(const EditorOptions& o) {
         return m_captureFailed ? 5 : 0;
     } catch (const rhi::DeviceRemovedError& e) {
         SZ_ERROR("Editor", "GPU device removed: {}", e.what());
+        if(m_device){try{m_device->CheckDeviceRemoved();}catch(const rhi::DeviceRemovedError&) {}}
         TryRecoverySave();
         if(o.maxFrames<=0)MessageBoxA(nullptr, (std::string(e.what()) + "\n\nThe scene was written to Library/Recovery.szscene if a project was open.").c_str(), "SzEngine - GPU device removed", MB_ICONERROR);
         return 4;
@@ -121,6 +122,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
     m_ctx.nativeMsaa = o.msaa > 0 ? o.msaa : 4;
     m_ctx.nativeShadows = o.shadows;
     m_ctx.sunContactShadows=o.sunContactShadows;
+    m_ctx.taaEnabled=o.taaEnabled;
     m_ctx.legacySunProjection=o.legacySunProjection;
     m_ctx.comparisonFreeze=o.comparisonFreeze;
     m_captureViewport=o.captureViewport;
@@ -386,6 +388,7 @@ void EditorApp::Frame(const fs::path& capture) {
     for (auto& r : m_ctx.viewRequests) {
         r.view.ddgi=m_ctx.ddgi;
         r.view.sunContactShadows=m_ctx.sunContactShadows;
+        r.view.taaEnabled=m_ctx.taaEnabled;
         r.view.legacySunProjection=m_ctx.legacySunProjection;
         r.view.comparisonFreeze=m_ctx.comparisonFreeze;
         if(m_ctx.standaloneGame)r.view.ddgi=DDGIPreviewSettings{};
@@ -824,6 +827,7 @@ void EditorApp::MainMenu() {
             for(int n:{1,2,4,8}){std::string label=std::to_string(n)+"x";if(ImGui::MenuItem(label.c_str(),nullptr,c.nativeMsaa==n))c.nativeMsaa=n;}
             ImGui::EndMenu();
         }
+        ImGui::MenuItem("Temporal anti-aliasing (TAA)",nullptr,&c.taaEnabled);
         ImGui::MenuItem("Sun shadows",nullptr,&c.nativeShadows);
         ImGui::MenuItem("DXR sun contact shadows (experimental)",nullptr,&c.sunContactShadows,c.nativeShadows);
         ImGui::MenuItem("GPU instancing",nullptr,&c.nativeInstancing);

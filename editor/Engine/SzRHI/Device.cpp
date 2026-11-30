@@ -47,6 +47,12 @@ void Device::Init(const DeviceDesc& desc) {
             if (desc.enableGpuValidation && SUCCEEDED(dbg.As(&dbg1))) { dbg1->SetEnableGPUBasedValidation(TRUE); SZ_WARN("RHI", "GPU-based validation enabled (slow)"); }
         } else SZ_WARN("RHI", "Debug layer requested but not available (install 'Graphics Tools' optional feature)");
     }
+    // DRED settings must be applied BEFORE the D3D12 device is created.
+    ComPtr<ID3D12DeviceRemovedExtendedDataSettings> dredSettings;
+    if(SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&dredSettings)))){
+        dredSettings->SetPageFaultEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
+        if(desc.enableDebugLayer)dredSettings->SetAutoBreadcrumbsEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
+    }
     SZ_HR(CreateDXGIFactory2(factoryFlags, IID_PPV_ARGS(&m_factory)));
 
     BOOL tearing = FALSE;
@@ -155,14 +161,58 @@ Device::~Device() {
 }
 
 void Device::CheckDeviceRemoved() const {
-    HRESULT r = m_device->GetDeviceRemovedReason();
-    if (FAILED(r)) throw DeviceRemovedError(std::format("GPU device removed, reason 0x{:08X}", (unsigned)r));
+    if(!m_device)return;
+    const HRESULT r=m_device->GetDeviceRemovedReason();
+    if(SUCCEEDED(r))return;
+    if(!m_reportedRemoval){
+        m_reportedRemoval=true;
+        SZ_ERROR("DRED","Device removed: 0x{:08X}",(unsigned)r);
+        ComPtr<ID3D12DeviceRemovedExtendedData> dred;
+        if(SUCCEEDED(m_device.As(&dred))){
+            D3D12_DRED_AUTO_BREADCRUMBS_OUTPUT crumbs{};
+            if(SUCCEEDED(dred->GetAutoBreadcrumbsOutput(&crumbs))){
+                unsigned count=0;
+                for(auto* n=crumbs.pHeadAutoBreadcrumbNode;n&&count<32;n=n->pNext,++count){
+                    const UINT done=n->pLastBreadcrumbValue?*n->pLastBreadcrumbValue:0;
+                    const int next=n->pCommandHistory&&done<n->BreadcrumbCount?int(n->pCommandHistory[done]):-1;
+                    SZ_ERROR("DRED","Command list {}: completed {}/{}; next operation {}",n->pCommandListDebugNameA?n->pCommandListDebugNameA:"unnamed",done,n->BreadcrumbCount,next);
+                }
+            }
+            D3D12_DRED_PAGE_FAULT_OUTPUT fault{};
+            if(SUCCEEDED(dred->GetPageFaultAllocationOutput(&fault))){
+                SZ_ERROR("DRED","Page fault GPU VA 0x{:X}",fault.PageFaultVA);
+                auto report=[](const char* kind,const D3D12_DRED_ALLOCATION_NODE* n){
+                    for(unsigned i=0;n&&i<32;n=n->pNext,++i)
+                        SZ_ERROR("DRED","{} allocation {} type {}",kind,n->ObjectNameA?n->ObjectNameA:"unnamed",int(n->AllocationType));
+                };
+                report("Live",fault.pHeadExistingAllocationNode);
+                report("Recently freed",fault.pHeadRecentFreedAllocationNode);
+            }
+        }
+        ComPtr<ID3D12InfoQueue> iq;
+        if(SUCCEEDED(m_device.As(&iq))){
+            const auto count=iq->GetNumStoredMessages();
+            const auto start=count>100?count-100:0;
+            for(UINT64 i=start;i<count;++i){
+                SIZE_T bytes=0;
+                if(FAILED(iq->GetMessage(i,nullptr,&bytes))||!bytes)continue;
+                std::vector<uint64_t> data((bytes+7)/8);
+                auto* msg=reinterpret_cast<D3D12_MESSAGE*>(data.data());
+                if(SUCCEEDED(iq->GetMessage(i,msg,&bytes))&&msg->Severity<=D3D12_MESSAGE_SEVERITY_ERROR)
+                    SZ_ERROR("DX12 validation","{}",msg->pDescription);
+            }
+        }
+    }
+    throw DeviceRemovedError(std::format("GPU device removed, reason 0x{:08X}",(unsigned)r));
 }
 
 void Device::WaitForFence(u64 value) {
-    if (m_fence->GetCompletedValue() >= value) return;
+    const auto completed=m_fence->GetCompletedValue();
+    // UINT64_MAX denotes device removal, not a successfully completed fence.
+    if(completed==UINT64_MAX)CheckDeviceRemoved();
+    if(completed>=value)return;
     SZ_HR(m_fence->SetEventOnCompletion(value, m_fenceEvent));
-    WaitForSingleObject(m_fenceEvent, INFINITE);
+    if(WaitForSingleObject(m_fenceEvent,INFINITE)!=WAIT_OBJECT_0)throw RhiError("GPU fence wait failed");
     CheckDeviceRemoved();
 }
 
