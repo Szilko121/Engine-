@@ -332,7 +332,7 @@ D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommand
     // old/new sunlight, sky, IBL and aerial perspective on successive frames.
     // Keep the existing ~2 m altitude budget, but snap to a common grid.
     // Sun direction, medium and coverage are exact: no slot-local dead band.
-    key.w=std::max(0.002f,std::min(99.9f,std::round(key.w/0.002f)*0.002f));
+    key.w=glm::clamp(std::round(key.w/0.002f)*0.002f,0.002f,99.9f);
     const bool rebuildMedium=!frame.initialized || !glm::all(glm::equal(medium,frame.medium));
     if(!rebuildMedium && glm::all(glm::equal(key,frame.key)) &&
        frame.cloudCoverage==cloudCoverage)
