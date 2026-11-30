@@ -220,18 +220,32 @@ glm::mat4 DX12Shadows::GetLightViewProj(const glm::vec3& incomingLightDir, const
     // scene, and -LightDir is the surface-to-sun vector. Look along LightDir.
     // Legacy capture mode now reproduces the reversed projection regression.
     const glm::vec3 dir = (legacyProjection?-1.0f:1.0f)*glm::normalize(incomingLightDir);
-    const glm::vec3 up = glm::abs(dir.y) > 0.99f ? glm::vec3(0, 0, 1) : glm::vec3(0, 1, 0);
-    const glm::vec3 right = glm::normalize(glm::cross(dir, up));
-    const glm::vec3 vertical = glm::cross(right, dir);
+    // Continuous orthonormal basis transported from incoming -Y. Unlike
+    // the old abs(y)>0.99 reference-axis switch, it does not rotate the
+    // shadow grid abruptly as a visible sun approaches the zenith.
+    // The only singularity is +Y (sun directly below the world).
+    glm::vec3 right;
+    if (dir.y < 0.99999f) {
+        const float k=1.0f/(1.0f-dir.y);
+        right=glm::normalize(glm::vec3(1.0f-dir.x*dir.x*k,dir.x,-dir.x*dir.z*k));
+    } else {
+        right=glm::normalize(glm::cross(dir,glm::vec3(0,0,1)));
+    }
+    const glm::vec3 vertical=glm::normalize(glm::cross(right,dir));
     const float texel = 2.0f * radius / ShadowMapSize;
     const float x = glm::dot(center, right);
     const float y = glm::dot(center, vertical);
     const float z=glm::dot(center,dir);
-    const glm::vec3 snapped = center + right * (glm::round(x / texel) * texel - x)
-        + vertical * (glm::round(y / texel) * texel - y)
-        + dir * (glm::round(z / texel) * texel - z);
-    const glm::vec3 eye = snapped - dir * (radius * 2.0f);
-    glm::mat4 view = glm::lookAtRH(eye, snapped, up);
+    const float sx=glm::round(x/texel)*texel;
+    const float sy=glm::round(y/texel)*texel;
+    const float sz=glm::round(z/texel)*texel;
+    // Build the view directly in light space: avoid subtracting two
+    // world-space positions to reconstruct the direction at large coordinates.
+    glm::mat4 view(1.0f);
+    view[0]=glm::vec4(right.x,vertical.x,-dir.x,0.0f);
+    view[1]=glm::vec4(right.y,vertical.y,-dir.y,0.0f);
+    view[2]=glm::vec4(right.z,vertical.z,-dir.z,0.0f);
+    view[3]=glm::vec4(-sx,-sy,sz-radius*2.0f,1.0f);
     glm::mat4 proj = glm::orthoRH_ZO(-radius, radius, -radius, radius, 0.1f, radius * 4.0f);
     return proj * view;
 }

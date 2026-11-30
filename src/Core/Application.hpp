@@ -258,6 +258,9 @@ private:
         bool valid=false;
         std::uint64_t jitterIndex=0;
         std::unordered_map<std::uint64_t,MotionObject> objects;
+        glm::vec4 sunDirection{};
+        glm::vec4 sunColor{};
+        bool sunShadows=false;
     };
     std::map<UINT,ViewHistory> m_viewHistory;
     DX12Pipeline m_Pipeline;

@@ -1437,7 +1437,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const bool jitterEnabled=m_TAAEnabled&&sceneSamples==1&&!m_ComparisonFreeze;
     glm::vec2 jitterPixels{0.0f};
     if(jitterEnabled){jitterPixels=TemporalJitter(history.jitterIndex)*.65f;++history.jitterIndex;}
-    auto cameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * cameraViewMatrix;
+    const auto stableCameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * cameraViewMatrix;
+    auto cameraClip=stableCameraClip;
     if (jitterEnabled)
         cameraClip = JitterProjection(cameraClip,
             {2.0f * jitterPixels.x / width, 2.0f * jitterPixels.y / height});
@@ -1450,6 +1451,14 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         glm::length(cameraPosition-history.position),glm::dot(cameraForward,history.forward));
     const bool stationaryView=historyValid&&glm::length(cameraPosition-history.position)<.0001f&&
         glm::dot(cameraForward,history.forward)>.999999f;
+    // A real lighting cut must not reproject an old bright/dark sun image.
+    // Keep geometric motion history intact; only reset the color accumulation.
+    const bool lightingCut=history.valid &&
+        (glm::dot(glm::vec3(history.sunDirection),lightDir)<0.9999619f ||
+         glm::abs(history.sunDirection.w-sunSinHalfAngle)>0.0001f ||
+         glm::length(glm::vec3(history.sunColor-lightColor))>0.05f ||
+         glm::abs(history.sunColor.w-lightColor.w)>0.1f*glm::max(glm::max(history.sunColor.w,lightColor.w),0.01f) ||
+         history.sunShadows!=m_ShadowsEnabled);
     std::unordered_map<std::uint64_t,MotionObject> nextObjects;
     const float atmosphereAltitude = m_Scene.GetAtmosphereAltitudeKm();
     const float environment = !physicalSky && m_SkyMode == 3
@@ -1467,7 +1476,10 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     auto skyOptions = renderOptions;
     skyOptions.w = m_GraphicsDemo ? 1.0f : 0.0f;
 
-    m_Pipeline.DrawSky(cmd, glm::inverse(viewProj), glm::vec4(-lightDir, sunSinHalfAngle),
+    // Keep the analytic solar disc and sky on the fixed pixel grid. The
+    // geometry still receives temporal jitter at 1x; the sky has no valid
+    // motion vectors and must not oscillate with the Halton sequence.
+    m_Pipeline.DrawSky(cmd, glm::inverse(glm::transpose(stableCameraClip)), glm::vec4(-lightDir, sunSinHalfAngle),
         lightColor, {observerAltitude, skyStyle, environment, m_PalmShowcaseMode ? 1.0f : 0.0f},
         skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,physicalSky ? 1.0f : 0.0f,0}, atmosphere);
     endGpu(skyTiming);
@@ -1804,7 +1816,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             if (taa.Init(m_DX12->GetDevice(),static_cast<UINT>(desc.Width),static_cast<UINT>(desc.Height),
                          m_DX12->GetFrameIndex(),sceneOutput,m_DX12->GetSceneMotion(),m_DX12->GetSceneGeometry()) &&
                 taa.Render(cmd,{static_cast<float>(m_SceneRect.left),static_cast<float>(m_SceneRect.top)},
-                    {width,height},!historyValid,stationaryView,sceneSamples>1?.055f:.08f)) {
+                    {width,height},!historyValid||lightingCut,stationaryView,sceneSamples>1?.055f:.08f)) {
                 m_DX12->CopyIntoSceneOutput(taa.Output());
             }
         }
@@ -1821,7 +1833,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         historyValid ? history.previous : viewProj,
         {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_GBufferDebug>=2 ? -float(m_GBufferDebug) : (m_MotionDebug ? -1.0f : (m_MotionBlur ? 0.5f : 0.0f)),
             m_EditorGrid.w > 0.5f ? m_EditorGrid.z : 0.0f});
-    history={viewProj,cameraPosition,cameraForward,historyTime,historyStamp,true,history.jitterIndex,std::move(nextObjects)};
+    history={viewProj,cameraPosition,cameraForward,historyTime,historyStamp,true,history.jitterIndex,std::move(nextObjects),
+        glm::vec4(lightDir,sunSinHalfAngle),lightColor,m_ShadowsEnabled};
     m_DX12->EndSceneComposite();
     endGpu(postTiming);
 }

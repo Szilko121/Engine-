@@ -5,3 +5,10 @@ The 8x MSAA report implicates directional shadows, which use a separate single-s
 - Snap light-space depth as well as XY; use matching 8% guard bands in CPU and shader; bound raster slope bias.
 - Sun shadow disable now bypasses CSM shading. Keep CSM enabled by default; the experimental FORCE_OPAQUE DXR sun contact pass is independently opt-in, because it can self-occlude and shadow masked leaf holes. GI, direct CSM shadows and other DXR paths are not removed.
 - Validate 1/2/4/8x, DDGI off/on, sun shadows off and contact pass separately. Run tools/ValidateSunShadows.ps1. Captures are separate runs, not a continuous sequence or proof of flicker elimination. No Windows, DXC or GPU run performed here. Fixed PCF trades adaptive sun penumbra for stability.
+
+
+## Continuous sunlight follow-up
+- Atmosphere frame slots now use a canonical 2 m observer altitude key and exact sun, medium and cloud inputs. This avoids alternating stale sky/IBL LUTs due to independent relative tolerance caches. A moving sun can require more LUT rebuilds; measure GPU timings rather than assuming a speedup.
+- CSM uses a continuous orthonormal basis for the visible sun hemisphere, removing the old abs(y)>0.99 axis discontinuity. The light-space view is assembled from snapped coordinates directly. Regression tests cover the former switch and sub-texel translation.
+- Sky projection does not use Halton jitter: the analytic solar disk has no sky motion-vector reprojection. Geometry jitter and TAA remain enabled as configured. Significant changes in sunlight angle, intensity, color, disk size or shadow enable state invalidate TAA color history, not geometric motion history.
+- These are source-level corrections, not proof of the reported symptom's sole cause. Validate on Windows using ValidateSunShadows.ps1 and ValidateTemporalSpeckle.ps1, with the sun stationary, then rotating through 8 degrees from zenith; test GI on/off and TAA on/off, camera motion, resize and material previews. No Windows, DXC or GPU test performed in this edit environment. NRD and post-AO/SSR temporal reconstruction remain separate work.
