@@ -121,87 +121,64 @@ PSInput VSInstanced(VSInput input,InstanceInput instance)
 
 static const float Pi = 3.14159265f;
 
-float SampleShadowCascade(float3 world, float3 worldDx, float3 worldDy, float3 receiverNormal, float nDotL, uint cascade)
+// Directional CSM: fixed, symmetric world-space filter. Do not vary the
+// kernel with a sparse blocker search or screen-space depth derivatives.
+// Orthographic receiver-plane depth correction uses the actual triangle normal.
+float SampleShadowCascade(float3 world, float3 receiverNormal, float nDotL, uint cascade)
 {
-    float4x4 light = LightViewProj[cascade];
-    uint width, height, slices;
-    ShadowMap.GetDimensions(width, height, slices);
-    const float radius = (cascade == 0u ? 14.0f : cascade == 1u ? 42.0f : 125.0f) * 1.01f;
-    const float texelWorld = 2.0f * radius / max(float(width), 1.0f);
-    // Small receiver-normal offset in world-space texels, increasing at grazing angles.
-    const float normalBias = texelWorld * lerp(0.30f, 0.05f, saturate(nDotL));
-    float3 proj = mul(float4(world + receiverNormal * normalBias, 1), light).xyz;
-    float2 uv = proj.xy * float2(0.5f, -0.5f) + 0.5f;
-    // Predict receiver depth at each PCF tap, including on grazing surfaces.
-    float3 dx = mul(float4(worldDx, 0), light).xyz * float3(0.5f, -0.5f, 1.0f);
-    float3 dy = mul(float4(worldDy, 0), light).xyz * float3(0.5f, -0.5f, 1.0f);
-    float determinant = dx.x * dy.y - dx.y * dy.x;
-    float2 depthGradient = 0.0f;
-    if (abs(determinant) > 1e-12f)
-        depthGradient = float2(dy.y * dx.z - dx.y * dy.z, dx.x * dy.z - dy.x * dx.z) / determinant;
-    if (nDotL <= 0.0f) return 0.0f;
-    if (any(uv < 0.0f) || any(uv > 1.0f) || proj.z < 0.0f || proj.z > 1.0f)
-        return 1.0f;
-
-    float2 texel = 1.0f / float2(width, height);
-    float2 depthPerTexel = clamp(depthGradient * texel, -0.002f, 0.002f);
-    // Match receiver depth at every tap; cap the extra bilinear footprint bias.
-    float depth = proj.z - 0.00004f - min(0.00035f, dot(abs(depthPerTexel), 0.5f.xx));
-    float visibility = 0.0f;
-    float filterWeight = 0.0f;
-    int filterRadius = clamp((int)RenderOptions.y + 1, 1, 3);
-    float footprint = max(float(filterRadius), 0.025f / texelWorld);
-    // Compact blocker search estimates a finite-sun penumbra in metres.
-    // Contact shadows remain tight; long caster/receiver gaps widen the PCF kernel.
-    if (RenderOptions.y >= 1.0f && LightDir.w > 0.0f) {
-        const int2 offsets[5] = {int2(0,0),int2(2,0),int2(-2,0),int2(0,2),int2(0,-2)};
-        float blockerGap = 0.0f;
-        float blockerCount = 0.0f;
-        [unroll] for(int i=0;i<5;++i) {
-            int2 pixel = clamp(int2(uv * float2(width,height)) + offsets[i], int2(0,0), int2(width,height)-1);
-            float2 sampleOffset = (float2(pixel)+0.5f) - uv*float2(width,height);
-            float receiver = depth + dot(depthPerTexel,sampleOffset);
-            float caster = ShadowMap.Load(int4(pixel,int(cascade),0));
-            if (caster < receiver) {
-                blockerGap += receiver - caster;
-                blockerCount += 1.0f;
-            }
-        }
-        if (blockerCount > 0.0f) {
-            float separation = blockerGap / blockerCount * (4.0f*radius - 0.1f);
-            float angularRadius = min(LightDir.w / sqrt(max(1.0f-LightDir.w*LightDir.w,0.01f)),0.15f);
-            footprint = max(footprint, separation*angularRadius / texelWorld);
+    const float4x4 light=LightViewProj[cascade];
+    uint width,height,slices;
+    ShadowMap.GetDimensions(width,height,slices);
+    const float radius=(cascade==0u?14.0f:cascade==1u?42.0f:125.0f)*1.08f;
+    const float texelWorld=2.0f*radius/max(float(width),1.0f);
+    const float2 texel=1.0f/float2(width,height);
+    const float3 axisU=float3(light[0][0],light[1][0],light[2][0]);
+    const float3 axisV=-float3(light[0][1],light[1][1],light[2][1]);
+    const float3 axisD=float3(light[0][2],light[1][2],light[2][2]);
+    const float depthScale=length(axisD);
+    const float3 right=normalize(axisU),down=normalize(axisV),forward=normalize(axisD);
+    // Keep shading normal maps and screen-space derivatives out of the depth test.
+    const float incidence=max(saturate(nDotL),0.0f);
+    const float normalBias=texelWorld*lerp(.65f,.16f,incidence);
+    const float3 proj=mul(float4(world+receiverNormal*normalBias,1),light).xyz;
+    const float2 uv=proj.xy*float2(.5f,-.5f)+.5f;
+    if(any(uv<0.0f)||any(uv>1.0f)||proj.z<0.0f||proj.z>1.0f)return 1.0f;
+    const float plane=dot(receiverNormal,forward);
+    const float safePlane=(plane<0?-1.0f:1.0f)*max(abs(plane),.12f);
+    float2 slope=-float2(dot(receiverNormal,right),dot(receiverNormal,down))/safePlane;
+    slope*=smoothstep(.06f,.20f,abs(plane));
+    slope=clamp(slope,-3.0f,3.0f);
+    const float2 depthPerTexel=slope*(texelWorld*depthScale);
+    const float receiverBias=(.30f*texelWorld)*depthScale+min(.75f*texelWorld*depthScale,dot(abs(depthPerTexel),.5f.xx));
+    const float depth=proj.z-receiverBias;
+    // Fixed 5x5 tent PCF, same taps at 1x through 8x MSAA. The larger
+    // cascades keep a minimum footprint to suppress sub-texel popping.
+    const float spacing=clamp(.035f/max(texelWorld,.0001f),.75f,1.75f);
+    float visibility=0.0f;
+    [unroll] for(int y=-2;y<=2;++y){
+        [unroll] for(int x=-2;x<=2;++x){
+            const float2 tap=float2(x,y)*spacing;
+            const float weight=(3.0f-abs(float(x)))*(3.0f-abs(float(y)));
+            visibility+=weight*ShadowMap.SampleCmpLevelZero(ShadowSampler,float3(uv+tap*texel,cascade),
+                saturate(depth+dot(depthPerTexel,tap)));
         }
     }
-    float tapSpacing = min(footprint, 5.0f) / float(filterRadius);
-    [loop]
-    for (int y = -filterRadius; y <= filterRadius; ++y)
-    {
-        [loop]
-        for (int x = -filterRadius; x <= filterRadius; ++x) {
-            float2 kernel = float2(x, y);
-            float2 tap = kernel * tapSpacing;
-            float weight = exp(-dot(kernel,kernel) / max(1.0f,(float)(filterRadius*filterRadius)));
-            filterWeight += weight;
-            visibility += weight * ShadowMap.SampleCmpLevelZero(ShadowSampler, float3(uv + tap * texel, cascade),
-                depth + dot(depthPerTexel, tap));
-        }
-    }
-    return visibility / filterWeight;
+    return saturate(visibility/81.0f);
 }
 
-float SampleShadow(float3 world, float3 worldDx, float3 worldDy, float3 receiverNormal, float nDotL)
+float SampleShadow(float3 world, float3 receiverNormal, float nDotL)
 {
-    if (nDotL <= 0.0f) return 0.0f;
+    if (ShadowCameraPosition.w<0.5f) return 1.0f;
+    if (nDotL <= 0.0f) return 1.0f;
     const float distance = length(world - ShadowCameraPosition.xyz);
     if (distance > 125.0f) return 1.0f;
     const uint cascade = distance < 14.0f ? 0u : distance < 42.0f ? 1u : 2u;
-    float visibility = SampleShadowCascade(world, worldDx, worldDy, receiverNormal, nDotL, cascade);
+    float visibility = SampleShadowCascade(world, receiverNormal, nDotL, cascade);
     if (cascade < 2u) {
         const float edge = cascade == 0u ? 14.0f : 42.0f;
         const float blend = smoothstep(edge * 0.87f, edge, distance);
         if (blend > 0.0f)
-            visibility = lerp(visibility, SampleShadowCascade(world, worldDx, worldDy, receiverNormal, nDotL, cascade + 1u), blend);
+            visibility = lerp(visibility, SampleShadowCascade(world, receiverNormal, nDotL, cascade + 1u), blend);
     } else {
         visibility = lerp(visibility, 1.0f, smoothstep(108.0f, 125.0f, distance));
     }
@@ -1443,6 +1420,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         metallic *= 1.0f-rust;
     }
     float3 n = normalize(input.Normal);
+    const float3 originalVertexNormal=n;
     if (!terrainSurface && ((uint)MaterialFlags.x & 16u) && input.Normal.y > 0.35f) {
         // Band-limit the granular height signal independently at each physical scale.
         float2 p = input.WorldPos.xz;
@@ -1470,7 +1448,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         roughness = 1.0f;
         metallic = 0.0f;
     }
-    const float3 geometricNormal = side * n;
+    const float3 geometricNormal = side * originalVertexNormal;
     float3 faceCross = cross(worldDx,worldDy);
     float3 faceNormal = dot(faceCross,faceCross)>1e-16f ? normalize(faceCross) : n;
     if(dot(faceNormal,geometricNormal)<0) faceNormal=-faceNormal;
@@ -1635,16 +1613,16 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 coatedF0=saturate(f0*(f0*(.941892-.263008*f0)+.346479)-.0285998);
     f0=lerp(f0,coatedF0,saturate(Finish.y));
     bool thinLeaf = Foliage.y > 0 && (((uint)MaterialFlags.x & 1u) != 0);
-    float geometricNoL = dot(geometricNormal, l);
-    float3 receiverNormal = thinLeaf && geometricNoL<0.0f ? -geometricNormal : geometricNormal;
-    float shadow = SampleShadow(input.WorldPos, worldDx, worldDy, receiverNormal, thinLeaf ? abs(geometricNoL) : saturate(geometricNoL));
+    float geometricNoL = dot(faceNormal,l);
+    float3 receiverNormal = thinLeaf && geometricNoL<0.0f ? -faceNormal : faceNormal;
+    float shadow = SampleShadow(input.WorldPos,receiverNormal,thinLeaf?abs(geometricNoL):saturate(geometricNoL));
 #if USE_INLINE_DXR
     // CSM owns the long-distance sun visibility. DXR adds only short contact
     // occlusion and never multiplies two full-strength sun shadow solutions.
-    if (ShadowCameraPosition.w>0.5f && MaterialAtlas.y && nDotL>0 && shadow>0.01f && dot(faceNormal,l)>0) {
+    if (AtmosphereControls.w>0.5f && ShadowCameraPosition.w>0.5f && MaterialAtlas.y && !thinLeaf && nDotL>0 && shadow>0.01f && dot(faceNormal,l)>.12f) {
         uint blocker; float distance;
-        if (TraceOpaque(TraceOrigin(input.WorldPos,faceNormal,l),l,0.60f,blocker,distance)) {
-            float contact = smoothstep(0.012f,0.035f,distance) * (1.0f-smoothstep(0.12f,0.60f,distance));
+        if (TraceOpaque(input.WorldPos+faceNormal*.015f+l*.004f,l,0.60f,blocker,distance)) {
+            float contact = smoothstep(0.025f,0.065f,distance) * (1.0f-smoothstep(0.12f,0.60f,distance)) * smoothstep(.12f,.35f,dot(faceNormal,l));
             shadow = min(shadow, 1.0f-contact);
         }
     }

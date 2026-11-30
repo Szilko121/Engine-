@@ -78,6 +78,7 @@ RunCapture 'Physical Lighting Test' 'play' '--play'
 # Explicitly exercise both the spatial fallback and MSAA resolve paths.
 RunCapture 'BMW 2002 - Palm Showcase' 'shadow-aa-1x' '--msaa 1 --render-size 1920 1080'
 RunCapture 'BMW 2002 - Palm Showcase' 'shadow-aa-4x' '--msaa 4 --render-size 1920 1080'
+RunCapture 'BMW 2002 - Palm Showcase' 'shadow-aa-8x' '--msaa 8 --render-size 1920 1080'
 RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-instancing-on' '--stress-objects 1000 --msaa 1 --render-size 1920 1080'
 RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-instancing-off' '--stress-objects 1000 --no-instancing --msaa 1 --render-size 1920 1080'
 RunCapture 'BMW 2002 - Palm Showcase' 'renderer2-many-lights' '--stress-objects 1000 --stress-lights 128 --msaa 1 --render-size 1920 1080'

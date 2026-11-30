@@ -29,6 +29,7 @@ struct EditorOptions {
     bool msaaExplicit = false;
     bool shadows = true;            // --no-shadows: skip the native shadow cascades
     bool shadowsExplicit = false;
+    bool sunContactShadows=false;
     bool motionDebug=false;
     int gBufferDebug=0;
     bool instancing = true;

@@ -40,6 +40,7 @@ struct RenderView {
     int toneMapping = 1;                                // 0=Legacy, 1=AgX Neutral, 2=Punchy, 3=Golden
     int msaa = 4;                                       // native viewport MSAA (1/2/4/8)
     bool shadows = true;
+    bool sunContactShadows=false;
     bool motionDebug=false;
     int gBufferDebug=0;
     bool instancing = true;                                // native shadow cascade pass

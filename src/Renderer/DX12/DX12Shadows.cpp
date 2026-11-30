@@ -126,8 +126,8 @@ bool DX12Shadows::Create(ID3D12Device* device)
     // Bound raster bias on nearly edge-on triangles; receiver-plane bias
     // and a texel-scaled normal offset are applied in Scene.hlsl.
     pso.RasterizerState.DepthBias = 16;
-    pso.RasterizerState.DepthBiasClamp = 0.0005f;
-    pso.RasterizerState.SlopeScaledDepthBias = 0.75f;
+    pso.RasterizerState.DepthBiasClamp = 0.00008f;
+    pso.RasterizerState.SlopeScaledDepthBias = 0.5f;
     pso.DepthStencilState.DepthEnable = TRUE;
     pso.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
     pso.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_LESS;
@@ -224,8 +224,10 @@ glm::mat4 DX12Shadows::GetLightViewProj(const glm::vec3& lightDir, const glm::ve
     const float texel = 2.0f * radius / ShadowMapSize;
     const float x = glm::dot(center, right);
     const float y = glm::dot(center, vertical);
+    const float z=glm::dot(center,dir);
     const glm::vec3 snapped = center + right * (glm::round(x / texel) * texel - x)
-        + vertical * (glm::round(y / texel) * texel - y);
+        + vertical * (glm::round(y / texel) * texel - y)
+        + dir * (glm::round(z / texel) * texel - z);
     const glm::vec3 eye = snapped - dir * (radius * 2.0f);
     glm::mat4 view = glm::lookAtRH(eye, snapped, up);
     glm::mat4 proj = glm::orthoRH_ZO(-radius, radius, -radius, radius, 0.1f, radius * 4.0f);

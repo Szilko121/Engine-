@@ -61,6 +61,7 @@ struct EditorContext {
     DDGIPreviewSettings ddgi;
     int nativeMsaa = 4;                                // native viewport MSAA (1, 2, 4 or 8)
     bool nativeShadows = true;
+    bool sunContactShadows=false;
     bool nativeMotionDebug=false;
     int nativeGBufferDebug=0;
     bool nativeInstancing = true;                         // native shadow cascade pass

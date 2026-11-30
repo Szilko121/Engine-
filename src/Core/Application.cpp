@@ -1136,7 +1136,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     std::array<glm::mat4, DX12Shadows::CascadeCount> lightVP;
     // Camera-centred spherical splits keep shadow resolution and projection fixed during a pan.
     for (UINT cascade = 0; cascade < DX12Shadows::CascadeCount; ++cascade) {
-        const float radius = cascadeFar[cascade] * 1.01f;
+        const float radius = cascadeFar[cascade] * 1.08f;
         lightVP[cascade] = glm::transpose(m_Shadows.GetLightViewProj(lightDir, cameraPosition, radius));
     }
     auto& pages = m_viewConstants[viewId][m_DX12->GetFrameIndex()];
@@ -1550,7 +1550,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         }
         bool twoSidedMaterial = false;
         constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_MaterialPreviewLighting ? 1.0f : (m_LegacyPBR ? -1.0f : 0.0f)};
-        constants.AtmosphereControls={physicalSky ? 1.0f : 0.0f,atmosphereAltitude,observerAltitude,0.0f};
+        constants.AtmosphereControls={physicalSky ? 1.0f : 0.0f,atmosphereAltitude,observerAltitude,m_SunContactShadows?1.0f:0.0f};
         const int giDebug=m_DDGI.settings.debug;
         constants.DDGIControls={ddgiActive?std::clamp(m_DDGI.settings.intensity,0.0f,4.0f):0.0f,
             ddgiActive&&giDebug>=1&&giDebug<=4?float(giDebug):0.0f,ddgiActive?1.0f:0.0f,0.0f};
@@ -1995,7 +1995,9 @@ void Application::ResizeEditorView(UINT width, UINT height)
 
 void Application::SetEditorSampleCount(UINT count)
 {
+    const UINT requested=count;
     count=m_DX12->GetSupportedSampleCount(count);
+    std::cout << "[MSAA] Requested " << requested << "x, active " << count << "x\n";
     if (count == m_DX12->GetSceneSampleCount()) return;
     m_DX12->SetSceneSampleCount(count);
     DX12Pipeline replacement;

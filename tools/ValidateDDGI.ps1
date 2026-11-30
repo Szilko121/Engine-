@@ -37,7 +37,7 @@ Capture $bounce 'bounce-off' '--ddgi-off' 0
 foreach($rays in 64,128,256,512){Capture $bounce "bounce-$rays" "--ddgi-on --ddgi-rays $rays" $rays}
 foreach($mode in 1..4){Capture $bounce "debug-$mode" "--ddgi-on --ddgi-debug $mode" 128}
 }
-foreach($samples in 1,4){
+foreach($samples in 1,2,4,8){
     foreach($frames in 12,60){
         Capture 'BMW 2002 - Palm Showcase' "bmw-off-$($samples)x-$frames" '--ddgi-off' 0 $samples $frames
         Capture 'BMW 2002 - Palm Showcase' "bmw-on-$($samples)x-$frames" '--ddgi-on --ddgi-debug 0' 128 $samples $frames
@@ -58,7 +58,7 @@ function NeonFraction([string]$path){
         return $neon/[Math]::Max(1,$count)
     }finally{$bitmap.Dispose()}
 }
-foreach($samples in 1,4){foreach($frames in 12,60){
+foreach($samples in 1,2,4,8){foreach($frames in 12,60){
     $off=NeonFraction (Join-Path $reports "bmw-off-$($samples)x-$frames.bmp")
     $on=NeonFraction (Join-Path $reports "bmw-on-$($samples)x-$frames.bmp")
     if($on -gt ($off+.05)){throw "Unexpected neon-green diagnostic colors in Lit BMW ($samples x MSAA, $frames frames): $on vs $off"}

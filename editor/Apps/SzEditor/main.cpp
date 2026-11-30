@@ -44,6 +44,7 @@ int main(int argc, char** argv) {
             else { CoUninitialize(); return 2; }
         }
         else if (a == "--msaa" && i + 1 < argc) { o.msaa = std::atoi(argv[++i]); o.msaaExplicit = true; }
+        else if (a == "--sun-contact-shadows") { o.sunContactShadows=true; }
         else if (a == "--no-shadows") { o.shadows = false; o.shadowsExplicit = true; }
         else if (a == "--no-instancing") o.instancing=false;
         else if (a == "--motion-debug") o.motionDebug=true;

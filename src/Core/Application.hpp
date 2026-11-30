@@ -168,6 +168,7 @@ public:
     // Editor viewport controls (offscreen path only).
     void SetEditorSampleCount(UINT count);
     void SetShadowPassEnabled(bool enabled) { m_ShadowsEnabled = enabled; }
+    void SetSunContactShadows(bool enabled) { m_SunContactShadows=enabled; }
     void SetInstancingEnabled(bool enabled){m_EnableInstancing=enabled;}
     void ResetTemporalHistory(){m_viewHistory.clear();m_DDGI.Reset();}
     void SetMotionDebug(bool enabled){m_MotionDebug=enabled;}
@@ -281,6 +282,7 @@ private:
     float m_SolarPhase = 0;
     float m_SolarAzimuth = 0;
     bool m_ShadowsEnabled = true;
+    bool m_SunContactShadows=false; // experimental opaque DXR contact pass; CSM remains active
     bool m_Headlights = true;
     Microsoft::WRL::ComPtr<ID3D12Resource> m_MaterialTexels;
     bool m_HornbeamHD = false;

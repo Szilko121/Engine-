@@ -115,6 +115,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
     m_ctx.toneMapping = o.toneMapping >= 0 ? o.toneMapping : 1;
     m_ctx.nativeMsaa = o.msaa > 0 ? o.msaa : 4;
     m_ctx.nativeShadows = o.shadows;
+    m_ctx.sunContactShadows=o.sunContactShadows;
     m_ctx.nativeInstancing=o.instancing;
     m_ctx.nativeMotionDebug=o.motionDebug;
     m_ctx.nativeGBufferDebug=o.gBufferDebug;
@@ -370,6 +371,7 @@ void EditorApp::Frame(const fs::path& capture) {
     std::vector<Graph::Use> compositeReads;
     for (auto& r : m_ctx.viewRequests) {
         r.view.ddgi=m_ctx.ddgi;
+        r.view.sunContactShadows=m_ctx.sunContactShadows;
         if(m_ctx.standaloneGame)r.view.ddgi=DDGIPreviewSettings{};
         r.view.physicalAtmosphere = m_ctx.physicalAtmosphere;
         r.view.atmosphereRayleigh=m_ctx.atmosphereRayleigh;
@@ -791,6 +793,7 @@ void EditorApp::MainMenu() {
             ImGui::EndMenu();
         }
         ImGui::MenuItem("Sun shadows",nullptr,&c.nativeShadows);
+        ImGui::MenuItem("DXR sun contact shadows (experimental)",nullptr,&c.sunContactShadows,c.nativeShadows);
         ImGui::MenuItem("GPU instancing",nullptr,&c.nativeInstancing);
         if(ImGui::BeginMenu("Global Illumination - RTXGI DDGI")){
             auto& gi=c.ddgi;

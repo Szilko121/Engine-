@@ -1020,6 +1020,7 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
     m_native->SetSunElevationOverride(view.sunElevationOverride);
     m_native->SetToneMapping(view.toneMapping);
     m_native->SetShadowPassEnabled(view.shadows);
+    m_native->SetSunContactShadows(view.sunContactShadows);
     m_native->SetInstancingEnabled(view.instancing);
     m_native->SetMotionDebug(view.motionDebug);
     m_native->SetGBufferDebug(view.gBufferDebug);
