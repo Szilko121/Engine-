@@ -116,6 +116,9 @@ void EditorApp::Initialize(const EditorOptions& o) {
     m_ctx.nativeMsaa = o.msaa > 0 ? o.msaa : 4;
     m_ctx.nativeShadows = o.shadows;
     m_ctx.sunContactShadows=o.sunContactShadows;
+    m_ctx.legacySunProjection=o.legacySunProjection;
+    m_ctx.comparisonFreeze=o.comparisonFreeze;
+    m_captureViewport=o.captureViewport;
     m_ctx.nativeInstancing=o.instancing;
     m_ctx.nativeMotionDebug=o.motionDebug;
     m_ctx.nativeGBufferDebug=o.gBufferDebug;
@@ -378,6 +381,8 @@ void EditorApp::Frame(const fs::path& capture) {
     for (auto& r : m_ctx.viewRequests) {
         r.view.ddgi=m_ctx.ddgi;
         r.view.sunContactShadows=m_ctx.sunContactShadows;
+        r.view.legacySunProjection=m_ctx.legacySunProjection;
+        r.view.comparisonFreeze=m_ctx.comparisonFreeze;
         if(m_ctx.standaloneGame)r.view.ddgi=DDGIPreviewSettings{};
         r.view.physicalAtmosphere = m_ctx.physicalAtmosphere;
         r.view.atmosphereRayleigh=m_ctx.atmosphereRayleigh;
@@ -388,6 +393,7 @@ void EditorApp::Frame(const fs::path& capture) {
         r.view.toneMapping = m_ctx.toneMapping;
         r.view.lines = &r.lines;
         r.view.selected = r.useSelection ? &m_ctx.selection.ids : nullptr;
+        if(m_captureViewport){r.view.grid.enabled=false;r.view.lines=nullptr;r.view.selected=nullptr;}
         auto* request=&r;
         const auto color=importTexture(r.target->color.get(),"View color");
         const auto depth=importTexture(r.target->depth.get(),"View depth");
@@ -422,7 +428,17 @@ void EditorApp::Frame(const fs::path& capture) {
     Microsoft::WRL::ComPtr<ID3D12Resource> readback;
     D3D12_PLACED_SUBRESOURCE_FOOTPRINT layout{};
     if (!capture.empty()) {
-        auto* back = m_swap->BackBuffer();
+        rhi::Texture* captureTexture=nullptr;
+        if(m_captureViewport){
+            for(auto& request:m_ctx.viewRequests){
+                if(!request.gameView&&request.target&&request.target->color){
+                    captureTexture=request.target->color.get();break;
+                }
+            }
+            if(!captureTexture)throw std::runtime_error("No scene viewport available for capture");
+            if(captureTexture->Format()!=DXGI_FORMAT_R8G8B8A8_UNORM)throw std::runtime_error("Unexpected viewport capture format");
+        }
+        auto* back = captureTexture?captureTexture->Resource():m_swap->BackBuffer();
         const auto backDesc = back->GetDesc();
         UINT64 bytes=0;
         m_device->Get()->GetCopyableFootprints(&backDesc,0,1,0,&layout,nullptr,nullptr,&bytes);
@@ -436,7 +452,9 @@ void EditorApp::Frame(const fs::path& capture) {
         buffer.Layout=D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
         SZ_HR(m_device->Get()->CreateCommittedResource(&heap,D3D12_HEAP_FLAG_NONE,&buffer,
             D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&readback)));
-        m_swap->Transition(cmd,D3D12_RESOURCE_STATE_COPY_SOURCE);
+        const auto previousState=captureTexture?captureTexture->State():D3D12_RESOURCE_STATE_PRESENT;
+        if(captureTexture)captureTexture->Transition(cmd,D3D12_RESOURCE_STATE_COPY_SOURCE);
+        else m_swap->Transition(cmd,D3D12_RESOURCE_STATE_COPY_SOURCE);
         D3D12_TEXTURE_COPY_LOCATION from{};
         from.pResource=back;
         from.Type=D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
@@ -445,6 +463,7 @@ void EditorApp::Frame(const fs::path& capture) {
         to.Type=D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
         to.PlacedFootprint=layout;
         cmd->CopyTextureRegion(&to,0,0,0,&from,nullptr);
+        if(captureTexture)captureTexture->Transition(cmd,previousState);
     }
     m_swap->TransitionToPresent(cmd);
     m_device->Submit();

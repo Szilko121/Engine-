@@ -180,7 +180,6 @@ void DX12Shadows::BeginShadowPass(ID3D12GraphicsCommandList* cmd)
     barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
     barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_DEPTH_WRITE;
     barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-    barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
     cmd->ResourceBarrier(1, &barrier);
 
     D3D12_VIEWPORT vp{};
@@ -215,9 +214,11 @@ void DX12Shadows::EndShadowPass(ID3D12GraphicsCommandList* cmd)
     cmd->ResourceBarrier(1, &barrier);
 }
 
-glm::mat4 DX12Shadows::GetLightViewProj(const glm::vec3& lightDir, const glm::vec3& center, float radius) const
+glm::mat4 DX12Shadows::GetLightViewProj(const glm::vec3& lightDir, const glm::vec3& center, float radius, bool legacyProjection) const
 {
-    glm::vec3 dir = glm::normalize(lightDir);
+    // lightDir is the surface-to-sun vector, but a shadow camera looks along
+    // the incoming light rays. The legacy path is retained for offline A/B only.
+    const glm::vec3 dir = (legacyProjection?1.0f:-1.0f)*glm::normalize(lightDir);
     const glm::vec3 up = glm::abs(dir.y) > 0.99f ? glm::vec3(0, 0, 1) : glm::vec3(0, 1, 0);
     const glm::vec3 right = glm::normalize(glm::cross(dir, up));
     const glm::vec3 vertical = glm::cross(right, dir);

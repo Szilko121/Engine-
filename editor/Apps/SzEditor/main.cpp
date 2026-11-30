@@ -44,6 +44,9 @@ int main(int argc, char** argv) {
             else { CoUninitialize(); return 2; }
         }
         else if (a == "--msaa" && i + 1 < argc) { o.msaa = std::atoi(argv[++i]); o.msaaExplicit = true; }
+        else if (a == "--legacy-sun-projection") { o.legacySunProjection=true; }
+        else if (a == "--freeze-render-time") { o.comparisonFreeze=true; }
+        else if (a == "--capture-viewport") { o.captureViewport=true; }
         else if (a == "--sun-contact-shadows") { o.sunContactShadows=true; }
         else if (a == "--no-shadows") { o.shadows = false; o.shadowsExplicit = true; }
         else if (a == "--no-instancing") o.instancing=false;
@@ -63,6 +66,7 @@ int main(int argc, char** argv) {
         else if (a == "--sm" && i + 1 < argc) o.shaderModel = argv[++i];
     }
     if (!o.capturePath.empty() && o.maxFrames < 1) o.maxFrames = 3;
+    if ((o.legacySunProjection||o.comparisonFreeze||o.captureViewport) && o.capturePath.empty()) { CoUninitialize(); return 2; }
     sz::editor::EditorApp app;
     int rc = app.Run(o);
     CoUninitialize();

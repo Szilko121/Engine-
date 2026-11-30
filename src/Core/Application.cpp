@@ -1137,7 +1137,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     // Camera-centred spherical splits keep shadow resolution and projection fixed during a pan.
     for (UINT cascade = 0; cascade < DX12Shadows::CascadeCount; ++cascade) {
         const float radius = cascadeFar[cascade] * 1.08f;
-        lightVP[cascade] = glm::transpose(m_Shadows.GetLightViewProj(lightDir, cameraPosition, radius));
+        lightVP[cascade] = glm::transpose(m_Shadows.GetLightViewProj(lightDir, cameraPosition, radius,m_LegacySunProjection));
     }
     auto& pages = m_viewConstants[viewId][m_DX12->GetFrameIndex()];
     size_t pageIndex = 0;
@@ -2022,6 +2022,7 @@ void Application::RenderEditorView(ID3D12GraphicsCommandList* command, UINT fram
         m_FrameRate = 1.0f / clampedDt;
     }
     m_LastEditorTick = now;
+    if(m_ComparisonFreeze){m_TotalTime=0.0f;m_RenderTime=0.0f;}
     m_Camera.SetAspectRatio(static_cast<float>(width)/height);
     m_Camera.SetView(position,forward,fov);
     m_Camera.SetOrthographic(orthographic);

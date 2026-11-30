@@ -14,6 +14,7 @@ struct EditorOptions {
     bool openBMW = false, openGTADemo = false, openPalmShowcase = false, startPlaying = false;
     fs::path capturePath;
     fs::path startupScene;
+    bool captureViewport=false;
     std::string previewMaterial;
     int renderWidth=0,renderHeight=0;
     fs::path projectPath;           // --project <dir|file.szproj>
@@ -30,6 +31,7 @@ struct EditorOptions {
     bool shadows = true;            // --no-shadows: skip the native shadow cascades
     bool shadowsExplicit = false;
     bool sunContactShadows=false;
+    bool legacySunProjection=false, comparisonFreeze=false;
     bool motionDebug=false;
     int gBufferDebug=0;
     bool instancing = true;
@@ -47,6 +49,7 @@ private:
     bool m_playerBuild = false;
     void ExportWindows(bool launch);
     bool m_captureFailed = false;
+    bool m_captureViewport = false;
     bool m_automationRun = false;
     void BuildUi();
     void AddUiTiming(const char* name, double ms);

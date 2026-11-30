@@ -23,7 +23,7 @@ public:
     void BindCascade(ID3D12GraphicsCommandList* cmd, UINT cascade);
     void EndShadowPass(ID3D12GraphicsCommandList* cmd);
 
-    glm::mat4 GetLightViewProj(const glm::vec3& lightDir, const glm::vec3& center, float radius) const;
+    glm::mat4 GetLightViewProj(const glm::vec3& lightDir, const glm::vec3& center, float radius, bool legacyProjection=false) const;
 
     D3D12_GPU_DESCRIPTOR_HANDLE GetShadowSrvGpu() const { return m_ShadowSrvGpu; }
     ID3D12DescriptorHeap* GetSrvHeap() const { return m_SrvHeap.Get(); }
