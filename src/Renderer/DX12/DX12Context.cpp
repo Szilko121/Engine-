@@ -662,7 +662,10 @@ void DX12Context::CopyIntoSceneOutput(ID3D12Resource* source)
         D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_DEST};
     m_CommandList->ResourceBarrier(2, barriers);
     m_CommandList->CopyResource(output, source);
-    std::swap(barriers[0].Transition.StateBefore, barriers[0].Transition.StateAfter);
+    // Ping-pong history must be readable by the next frame and must start
+    // its next write from PIXEL_SHADER_RESOURCE, not RENDER_TARGET.
+    barriers[0].Transition.StateBefore=D3D12_RESOURCE_STATE_COPY_SOURCE;
+    barriers[0].Transition.StateAfter=D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
     std::swap(barriers[1].Transition.StateBefore, barriers[1].Transition.StateAfter);
     m_CommandList->ResourceBarrier(2, barriers);
 }

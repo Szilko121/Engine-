@@ -1600,8 +1600,10 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             glm::vec4(entity.Asphalt ? 1.0f : 0.0f, entity.Wetness, entity.TextureScale, 0.0f),
             {}, {1.0f, 1.0f, 0.0f, 0.0f}, {}, renderOptions, lampLeft, lampRight, lampDirection,
             glm::vec4(cameraPosition, m_ShadowsEnabled ? 1.0f : 0.0f), glm::vec4(cameraForward, environment), reflectionCarInverse, {m_MaterialDetailOffset,traceAddress ? 1u : 0u,pointCount,m_Scene.HasDaylightLook() ? 1u : 0u},
-            {static_cast<float>(history.jitterIndex % TemporalJitterSamples), m_TAAEnabled ? 1.0f : 0.0f, 0.0f, 0.0f}
         };
+        // TemporalControls lives at the END of FrameCB, not the next aggregate
+        // field (Foliage). Do not corrupt alpha testing or leaf transmission.
+        constants.TemporalControls={float(history.jitterIndex % TemporalJitterSamples),m_TAAEnabled?1.f:0.f,0,0};
 
         if(entity.RenderId){
             const MotionObject state{model,entity.EditorMesh,entity.Geometry,entity.HiddenCarParts};
@@ -1798,10 +1800,10 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         if (auto* sceneOutput = m_DX12->GetSceneColorOutput()) {
             const auto desc = sceneOutput->GetDesc();
             auto& taa = m_TAAViews[viewId];
-            if (taa.Init(m_DX12->GetDevice(), static_cast<UINT>(desc.Width), static_cast<UINT>(desc.Height))) {
-                taa.Render(cmd, m_DX12->GetSceneColorSrvHeap(), sceneOutput,
-                    {static_cast<float>(m_SceneRect.left), static_cast<float>(m_SceneRect.top)},
-                    {width, height}, jitterPixels, previousJitterPixels, !historyValid);
+            if (taa.Init(m_DX12->GetDevice(),static_cast<UINT>(desc.Width),static_cast<UINT>(desc.Height),
+                         m_DX12->GetFrameIndex(),sceneOutput,m_DX12->GetSceneMotion(),m_DX12->GetSceneGeometry()) &&
+                taa.Render(cmd,{static_cast<float>(m_SceneRect.left),static_cast<float>(m_SceneRect.top)},
+                    {width,height},!historyValid)) {
                 m_DX12->CopyIntoSceneOutput(taa.Output());
             }
         }

@@ -17,11 +17,13 @@ cbuffer TAACB : register(b0)
     float4 SceneRect;    // xy = viewport size in pixels, zw = inverse size
     float4 TextureSize;  // xy = full target size, zw = inverse
     float4 Params;       // x = minimum blend, y = hard reset, z = max velocity px
-    float4 JitterPixels; // xy = current jitter, zw = previous jitter (reserved)
+    float4 ViewportBounds; // min xy, exclusive max xy in texture pixels
 };
 
 Texture2D<float4> SceneColor  : register(t0);
 Texture2D<float4> SceneMotion : register(t2);
+Texture2DMS<float4> SceneMotionMS : register(t3);
+Texture2DMS<float4> SceneGeometryMS : register(t4);
 Texture2D<float4> History     : register(t5);
 
 SamplerState LinearClamp : register(s0);
@@ -59,7 +61,7 @@ float Luminance(float3 c)
 
 float3 LoadColor(int2 pixel, int2 maxPixel)
 {
-    return SceneColor.Load(int3(clamp(pixel, int2(0, 0), maxPixel), 0)).rgb;
+    return SceneColor.Load(int3(clamp(pixel, int2(ViewportBounds.xy), maxPixel), 0)).rgb;
 }
 
 // Nine-tap Catmull-Rom reconstruction keeps the history sharper than a plain
@@ -92,17 +94,28 @@ float3 SampleHistory(float2 uv)
     return result;
 }
 
+float4 LoadVelocity(int2 pixel)
+{
+    if(Params.w<.5f)return SceneMotion.Load(int3(pixel,0));
+    uint width,height,samples;SceneGeometryMS.GetDimensions(width,height,samples);
+    float depth=1;uint nearest=0;
+    [loop]for(uint i=0;i<samples;++i){
+        float z=SceneGeometryMS.Load(pixel,i).w;
+        if(z<depth){depth=z;nearest=i;}
+    }
+    return depth<1?SceneMotionMS.Load(pixel,nearest):float4(0,0,0,0);
+}
 float4 TAAPS(FullscreenOut input) : SV_Target0
 {
     const int2 pixel = int2(input.Position.xy);
-    const int2 maxPixel = int2(TextureSize.xy) - 1;
+    const int2 maxPixel = int2(ViewportBounds.zw) - 1;
     const float3 current = LoadColor(pixel, maxPixel);
 
     float3 result = current;
     if (Params.y < 0.5f)
     {
-        const float4 motion = SceneMotion.Load(int3(pixel, 0));
-        const bool validMotion = motion.z > 0.5f;
+        const float4 motion = LoadVelocity(pixel);
+        const bool validMotion = motion.z > 0.5f && all(isfinite(motion));
         // Surface shaders encode the projection delta; auxiliary passes leave the
         // target at its invalid clear, which is treated as a static surface.
         float2 velocity = validMotion ? motion.xy * SceneRect.xy : float2(0.0f, 0.0f);
@@ -138,7 +151,8 @@ float4 TAAPS(FullscreenOut input) : SV_Target0
         const float lumNow = Luminance(current);
         const float lumWas = Luminance(history);
         if (abs(lumNow - lumWas) > 0.35f * max(lumNow, lumWas) + 0.02f) alpha = 1.0f;
-        if (any(historyUv < 0.0f) || any(historyUv > 1.0f)) alpha = 1.0f;
+        if (any(historyUv * TextureSize.xy < ViewportBounds.xy + 1.5f) ||
+            any(historyUv * TextureSize.xy > ViewportBounds.zw - 1.5f)) alpha = 1.0f;
 
         result = lerp(history, current, alpha);
     }

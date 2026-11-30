@@ -20,32 +20,25 @@ namespace MyEngine
 namespace
 {
 constexpr DXGI_FORMAT kHistoryFormat = DXGI_FORMAT_R16G16B16A16_FLOAT;
-constexpr UINT kSrvSlotCount = 4;    // history x2 + scene colour + scene motion
+constexpr UINT kSrvSlotCount = 6; // history x2, color, 1x motion, MS motion, MS geometry
 }
 
 // ---- Init ------------------------------------------------------------------
-bool TAARenderer::Init(ID3D12Device* device, UINT width, UINT height)
+bool TAARenderer::Init(ID3D12Device* device,UINT width,UINT height,UINT frame,
+                       ID3D12Resource* color,ID3D12Resource* motion,ID3D12Resource* geometry)
 {
-    if (!device || !width || !height) return false;
-    if (m_Initialized && m_Width == width && m_Height == height) return true;
-
-    m_Device = device;
-    if (!m_RootSignature && !CreateRootSignature(device)) return false;
-    if (!m_Pipeline && !CreatePipeline(device)) return false;
-
-    // A size change cannot free the previous generation here: frames already
-    // submitted (and, in the editor, command lists still being recorded) may
-    // reference it, and the offscreen context has no fence to wait on.
-    RetireTargets();
-    if (!CreateTargets(device, width, height)) return false;
-
-    m_Width = width;
-    m_Height = height;
-    m_Write = 0;
-    m_LastWritten = 0;
-    // Both history targets must be written once before reprojection can read them.
-    m_ResetFrames = 2;
-    m_Initialized = true;
+    if(!device||!width||!height||frame>=DX12Context::FrameCount||!color||!motion||!geometry)return false;
+    if(m_LastFrame!=frame){m_Retired[frame].clear();m_LastFrame=frame;}
+    if(m_Initialized&&m_Width==width&&m_Height==height&&m_Scene[0].Get()==color&&
+       m_Scene[1].Get()==motion&&m_Scene[2].Get()==geometry)return true;
+    m_Initialized=false;
+    m_Device=device;
+    if(!m_RootSignature&&!CreateRootSignature(device))return false;
+    if(!m_Pipeline&&!CreatePipeline(device))return false;
+    RetireTargets(frame);
+    m_Scene[0]=color;m_Scene[1]=motion;m_Scene[2]=geometry;
+    if(!CreateTargets(device,width,height)){ReleaseTargets();return false;}
+    m_Width=width;m_Height=height;m_Write=0;m_LastWritten=0;m_ResetFrames=2;m_Initialized=true;
     return true;
 }
 
@@ -60,7 +53,7 @@ bool TAARenderer::CreateRootSignature(ID3D12Device* device)
     sceneRanges[0].BaseShaderRegister = 0;
     sceneRanges[0].OffsetInDescriptorsFromTableStart = 0;
     sceneRanges[1].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-    sceneRanges[1].NumDescriptors = 1;
+    sceneRanges[1].NumDescriptors = 3;
     sceneRanges[1].BaseShaderRegister = 2;
     sceneRanges[1].OffsetInDescriptorsFromTableStart = 1;
 
@@ -71,8 +64,8 @@ bool TAARenderer::CreateRootSignature(ID3D12Device* device)
     historyRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
     D3D12_ROOT_PARAMETER params[3]{};
-    params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
-    params[0].Descriptor.ShaderRegister = 0;
+    params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+    params[0].Constants = {0,0,16};
     params[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
     params[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
@@ -89,10 +82,16 @@ bool TAARenderer::CreateRootSignature(ID3D12Device* device)
     samplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
     samplers[0].AddressU = samplers[0].AddressV = samplers[0].AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
     samplers[0].ShaderRegister = 0;
+    samplers[0].ComparisonFunc=D3D12_COMPARISON_FUNC_ALWAYS;
+    samplers[0].MaxLOD=D3D12_FLOAT32_MAX;
+    samplers[0].MaxAnisotropy=1;
     samplers[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
     samplers[1].Filter = D3D12_FILTER_MIN_MAG_MIP_POINT;
     samplers[1].AddressU = samplers[1].AddressV = samplers[1].AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
     samplers[1].ShaderRegister = 1;
+    samplers[1].ComparisonFunc=D3D12_COMPARISON_FUNC_ALWAYS;
+    samplers[1].MaxLOD=D3D12_FLOAT32_MAX;
+    samplers[1].MaxAnisotropy=1;
     samplers[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
     D3D12_ROOT_SIGNATURE_DESC desc{};
@@ -199,64 +198,43 @@ bool TAARenderer::CreateTargets(ID3D12Device* device, UINT width, UINT height)
         srv.ptr += m_SrvStride;
     }
 
-    D3D12_RESOURCE_DESC cbDesc{};
-    cbDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
-    cbDesc.Width = (sizeof(Constants) + 255) & ~255ull;
-    cbDesc.Height = cbDesc.DepthOrArraySize = cbDesc.MipLevels = 1;
-    cbDesc.Format = DXGI_FORMAT_UNKNOWN;
-    cbDesc.SampleDesc.Count = 1;
-    cbDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-    D3D12_HEAP_PROPERTIES upload{D3D12_HEAP_TYPE_UPLOAD};
-    if (FAILED(device->CreateCommittedResource(&upload, D3D12_HEAP_FLAG_NONE, &cbDesc,
-        D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&m_ConstantsUpload))))
-        return false;
-    return SUCCEEDED(m_ConstantsUpload->Map(0, nullptr, reinterpret_cast<void**>(&m_Mapped)));
-}
-
-// ---- Scene views -----------------------------------------------------------
-void TAARenderer::SyncSceneViews(ID3D12DescriptorHeap* sceneHeap, ID3D12Resource* sceneColor)
-{
-    if (!m_Device || !m_SrvHeap || !sceneHeap) return;
-
-    // Always re-copy: the editor reallocates the scene descriptor heap per view
-    // and the allocator can hand back the same address, so a pointer-based cache
-    // would keep sampling descriptors of a destroyed resource (GPU hang).
-    const auto source = sceneHeap->GetCPUDescriptorHandleForHeapStart();
-    auto target = m_SrvHeap->GetCPUDescriptorHandleForHeapStart();
-    target.ptr += kSceneColorSlot * m_SrvStride;
-    m_Device->CopyDescriptorsSimple(1, target, source, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-
-    auto motion = m_SrvHeap->GetCPUDescriptorHandleForHeapStart();
-    motion.ptr += kSceneMotionSlot * m_SrvStride;
-    auto sceneMotion = source;
-    sceneMotion.ptr += 2 * m_SrvStride;   // scene heap slot 2 = motion vectors
-    m_Device->CopyDescriptorsSimple(1, motion, sceneMotion, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-
-    m_SceneColor = sceneColor;
+    // Never copy FROM a shader-visible descriptor heap. Build immutable SRVs
+    // directly from the resources and retain their references for the GPU.
+    auto handle=m_SrvHeap->GetCPUDescriptorHandleForHeapStart();
+    handle.ptr+=kSceneColorSlot*m_SrvStride;
+    auto createSrv=[&](ID3D12Resource* resource,DXGI_FORMAT format,bool ms){
+        D3D12_SHADER_RESOURCE_VIEW_DESC d{};
+        d.Format=format;d.Shader4ComponentMapping=D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+        d.ViewDimension=ms?D3D12_SRV_DIMENSION_TEXTURE2DMS:D3D12_SRV_DIMENSION_TEXTURE2D;
+        if(!ms)d.Texture2D.MipLevels=1;
+        device->CreateShaderResourceView(resource,&d,handle);
+        handle.ptr+=m_SrvStride;
+    };
+    const bool ms=m_Scene[1]->GetDesc().SampleDesc.Count>1;
+    createSrv(m_Scene[0].Get(),kHistoryFormat,false);
+    createSrv(ms?nullptr:m_Scene[1].Get(),kHistoryFormat,false);
+    createSrv(ms?m_Scene[1].Get():nullptr,kHistoryFormat,true);
+    createSrv(ms?m_Scene[2].Get():nullptr,DXGI_FORMAT_R32G32B32A32_FLOAT,true);
+    m_RtvHeap->SetName(L"TAA history RTV");
+    m_SrvHeap->SetName(L"TAA immutable scene/history SRV");
+    for(UINT i=0;i<2;++i)m_History[i]->SetName(i?L"TAA history B":L"TAA history A");
+    return true;
 }
 
 // ---- Render ----------------------------------------------------------------
-void TAARenderer::Render(ID3D12GraphicsCommandList* cmd, ID3D12DescriptorHeap* sceneHeap,
-                         ID3D12Resource* sceneColor,
-                         const glm::vec2& sceneOrigin, const glm::vec2& sceneSize,
-                         const glm::vec2& jitter, const glm::vec2& previousJitter,
-                         bool reset, float blendFloor)
+bool TAARenderer::Render(ID3D12GraphicsCommandList* cmd,const glm::vec2& sceneOrigin,
+                         const glm::vec2& sceneSize,bool reset,float blendFloor)
 {
-    if (!m_Initialized || !m_Mapped || !sceneHeap || sceneSize.x < 1.0f || sceneSize.y < 1.0f) return;
-
-    // A different scene resource means a different view or a reallocated target:
-    // the accumulated history does not belong to it any more.
-    const bool resourceChanged = m_SceneColor && m_SceneColor != sceneColor;
-    SyncSceneViews(sceneHeap, sceneColor);
-
-    const bool hardReset = reset || resourceChanged || m_ResetFrames > 0;
+    if(!m_Initialized||!cmd||sceneSize.x<1||sceneSize.y<1||
+       sceneOrigin.x<0||sceneOrigin.y<0||sceneOrigin.x+sceneSize.x>m_Width||
+       sceneOrigin.y+sceneSize.y>m_Height)return false;
+    const bool hardReset=reset||m_ResetFrames>0;
     Constants constants{};
-    constants.sceneRect = {sceneSize.x, sceneSize.y, 1.0f / sceneSize.x, 1.0f / sceneSize.y};
-    constants.textureSize = {float(m_Width), float(m_Height), 1.0f / float(m_Width), 1.0f / float(m_Height)};
-    constants.params = {std::clamp(blendFloor, 0.01f, 1.0f), hardReset ? 1.0f : 0.0f, 64.0f, 0.0f};
-    constants.jitter = {jitter.x, jitter.y, previousJitter.x, previousJitter.y};
-    *m_Mapped = constants;
-
+    constants.sceneRect={sceneSize.x,sceneSize.y,1.f/sceneSize.x,1.f/sceneSize.y};
+    constants.textureSize={float(m_Width),float(m_Height),1.f/m_Width,1.f/m_Height};
+    constants.params={std::clamp(blendFloor,.01f,1.f),hardReset?1.f:0.f,64.f,
+        m_Scene[1]->GetDesc().SampleDesc.Count>1?1.f:0.f};
+    constants.viewportBounds={sceneOrigin.x,sceneOrigin.y,sceneOrigin.x+sceneSize.x,sceneOrigin.y+sceneSize.y};
     const UINT write = m_Write;
     const UINT read = m_Write ^ 1u;
 
@@ -267,6 +245,10 @@ void TAARenderer::Render(ID3D12GraphicsCommandList* cmd, ID3D12DescriptorHeap* s
     auto rtv = m_RtvHeap->GetCPUDescriptorHandleForHeapStart();
     rtv.ptr += write * m_RtvStride;
     cmd->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
+    // The full-size copy must not read unwritten pixels outside an inset viewport.
+    const float clear[4]={0,0,0,1};
+    if(sceneOrigin.x!=0||sceneOrigin.y!=0||sceneSize.x!=m_Width||sceneSize.y!=m_Height)
+        cmd->ClearRenderTargetView(rtv,clear,0,nullptr);
 
     const D3D12_VIEWPORT viewport{0.0f, 0.0f, float(m_Width), float(m_Height), 0.0f, 1.0f};
     const D3D12_RECT scissor{
@@ -279,7 +261,8 @@ void TAARenderer::Render(ID3D12GraphicsCommandList* cmd, ID3D12DescriptorHeap* s
     cmd->SetDescriptorHeaps(1, heaps);
     cmd->SetGraphicsRootSignature(m_RootSignature.Get());
     cmd->SetPipelineState(m_Pipeline.Get());
-    cmd->SetGraphicsRootConstantBufferView(0, m_ConstantsUpload->GetGPUVirtualAddress());
+    // Root constants are recorded in the command list, not overwritten by the CPU.
+    cmd->SetGraphicsRoot32BitConstants(0,16,&constants,0);
 
     auto sceneTable = m_SrvHeap->GetGPUDescriptorHandleForHeapStart();
     sceneTable.ptr += kSceneColorSlot * m_SrvStride;
@@ -296,52 +279,25 @@ void TAARenderer::Render(ID3D12GraphicsCommandList* cmd, ID3D12DescriptorHeap* s
     m_LastWritten = write;
     m_Write = read;
     if (m_ResetFrames > 0) --m_ResetFrames;
+    return true;
 }
 
 // ---- Shutdown --------------------------------------------------------------
-void TAARenderer::ReleaseTargets()
-{
-    if (m_ConstantsUpload && m_Mapped) m_ConstantsUpload->Unmap(0, nullptr);
-    m_Mapped = nullptr;
-    for (auto& history : m_History) history.Reset();
-    m_ConstantsUpload.Reset();
-    m_RtvHeap.Reset();
-    m_SrvHeap.Reset();
-    m_SceneHeap = nullptr;
-    m_SceneColor = nullptr;
+void TAARenderer::ReleaseTargets(){
+    for(auto& h:m_History)h.Reset();
+    for(auto& r:m_Scene)r.Reset();
+    m_RtvHeap.Reset();m_SrvHeap.Reset();
 }
-
-// Moves the current generation into the retire list instead of destroying it.
-// Three generations cover the frames in flight plus one recorded-but-unsubmitted
-// command list, which is the worst case the editor can produce.
-void TAARenderer::RetireTargets()
-{
-    if (!m_History[0] && !m_History[1] && !m_RtvHeap) return;
-    if (m_ConstantsUpload && m_Mapped) m_ConstantsUpload->Unmap(0, nullptr);
-    m_Mapped = nullptr;
-
-    RetiredTargets retired;
-    retired.history[0] = std::move(m_History[0]);
-    retired.history[1] = std::move(m_History[1]);
-    retired.constants = std::move(m_ConstantsUpload);
-    retired.rtv = std::move(m_RtvHeap);
-    retired.srv = std::move(m_SrvHeap);
-    m_Retired.push_back(std::move(retired));
-    while (m_Retired.size() > 3) m_Retired.erase(m_Retired.begin());
-
-    m_SceneHeap = nullptr;
-    m_SceneColor = nullptr;
+void TAARenderer::RetireTargets(UINT frame){
+    if(!m_History[0]&&!m_History[1]&&!m_RtvHeap&&!m_SrvHeap)return;
+    RetiredTargets r;
+    r.history[0]=std::move(m_History[0]);r.history[1]=std::move(m_History[1]);
+    r.scene=std::move(m_Scene);r.rtv=std::move(m_RtvHeap);r.srv=std::move(m_SrvHeap);
+    m_Retired[frame].push_back(std::move(r));
 }
-
-void TAARenderer::Shutdown()
-{
-    ReleaseTargets();
-    m_Retired.clear();
-    m_Pipeline.Reset();
-    m_RootSignature.Reset();
-    m_Device.Reset();
-    m_Width = m_Height = 0;
-    m_Initialized = false;
+void TAARenderer::Shutdown(){
+    ReleaseTargets();for(auto& r:m_Retired)r.clear();
+    m_Pipeline.Reset();m_RootSignature.Reset();m_Device.Reset();
+    m_Width=m_Height=0;m_Initialized=false;m_LastFrame=UINT_MAX;
 }
-
-} // namespace MyEngine
+}
