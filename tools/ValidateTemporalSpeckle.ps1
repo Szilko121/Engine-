@@ -1,4 +1,4 @@
-param([switch]$SkipBuild,[ValidateSet(1,2,4,8)][int]$Samples=8,[ValidateRange(4,120)][int]$SequenceFrames=8,[switch]$RedSun,[ValidateRange(144,10000)][int]$TotalFrames=144)
+param([switch]$SkipBuild,[ValidateSet(1,2,4,8)][int]$Samples=8,[ValidateRange(4,120)][int]$SequenceFrames=8,[switch]$RedSun,[switch]$PhysicalSky,[ValidateRange(144,10000)][int]$TotalFrames=144)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
@@ -81,7 +81,7 @@ function Capture([string]$name,[string]$mode,[bool]$freeze){
     $bmp=Join-Path $report "$name.bmp"
     $log=Join-Path $report "$name.log";$err=Join-Path $report "$name.stderr.log"
     $frames=$TotalFrames
-    $atmosphere=if($RedSun){'legacy'}else{'physical'}
+    $atmosphere=if($RedSun -and !$PhysicalSky){'legacy'}else{'physical'}
     $args='--project "'+$project+'" --scene "'+$scene+'" --gpu-validation --no-vsync --msaa '+$Samples+' --atmosphere '+$atmosphere+' --tonemap agx --render-size 1920 1080 --frames '+$frames+' --capture-viewport --capture-sequence '+$SequenceFrames+' --capture "'+$bmp+'" '+$mode
     if($freeze){$args+=' --freeze-render-time'}
     if($RedSun){$args+=' --red-sun-test'}

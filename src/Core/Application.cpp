@@ -1468,7 +1468,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     if(physicalSky && !atmosphereFrame.initialized) std::cout << "[Atmosphere] Physical sky active\n";
     const auto atmosphereTiming=beginGpu("Atmosphere LUT");
     const auto atmosphere=m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,
-        physicalSky ? glm::vec4(-lightDir,observerAltitude) : glm::vec4(0,1,0,0.002f),
+        // DDGI also reads the atmosphere LUT in legacy sky mode. Keep its
+        // sun direction aligned with direct lighting instead of a fixed zenith.
+        !m_MaterialPreviewLighting ? glm::vec4(-lightDir,observerAltitude) : glm::vec4(0,1,0,0.002f),
         physicalSky ? m_AtmosphereMedium : glm::vec4(1,1,1,0.18f),
         physicalSky?glm::clamp(m_CloudCoverage,0.0f,1.0f):0.0f);
     endGpu(atmosphereTiming);

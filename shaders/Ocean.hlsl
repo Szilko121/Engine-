@@ -217,6 +217,7 @@ OceanOutput OceanPS(OceanVSOut input)
     float3 sunRGB=saturate(OceanLightColor.rgb);
     sunRGB=lerp(sunRGB/12.92f,pow((sunRGB+.055f)/1.055f,2.4f),step(.04045f,sunRGB));
     float3 radiance=sunRGB*max(OceanLightColor.w,0.0f);
+    const float3 environmentRadiance=max(OceanLightColor.w,0.0f).xxx;
     const bool physical=OceanEnvironment.x>.5f;
     float3 Lc=radiance;
     if(physical)Lc*=SzAtmoSunT(SZ_R+OceanEnvironment.y+input.WorldPos.y*.001f,L.y);
@@ -236,8 +237,8 @@ OceanOutput OceanPS(OceanVSOut input)
                                float3(0.34f, 0.49f, 0.62f), sunElevation);
     float3 zenithSky    = lerp(float3(0.025f, 0.055f, 0.12f),
                                float3(0.075f, 0.20f, 0.42f), sunElevation);
-    float3 reflectedSky = lerp(horizonSky, zenithSky, skyHeight)*radiance;
-    if(physical)reflectedSky=SzAtmoSpec(reflectedRay,roughness)*radiance*OceanEnvironment.z;
+    float3 reflectedSky = lerp(horizonSky, zenithSky, skyHeight)*environmentRadiance;
+    if(physical)reflectedSky=SzAtmoSpec(reflectedRay,roughness)*environmentRadiance*OceanEnvironment.z;
     // Solar reflection is already integrated by the GGX lobe above; do not add a second sharp glint.
 
     // Homogeneous-medium single scattering: independent Beer-Lambert
@@ -249,7 +250,7 @@ OceanOutput OceanPS(OceanVSOut input)
     float3 refracted=refract(-V,N,1.0f/1.333f);
     float path=max(input.WaterDepth,.05f)/max(abs(refracted.y),.15f);
     float3 transmittance=exp(-extinction*min(path,100.0f));
-    float3 ambient=physical?SzAtmoDiffuse(N)*radiance*OceanEnvironment.z:reflectedSky*.35f;
+    float3 ambient=physical?SzAtmoDiffuse(N)*environmentRadiance*OceanEnvironment.z:reflectedSky*.35f;
     float cosTheta=clamp(dot(refracted,L),-1.0f,1.0f);
     const float g=.35f;
     float phase=(1.0f-g*g)/(12.5663706f*pow(max(1.0f+g*g-2.0f*g*cosTheta,.1f),1.5f));
@@ -265,10 +266,10 @@ OceanOutput OceanPS(OceanVSOut input)
     if(physical&&distance>.01f){
         float3 inscatter,airT;
         SzAtmoAerial(delta/distance,distance*.001f,inscatter,airT);
-        color=color*airT+inscatter*radiance;
+        color=color*airT+inscatter*environmentRadiance;
     }else if(!physical){
         float haze=1.0f-exp(-max(0.0f,distance-18.0f)*.0085f);
-        color=lerp(color,horizonSky*radiance,saturate(haze)*.85f);
+        color=lerp(color,horizonSky*environmentRadiance,saturate(haze)*.85f);
     }
     if(!all(isfinite(color)))color=0;
 

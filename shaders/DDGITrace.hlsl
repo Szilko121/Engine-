@@ -63,7 +63,9 @@ void TraceDDGI(uint3 tid:SV_DispatchThreadID)
             q.CommitNonOpaqueTriangleHit();
     }
     if(q.CommittedStatus()==COMMITTED_NOTHING){
-        float3 sky=SzAtmoSky(direction)*DDGILinear(DDGISunColor.rgb)*DDGISunColor.w*DDGISky.x;
+        // A miss samples the independent sky, not the directional-light tint.
+        // Actual hits still bounce the colored solar radiance below.
+        float3 sky=SzAtmoSky(direction)*max(DDGISunColor.w,0.0f)*max(DDGISky.x,0.0f);
         DDGIStoreProbeRayMiss(DDGIRays,output,volume,sky);return;
     }
     float distance=q.CommittedRayT();

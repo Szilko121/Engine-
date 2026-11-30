@@ -405,7 +405,10 @@ float3 SkyRadiance(float3 ray, float3 sun, float3 sunlight, float sunSinHalfAngl
         float disk = 1.0f - smoothstep(radius - feather, radius + feather, distanceToSun);
         if (disk > 0.0f) {
             float solidAngle = 2.0f * Pi * oneMinusCos;
-            float3 luminance = sunlight * SunTransmittance(observer, ray) / solidAngle;
+            // The analytic sun disk retains its authored color, independently
+            // of the daylight atmosphere and cloud illumination.
+            float3 luminance = SrgbToLinear(saturate(SkyColor.rgb))*max(SkyColor.w,0.0f)
+                * SunTransmittance(observer, ray) / solidAngle;
             sky += min(luminance * disk, 64000.0f) * (1.0f - cloud * 0.95f);
         }
     }
@@ -602,9 +605,13 @@ float4 SkyPS(SkyVertex i) : SV_Target
     float4 b = mul(float4(i.clip,0.9,1), InverseViewProjection);
     float3 ray = normalize(b.xyz/b.w-a.xyz/a.w);
     float3 color;
+    // Directional-light tint is an artist control, not a global color grade.
+    // The daylight sky is an independent illuminant; atmospheric wavelength
+    // scattering still determines its color and the sun's transmittance.
+    const float3 environmentRadiance=max(SkyColor.w,0.0f).xxx;
     if (SkyEnvironment.z > 0.5f) {
         float3 solar=SrgbToLinear(saturate(SkyColor.rgb))*max(SkyColor.w,0.0f);
-        color=SzAtmoSky(ray)*solar;
+        color=SzAtmoSky(ray)*environmentRadiance;
         float r=SZ_R+SkyObserver.x;
         float radius=max(SkySun.w,0.0001f),angle=length(ray-SkySun.xyz);
         float edge=max(fwidth(angle),0.00002f);
@@ -629,7 +636,7 @@ float4 SkyPS(SkyVertex i) : SV_Target
                 exp(-8*cloud) / (Pi*radius*radius);
         }
     } else {
-        color = SkyRadiance(ray, SkySun.xyz, SrgbToLinear(SkyColor.rgb) * SkyColor.w,
+        color = SkyRadiance(ray, SkySun.xyz, environmentRadiance,
             SkySun.w, 0.0f, SkyObserver.x, SkyObserver.y, SkyOptions);
     }
     // The warm sunset grade lives inside WeatherEnvironment so the sky and the
@@ -1576,7 +1583,12 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         }
     }
 #endif
-    float3 radiance = SrgbToLinear(saturate(SkyColor.rgb)) * SkyColor.a;
+    // Linear RGB incident radiance of the directional source. Only direct
+    // illumination and real bounced solar light use its authored chroma.
+    float3 radiance = SrgbToLinear(saturate(SkyColor.rgb)) * max(SkyColor.a,0.0f);
+    // Independent daylight illuminant: no RGB multiplication of sky LUTs,
+    // diffuse IBL, reflections or aerial in-scattering by the light picker.
+    const float3 environmentRadiance=max(SkyColor.a,0.0f).xxx;
     float altitudeKm = Material.z + input.WorldPos.y * 0.001f;
     const bool studio = EnvironmentControls.w > 0.5f;
     const bool physicalAtmosphere=AtmosphereControls.x>0.5f;
@@ -1643,12 +1655,12 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     const bool softParkingLight = Corrosion.y > 0.5f;
     float3 diffuseFill = GetSkySHDiffuse(n.xzy) * baseColor * (1.0f - metallic);
     // Direct specular already accounts for the solar disk.
-    const float3 skyScale = saturate(radiance) * TwilightWeight(l.y);
+    const float3 skyScale = saturate(environmentRadiance) * TwilightWeight(l.y);
     const uint panorama = (uint)ShadowCameraForward.w;
     const float3 reflection = FilamentReflectedVector(n,v,roughness);
-    float3 reflectedSky = physicalAtmosphere ? SzAtmoSpec(reflection,roughness)*radiance*EnvironmentControls.y :
+    float3 reflectedSky = physicalAtmosphere ? SzAtmoSpec(reflection,roughness)*environmentRadiance*EnvironmentControls.y :
         panorama ? DaylightEnvironment(reflection, roughness, panorama)
-        : SkyRadiance(reflection, l, radiance, 0, roughness, altitudeKm, Material.w, RenderOptions);
+        : SkyRadiance(reflection, l, environmentRadiance, 0, roughness, altitudeKm, Material.w, RenderOptions);
     if (!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w < 0.0f && (Finish.y > 0 || metallic > 0.5f))
         reflectedSky = ParkingReflection(input.WorldPos, reflection, roughness, panorama, l, radiance, reflectedSky);
     float3 localReflection = 0;
@@ -1660,7 +1672,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float cone=Finish.y>0.1f ? Finish.z*Finish.z : roughness*roughness;
         cone=clamp(max(cone,sqrt(specVariance)),0.012f,0.22f);
         int taps=RenderOptions.y<0.5f ? 1 : RenderOptions.y<1.5f ? 4 : 8;
-        float3 fill=physicalAtmosphere ? SzAtmoDiffuse(n)*radiance*EnvironmentControls.y :
+        float3 fill=physicalAtmosphere ? SzAtmoDiffuse(n)*environmentRadiance*EnvironmentControls.y :
             panorama ? DaylightIrradiance(n,panorama,Corrosion.y>0.5f) : sky*skyScale;
         [loop] for(int tap=0;tap<taps;tap++) {
             float angle=tap*2.399963f;
@@ -1692,7 +1704,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 specularFill = lerp(reflectedSky,skyTint,roughness*roughness) * environmentFresnel;
     if (physicalAtmosphere) {
         diffuseFill=baseColor*(1.0f-metallic)*(1.0f-environmentFresnel)
-            *SzAtmoDiffuse(n)*radiance*EnvironmentControls.y;
+            *SzAtmoDiffuse(n)*environmentRadiance*EnvironmentControls.y;
         specularFill=reflectedSky*FilamentEnvironmentWeight(f0,roughness,nDotV);
     } else if (panorama) {
         diffuseFill = baseColor * (1.0f - metallic) * (1.0f - environmentFresnel)
@@ -1739,7 +1751,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     }
     float3 transmitted = Foliage.y * baseColor * directLight * transmission;
     if (thinLeaf) {
-        float3 oppositeSky = physicalAtmosphere ? SzAtmoDiffuse(-n)*radiance*EnvironmentControls.y :
+        float3 oppositeSky = physicalAtmosphere ? SzAtmoDiffuse(-n)*environmentRadiance*EnvironmentControls.y :
             panorama ? DaylightIrradiance(-n, panorama, Corrosion.y>0.5f) * kSkyDiffuseScale
                                       : max(GetSkySHDiffuse(-n.xzy), 0.0f) * skyScale;
         transmitted += Foliage.y * baseColor * packedPbr.r * oppositeSky;
@@ -1759,9 +1771,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float coatNoV = max(saturate(dot(coatNormal,v)),0.0001);
         float coatFresnel = F_Schlick(0.04f.xxx, coatNoV).r;
         float3 coatReflection = reflect(-v,coatNormal);
-        float3 coatEnvironment = physicalAtmosphere ? SzAtmoSpec(coatReflection,coatRoughness)*radiance*EnvironmentControls.y :
+        float3 coatEnvironment = physicalAtmosphere ? SzAtmoSpec(coatReflection,coatRoughness)*environmentRadiance*EnvironmentControls.y :
             panorama ? DaylightEnvironment(coatReflection,coatRoughness,panorama) :
-            SkyRadiance(coatReflection,l,radiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions);
+            SkyRadiance(coatReflection,l,environmentRadiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions);
         if (!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w < 0.0f) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
         // Base-layer local DXR samples are not valid for a different coat normal.
         float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV,packedPbr.r,coatRoughness);
@@ -1775,7 +1787,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         const float3 waterRay=reflect(-v,waterNormal);
         const float waterFresnel=F_Schlick(0.0204f.xxx,saturate(dot(waterNormal,v))).r;
         const float skyVis=WaterSkyVisibility(input.WorldPos,waterRay);
-        float3 waterSky=physicalAtmosphere?SzAtmoSpec(waterRay,.045f)*radiance*EnvironmentControls.y:
+        float3 waterSky=physicalAtmosphere?SzAtmoSpec(waterRay,.045f)*environmentRadiance*EnvironmentControls.y:
             DaylightEnvironment(waterRay,.045f,panorama);
         waterSky=lerp(waterSky*skyVis,localReflection,saturate(localWeight*.6f));
         // Two dielectric interfaces: attenuate the substrate, then add water
@@ -1807,7 +1819,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             float3 extinction=float3(0.010242f,0.017998f,0.037540f);
             float3 airT=exp(-extinction*(distance*0.001f));
             float3 airL=panorama ? DaylightEnvironment(delta/distance,0.25f,panorama) :
-                SkyRadiance(delta/distance,l,radiance,0,0.25f,altitudeKm,Material.w,RenderOptions);
+                SkyRadiance(delta/distance,l,environmentRadiance,0,0.25f,altitudeKm,Material.w,RenderOptions);
             linearColor=linearColor*airT+max(airL,0.0f)*(1.0f-airT);
         }
     }
@@ -1817,7 +1829,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         if(distance>0.01f){
             float3 inscatter,transmittance;
             SzAtmoAerial(delta/distance,distance*0.001f,inscatter,transmittance);
-            linearColor=linearColor*transmittance+inscatter*radiance;
+            linearColor=linearColor*transmittance+inscatter*environmentRadiance;
         }
     }
     if (Color.a < 1.0f && RenderOptions.w <= 1.0f) {
