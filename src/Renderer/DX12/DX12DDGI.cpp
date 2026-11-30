@@ -215,6 +215,13 @@ bool DX12DDGI::Update(ID3D12Device* d,ID3D12GraphicsCommandList* cmd,UINT frame,
     Barrier(cmd,v.constants.Get(),D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     v.gather=true;++v.updates;status="Active: 2048 probes / "+std::to_string(2048*rays)+" rays per update / "+std::to_string(v.volume.GetGPUMemoryUsedInBytes())+" SDK bytes";return true;
 }
+float DX12DDGI::HistoryConfidence(UINT view) const{
+    auto it=impl->views.find(Impl::Key(view,NormalizeRays(settings.rays)));
+    if(it==impl->views.end()||!it->second->gather)return 0.0f;
+    // Fade in the probe estimate while the volume converges, rather than
+    // replacing all sky lighting with incomplete irradiance on frame one.
+    return std::clamp(float(it->second->updates)/48.0f,0.0f,1.0f);
+}
 void DX12DDGI::Bind(ID3D12GraphicsCommandList* cmd,UINT view)const{
     auto it=impl->views.find(Impl::Key(view,NormalizeRays(settings.rays)));if(it==impl->views.end()||!it->second->gather)return;
     const auto& v=*it->second;auto* heap=v.heap.Get();cmd->SetDescriptorHeaps(1,&heap);

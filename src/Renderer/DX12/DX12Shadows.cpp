@@ -214,11 +214,12 @@ void DX12Shadows::EndShadowPass(ID3D12GraphicsCommandList* cmd)
     cmd->ResourceBarrier(1, &barrier);
 }
 
-glm::mat4 DX12Shadows::GetLightViewProj(const glm::vec3& lightDir, const glm::vec3& center, float radius, bool legacyProjection) const
+glm::mat4 DX12Shadows::GetLightViewProj(const glm::vec3& incomingLightDir, const glm::vec3& center, float radius, bool legacyProjection) const
 {
-    // lightDir is the surface-to-sun vector, but a shadow camera looks along
-    // the incoming light rays. The legacy path is retained for offline A/B only.
-    const glm::vec3 dir = (legacyProjection?1.0f:-1.0f)*glm::normalize(lightDir);
+    // Application and Scene.hlsl agree: LightDir points FROM the sun TO the
+    // scene, and -LightDir is the surface-to-sun vector. Look along LightDir.
+    // Legacy capture mode now reproduces the reversed projection regression.
+    const glm::vec3 dir = (legacyProjection?-1.0f:1.0f)*glm::normalize(incomingLightDir);
     const glm::vec3 up = glm::abs(dir.y) > 0.99f ? glm::vec3(0, 0, 1) : glm::vec3(0, 1, 0);
     const glm::vec3 right = glm::normalize(glm::cross(dir, up));
     const glm::vec3 vertical = glm::cross(right, dir);

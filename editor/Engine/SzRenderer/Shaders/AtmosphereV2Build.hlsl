@@ -82,6 +82,62 @@ void CS_Multi(uint3 p:SV_DispatchThreadID)
     }
     Put(SZ_M+p.y*SZ_MW+p.x,(L/32.0f)/max(1.0f-F/32.0f,0.05f));
 }
+// Cached, static volumetric cloud layer. Integrate optical depth in km; the
+// resulting sky radiance is then convolved into the SAME diffuse/specular LUTs.
+float CloudHash3(int3 p)
+{
+    uint h=asuint(p.x)*1597334677u^asuint(p.y)*3812015801u^asuint(p.z)*2798796415u;
+    h^=h>>16;h*=2246822519u;h^=h>>13;return float(h&0x00ffffffu)/16777215.0f;
+}
+float CloudNoise3(float3 p)
+{
+    int3 i=int3(floor(p));float3 t=frac(p);t=t*t*(3-2*t);
+    float4 a=float4(CloudHash3(i),CloudHash3(i+int3(1,0,0)),CloudHash3(i+int3(0,1,0)),CloudHash3(i+int3(1,1,0)));
+    float4 b=float4(CloudHash3(i+int3(0,0,1)),CloudHash3(i+int3(1,0,1)),CloudHash3(i+int3(0,1,1)),CloudHash3(i+int3(1,1,1)));
+    float4 v=lerp(a,b,t.z);return lerp(lerp(v.x,v.y,t.x),lerp(v.z,v.w,t.x),t.y);
+}
+float CloudDensityKm(float3 p,float coverage)
+{
+    float h=(p.y-0.85f)/1.8f;
+    if(h<=0||h>=1)return 0;
+    float profile=smoothstep(0,.16f,h)*(1-smoothstep(.58f,1,h));
+    float3 q=p*float3(.65f,1.2f,.65f)+float3(17,3,31);
+    float shape=.65f*CloudNoise3(q)+.25f*CloudNoise3(q*2.7f)+.10f*CloudNoise3(q*7.1f);
+    float cutoff=lerp(.83f,.30f,coverage);
+    return smoothstep(cutoff,cutoff+.16f,shape)*profile;
+}
+float4 CompositeCloud(float r,float3 ray,float3 sun,float3 clearSky)
+{
+    float altitude=r-SZ_R,coverage=saturate(CloudControls.x);
+    if(coverage<=.001f||ray.y<=.025f||altitude>=2.65f)return float4(clearSky,1);
+    float nearT=max(0,(.85f-altitude)/ray.y),farT=min(35.0f,(2.65f-altitude)/ray.y);
+    if(farT<=nearT)return float4(clearSky,1);
+    float stepKm=(farT-nearT)/20.0f;
+    float T=1;float3 L=0;
+    const float cosTheta=dot(ray,sun),g=.50f;
+    float phase=(1-g*g)/(4*SZ_PI*pow(max(1+g*g-2*g*cosTheta,.01f),1.5f));
+    float3 solar=SzAtmoSunT(SZ_R+1.6f,sun.y);
+    float3 ambient=clearSky*.45f+solar*.035f*max(sun.y,0);
+    [loop]for(uint i=0;i<20&&T>.015f;++i){
+        float3 p=ray*(nearT+(float(i)+.5f)*stepKm)+float3(0,altitude,0);
+        float density=CloudDensityKm(p,coverage);
+        if(density<.001f)continue;
+        float optical=CloudDensityKm(p+sun*.28f,coverage)*.28f+
+            CloudDensityKm(p+sun*.85f,coverage)*.57f;
+        float visibility=exp(-3.2f*optical);
+        float alpha=1-exp(-3.2f*density*stepKm);
+        float3 source=ambient+solar*(phase*visibility+.095f*(.35f+.65f*visibility));
+        L+=T*alpha*source;T*=1-alpha;
+    }
+    float fade=smoothstep(.025f,.12f,ray.y)*(1-smoothstep(22,35,nearT));
+    // Preserve foreground atmospheric in-scattering instead of placing clouds
+    // on top of the atmosphere. This approximation is only evaluated on LUT rebuild.
+    if(T<.999f){
+        Integral front=March(r,ray,sun,nearT,8,true,false);
+        L=front.T*L+front.L*(1-T);
+    }
+    return float4(lerp(clearSky,L+T*clearSky,fade),lerp(1,T,fade));
+}
 [numthreads(8,8,1)]
 void CS_Sky(uint3 p:SV_DispatchThreadID)
 {
@@ -89,7 +145,8 @@ void CS_Sky(uint3 p:SV_DispatchThreadID)
     float3 d=SzAtmoDir((float2(p.xy)+0.5f)/float2(SZ_SW,SZ_SH));
     float r=SZ_R+clamp(SunAndAltitude.w,0.002f,99.9f);
     Integral s=March(r,d,SunAndAltitude.xyz,1e9f,32,true,true);
-    Put(SZ_S+p.y*SZ_SW+p.x,s.L);
+    float4 cloudy=CompositeCloud(r,d,SunAndAltitude.xyz,s.L);
+    SzAtmoData.Store4((SZ_S+p.y*SZ_SW+p.x)*16u,asuint(float4(max(cloudy.rgb,0),cloudy.a)));
 }
 [numthreads(8,8,1)]
 void CS_Diffuse(uint3 p:SV_DispatchThreadID)

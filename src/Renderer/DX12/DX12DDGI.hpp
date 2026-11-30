@@ -25,6 +25,7 @@ public:
     void End(ID3D12GraphicsCommandList*,UINT view) const;
     void Reset() { ++revision; }
     const std::string& Status() const { return status; }
+    float HistoryConfidence(UINT view) const;
 private:
     struct Impl;
     std::unique_ptr<Impl> impl;

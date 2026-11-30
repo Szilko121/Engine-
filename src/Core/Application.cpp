@@ -1115,6 +1115,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     if (width <= 0.0f || height <= 0.0f)
         return;
 
+    // Incoming directional light vector. All lighting consumers use -lightDir for L.
     glm::vec3 lightDir{0.0f, -1.0f, 0.0f};
     float sunSinHalfAngle = 0.0f;
     glm::vec4 lightColor{0.0f};
@@ -1138,12 +1139,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         horizontal=glm::normalize(horizontal);
         lightDir={horizontal.x*glm::cos(angle),-glm::sin(angle),horizontal.y*glm::cos(angle)};
     }
-    // Physical Earth sky treats the directional light as the extraterrestrial
-    // sun. Its spectrum is neutral in the engine's D65 working space; the LUT
-    // supplies the wavelength-dependent attenuation, not the old sunset tint.
-    // Keep the authored light intensity, direction and disc size unchanged.
+    // Atmosphere attenuates the authored solar spectrum. Do not silently
+    // replace the directional light's color or temperature with white.
     const bool physicalSky=m_PhysicalAtmosphere && !m_MaterialPreviewLighting;
-    if (physicalSky) lightColor=glm::vec4(1.0f,1.0f,1.0f,lightColor.w);
     // Auxiliary renderers must bind a PSO matching the actual scene targets,
     // including when the editor switches MSAA between views.
     const UINT sceneSamples=m_DX12->GetSceneSampleCount();
@@ -1460,7 +1458,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const auto atmosphereTiming=beginGpu("Atmosphere LUT");
     const auto atmosphere=m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,
         physicalSky ? glm::vec4(-lightDir,observerAltitude) : glm::vec4(0,1,0,0.002f),
-        physicalSky ? m_AtmosphereMedium : glm::vec4(1,1,1,0.18f));
+        physicalSky ? m_AtmosphereMedium : glm::vec4(1,1,1,0.18f),
+        physicalSky?glm::clamp(m_CloudCoverage,0.0f,1.0f):0.0f);
     endGpu(atmosphereTiming);
     const auto skyTiming=beginGpu("Sky");
     auto skyOptions = renderOptions;
@@ -1619,7 +1618,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         constants.AtmosphereControls={physicalSky ? 1.0f : 0.0f,atmosphereAltitude,observerAltitude,m_SunContactShadows?1.0f:0.0f};
         const int giDebug=m_DDGI.settings.debug;
         constants.DDGIControls={ddgiActive?std::clamp(m_DDGI.settings.intensity,0.0f,4.0f):0.0f,
-            ddgiActive&&giDebug>=1&&giDebug<=4?float(giDebug):0.0f,ddgiActive?1.0f:0.0f,0.0f};
+            ddgiActive&&giDebug>=1&&giDebug<=4?float(giDebug):0.0f,ddgiActive?1.0f:0.0f,ddgiActive?m_DDGI.HistoryConfidence(viewId):0.0f};
         auto surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();
         const auto drawSurface = [&](const DX12Mesh& mesh) {
             if (entity.VertexAlbedo) constants.MaterialFlags.x=float(uint32_t(constants.MaterialFlags.x)|16u);

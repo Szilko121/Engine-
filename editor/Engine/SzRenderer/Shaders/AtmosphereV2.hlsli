@@ -18,7 +18,7 @@ static const uint SZ_S=SZ_M+SZ_MW*SZ_MH, SZ_I=SZ_S+SZ_SW*SZ_SH;
 static const uint SZ_P=SZ_I+SZ_IW*SZ_IH, SZ_A=SZ_P+SZ_PW*SZ_PH*SZ_PL;
 #ifdef SZ_ATMO_COMPUTE
 RWByteAddressBuffer SzAtmoData:register(u0);
-cbuffer AtmosphereBuild:register(b0){float4 SunAndAltitude;float4 MediumScale;}
+cbuffer AtmosphereBuild:register(b0){float4 SunAndAltitude;float4 MediumScale;float4 CloudControls;}
 #else
 ByteAddressBuffer SzAtmoData:register(t10);
 #endif
@@ -88,6 +88,18 @@ float3 SzAtmoDir(float2 uv)
     float q=2.0f*uv.y-1.0f, y=sign(q)*q*q;
     float h=sqrt(saturate(1.0f-y*y));
     return float3(h*cos(phi),y,h*sin(phi));
+}
+float SzAtmoCloudTransmission(float3 dir){
+    float2 uv=SzAtmoDirUV(dir);
+    float2 p=uv*float2(SZ_SW,SZ_SH)-0.5f;
+    int2 base=int2(floor(p));float2 t=frac(p);
+    uint x0=uint((base.x+int(SZ_SW))%int(SZ_SW)),x1=(x0+1u)%SZ_SW;
+    uint y0=uint(clamp(base.y,0,int(SZ_SH)-1)),y1=uint(clamp(base.y+1,0,int(SZ_SH)-1));
+    float a=asfloat(SzAtmoData.Load((SZ_S+y0*SZ_SW+x0)*16u+12u));
+    float b=asfloat(SzAtmoData.Load((SZ_S+y0*SZ_SW+x1)*16u+12u));
+    float c=asfloat(SzAtmoData.Load((SZ_S+y1*SZ_SW+x0)*16u+12u));
+    float d=asfloat(SzAtmoData.Load((SZ_S+y1*SZ_SW+x1)*16u+12u));
+    return saturate(lerp(lerp(a,b,t.x),lerp(c,d,t.x),t.y));
 }
 float3 SzAtmoSky(float3 dir){return max(0.0f,SzAtmoBilinear(SZ_S,SZ_SW,SZ_SH,SzAtmoDirUV(dir),true));}
 float3 SzAtmoDiffuse(float3 n){return max(0.0f,SzAtmoBilinear(SZ_I,SZ_IW,SZ_IH,SzAtmoDirUV(n),true));}

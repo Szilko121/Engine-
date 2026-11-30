@@ -609,7 +609,7 @@ float4 SkyPS(SkyVertex i) : SV_Target
         float disk=1.0f-smoothstep(max(radius-edge,0.0f),radius+edge,angle);
         if(SkySun.w>0.0f && disk>0 && SzAtmoGround(r,ray.y)>=SzAtmoTop(r,ray.y)) {
             float solidAngle=2.0f*SZ_PI*(radius*radius/(1.0f+sqrt(saturate(1.0f-radius*radius))));
-            color+=disk*SzAtmoSunT(r,ray.y)*solar/max(solidAngle,1e-8f);
+            color+=disk*SzAtmoSunT(r,ray.y)*solar*SzAtmoCloudTransmission(ray)/max(solidAngle,1e-8f);
         }
     } else if (SkyObserver.z > 0) {
         float cloud;
@@ -909,7 +909,12 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
         + bounce * saturate(hdr) * (0.45f * coverageConfidence);
     if (DisplayStyle() > 0.5f) {
         const float4 reflection = TraceGlossySurface(input.position.xy, multisampled);
-        hdr = lerp(hdr, reflection.rgb, reflection.a * coverageConfidence * (DisplayStyle() > 2.5f ? 0.12f : 1.0f));
+        // The coastal preset previously suppressed every SSR contribution,
+        // including wet pavement. Identify the low-roughness dielectric film.
+        const SurfaceSample ss=ReadSurface(int2(input.position.xy),multisampled);
+        const bool wetFilm=ss.material.w<1 && ss.albedo.w<.1f && ss.material.z<.1f && ss.material.x<.4f;
+        float ssrStrength=DisplayStyle()>2.5f?(wetFilm?.85f:.25f):1.0f;
+        hdr=lerp(hdr,reflection.rgb,reflection.a*coverageConfidence*ssrStrength);
     }
     if(DisplayEffects.x>0) {
         float3 glow=0;
@@ -1495,7 +1500,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         const bool customAsphalt = editorSurfaceMap;
         float3 dryAlbedo = customAsphalt ? 1.0f.xxx : SampleMaterial(asphaltUV, 256u, 262144u);
         float3 wetAlbedo = customAsphalt ? 0.72f.xxx : SampleMaterial(asphaltUV, 256u, 0u);
-        float3 albedo = customAsphalt ? lerp(1.0f.xxx, 0.72f.xxx, damp) :
+        float3 albedo = customAsphalt ? lerp(1.0f.xxx, 0.62f.xxx, damp) :
             lerp(0.085f.xxx, lerp(dryAlbedo, wetAlbedo, damp), fine);
         if (!customAsphalt && Emission.w > 0) {
             float2 dx = ddx(asphaltUV), dy = ddy(asphaltUV);
@@ -1527,7 +1532,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         }
         float mappedRoughness = customAsphalt ? roughness : SampleMaterial(asphaltUV, 256u, 786432u, false).r;
         float dryRoughness = customAsphalt ? roughness : clamp(roughness + (mappedRoughness - 0.5f) * 0.42f * fine, 0.58f, 1.0f);
-        roughness = lerp(dryRoughness, 0.22f, damp);
+        roughness = lerp(lerp(dryRoughness, 0.25f, damp),0.065f,puddleReflection);
+        // A water film fills micro cavities; retain aggregate normals on the dry islands.
+        n=normalize(lerp(n,faceNormal,puddleReflection*.82f));
         if (!customAsphalt) {
             float3 mappedNormal = SampleMaterial(asphaltUV, 256u, 524288u, false) * 2.0f - 1.0f;
             n = normalize(n + float3(mappedNormal.x, 0, mappedNormal.y) * (0.42f * fine * saturate(n.y) * (1.0f - puddleReflection)));
@@ -1735,7 +1742,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float3 diffuseBRDF=baseColor*(1-metallic)*(1-environmentFresnel);
         // Blend radiance contributions directly. Dividing by a nearly black
         // diffuse BRDF corrupts the fallback on dark and metallic surfaces.
-        diffuseFill=SzDDGIBlendDiffuse(input.WorldPos,faceNormal,v,diffuseFill,diffuseBRDF,DDGIControls.x);
+        diffuseFill=SzDDGIBlendDiffuse(input.WorldPos,faceNormal,v,diffuseFill,diffuseBRDF,DDGIControls.x,DDGIControls.w);
     }
     float3 linearColor = direct + transmitted + packedPbr.r * diffuseFill
         + specularFill * FilamentSpecularAO(nDotV, packedPbr.r, roughness);
@@ -1756,13 +1763,19 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             + (packedPbr.r * diffuseFill + specularFill * FilamentSpecularAO(nDotV,packedPbr.r,roughness)) * coatIndirectTransmit
             + coatIndirect * coatStrength;
     }
-    if (panorama && puddleReflection > 0) {
-        float skyVis = WaterSkyVisibility(input.WorldPos, reflection);
-        float waterFresnel = F_Schlick(0.0204f.xxx, nDotV).r * skyVis;
-        float3 waterSky = DaylightEnvironment(reflect(-v,n), 0.045f, panorama);
-        waterSky = lerp(waterSky, localReflection, localWeight * 0.4f);
-        linearColor = lerp(linearColor, (direct + diffuseFill) * 0.65f * (1-waterFresnel)
-            + waterSky * waterFresnel, puddleReflection * skyVis);
+    if ((physicalAtmosphere||panorama) && puddleReflection > 0) {
+        const float3 waterNormal=normalize(lerp(n,faceNormal,.75f));
+        const float3 waterRay=reflect(-v,waterNormal);
+        const float waterFresnel=F_Schlick(0.0204f.xxx,saturate(dot(waterNormal,v))).r;
+        const float skyVis=WaterSkyVisibility(input.WorldPos,waterRay);
+        float3 waterSky=physicalAtmosphere?SzAtmoSpec(waterRay,.045f)*radiance*EnvironmentControls.y:
+            DaylightEnvironment(waterRay,.045f,panorama);
+        waterSky=lerp(waterSky*skyVis,localReflection,saturate(localWeight*.6f));
+        // Two dielectric interfaces: attenuate the substrate, then add water
+        // reflection and direct sun specular. No arbitrary blue surface tint.
+        float3 waterSun=FilamentSurfaceLobe(waterNormal,v,l,0.0f.xxx,0.0204f.xxx,.045f,LightDir.w)*directLight;
+        float3 substrate=(direct+transmitted+packedPbr.r*diffuseFill)*(1-waterFresnel)*.78f;
+        linearColor=lerp(linearColor,substrate+waterSky*waterFresnel+waterSun,puddleReflection);
     }
     float opacity = Color.a < 1.0f ? Color.a * textureAlpha : 1.0f;
     float coverage = opacity;
@@ -1819,7 +1832,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     output.Color = float4(clamp(linearColor,0.0f,64000.0f), coverage * surfaceCoverage);
     float polish = saturate(Finish.y) * (1.0f - smoothstep(0.08f, 0.32f, Finish.z));
     float metalGloss = metallic * (1.0f-smoothstep(0.25f,0.65f,roughness));
-    float reflectivity = max(max(polish,puddleReflection),metalGloss) * (1-localWeight);
+    float reflectivity = max(max(polish,metalGloss)*(1-localWeight),puddleReflection);
     if(giDebug!=0)reflectivity=0;
     float rayRoughness = puddleReflection > polish && puddleReflection > metalGloss ? 0.045f :
         polish >= metalGloss ? coatRoughness : roughness;

@@ -62,7 +62,7 @@ public:
         if (!enabled) { m_PalmShowcaseMode=false; return; }
         m_GraphicsDemo=false;
         m_PalmShowcaseMode=true;
-        m_CloudCoverage=0.38f;
+        m_CloudCoverage=0.46f;
         m_ExposureEV=0.05f;
         m_Headlights=true;
         m_Bloom=true;
