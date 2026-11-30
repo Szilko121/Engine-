@@ -83,7 +83,12 @@ int EditorApp::Run(const EditorOptions& o) {
         while (m_window.PumpMessages()) {
             if (m_window.CloseRequested()) { m_window.ClearCloseRequest(); Guard([this] { m_window.Quit(); }); }
             if (m_window.IsMinimized()) { Sleep(30); continue; }
-            Frame(frames + 1 == o.maxFrames ? o.capturePath : fs::path{});
+            fs::path capture;
+            const int remaining=o.maxFrames-frames;
+            if(remaining==1)capture=o.capturePath;
+            else if(o.captureSequence>0&&remaining>1&&remaining<=o.captureSequence)
+                capture=o.capturePath.parent_path()/(o.capturePath.stem().wstring()+L"-frame-"+std::to_wstring(frames+1)+o.capturePath.extension().wstring());
+            Frame(capture);
             if (o.maxFrames > 0 && ++frames >= o.maxFrames) break;
         }
         ReportFrameStats();
@@ -431,7 +436,7 @@ void EditorApp::Frame(const fs::path& capture) {
         rhi::Texture* captureTexture=nullptr;
         if(m_captureViewport){
             for(auto& request:m_ctx.viewRequests){
-                if(!request.gameView&&request.target&&request.target->color){
+                if(request.target&&request.target->id==0&&request.target->color){
                     captureTexture=request.target->color.get();break;
                 }
             }

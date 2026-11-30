@@ -15,6 +15,7 @@ struct EditorOptions {
     fs::path capturePath;
     fs::path startupScene;
     bool captureViewport=false;
+    int captureSequence=0;
     std::string previewMaterial;
     int renderWidth=0,renderHeight=0;
     fs::path projectPath;           // --project <dir|file.szproj>
