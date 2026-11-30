@@ -9,7 +9,7 @@ if(Get-Process -Name 'SzEngine Next' -ErrorAction SilentlyContinue){
 }
 New-Item -ItemType Directory -Path Reports -Force | Out-Null
 # The editor shader copies must not silently diverge from the native renderer.
-foreach($shader in 'Scene.hlsl','Shadow.hlsl','AtmosphereV2.hlsli','AtmosphereV2Build.hlsl','AgXToneMap.hlsli','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMaterial.hlsli','HillaireCommon.hlsli','DDGICommon.hlsli','DDGITrace.hlsl'){
+foreach($shader in 'Scene.hlsl','Shadow.hlsl','AtmosphereV2.hlsli','AtmosphereV2Build.hlsl','AgXToneMap.hlsli','FilamentPBR.hlsli','FilamentDFG.hlsli','SceneMaterial.hlsli','HillaireCommon.hlsli','DDGICommon.hlsli','DDGITrace.hlsl','Ocean.hlsl'){
  if ((Get-FileHash "shaders/$shader").Hash -ne (Get-FileHash "editor/Engine/SzRenderer/Shaders/$shader").Hash) {
   throw "$shader copies differ"
  }

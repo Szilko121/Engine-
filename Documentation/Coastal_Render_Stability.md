@@ -7,3 +7,7 @@ Ocean now writes all five surface MRTs, including its own device depth and inval
 DDGI history changes are tracked per view instead of resetting every view when the previous camera differed. The first update is unaccumulated, subsequent updates use hysteresis; probe feedback outside the valid volume fades out. Surface root SRVs are explicitly restored after the SDK pass. Wet asphalt detail and local reflection cone are footprint filtered. Palm preview motion blur is disabled until temporal reconstruction is validated.
 
 Validation required on Windows: run ValidateDDGI.ps1, capture BMW at 1x and 4x MSAA, observe several seconds from fixed and moving cameras, compare GI on/off, check the seawall and car never flood. Test GTA ocean independently. No Windows, DXC or GPU execution in this source-editing session. This change does not add TAA or guarantee all possible shimmer is eliminated.
+
+## Coastal regression gate
+
+Run `powershell -ExecutionPolicy Bypass -File tools/ValidateDDGI.ps1 -CoastalOnly` for BMW on/off at 1x and 4x MSAA, after 12 and 60 frames. These are capture and DX12-error checks, not a continuous flicker metric. Compare the same camera visually and reproduce the original moving-camera video after the checks. The general Filament validation also checks the Ocean shader mirror hash.
