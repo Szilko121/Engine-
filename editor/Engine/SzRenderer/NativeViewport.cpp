@@ -398,12 +398,12 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
 
     scene.ForEach([&](GameObject& object) {
         if (auto* light=object.Get<Light>(); light && light->enabled && light->type==LightType::Directional) {
-            light->color={1.0f,0.93f,0.82f,1.0f};
-            light->intensity=6.2f;
-            light->sourceAngleDegrees=0.53f;
-            // Warm golden-hour sun throwing long diagonal shadows across the
-            // parking lot while illuminating the car's clearcoat and palm fronds.
-            object.GetTransform().localEuler={6.5f,222.0f,0.0f};
+            light->color={1.0f,1.0f,1.0f,1.0f};
+            light->physicalUnits=true; light->kelvin=6500.0f;
+            light->intensity=65000.0f;
+            light->sourceAngleDegrees=0.5357f;
+            // Soft daylight, side-lit car, neutral physical sun spectrum.
+            object.GetTransform().localEuler={35.0f,70.0f,0.0f};
             return;
         }
         auto* surface=object.Get<NativeSurface>();
@@ -412,10 +412,11 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
         if (surface->mesh==NativeMesh::BMW && surface->carPart==1) {
             renderer->materialAsset="Assets/Materials/BMW Palm Showcase/Ivory BMW Paint.mat";
         } else if (object.name == "Parking lot") {
-            object.GetTransform().localScale={78.0f,0.1f,60.0f};
+            object.GetTransform().localScale={78.0f,0.1f,44.0f};
+            object.GetTransform().localPosition={0.0f,-0.05f,-8.0f};
             renderer->baseColor={1.0f,1.0f,1.0f,1.0f};
             renderer->materialAsset=asphaltPath;
-            surface->asphalt=true; surface->wetness=0.08f; surface->roughness=0.89f; surface->textureScale=1.0f;
+            surface->asphalt=true; surface->wetness=0.015f; surface->roughness=0.82f; surface->textureScale=1.0f;
         } else if (object.name == "Concrete perimeter" || object.name == "Concrete cap") {
             auto pos=object.GetTransform().localPosition;
             pos.z=13.8f;
@@ -494,7 +495,8 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
         lampLight->GetTransform().localPosition=lamp+Vec3{0,7.0f,0};
         auto* point=static_cast<Light*>(scene.AddComponent(lampLight,"Light"));
         point->type=LightType::Point; point->color={1.0f,0.77f,0.53f,1.0f};
-        point->intensity=2.6f; point->range=12.0f;
+        point->physicalUnits=true; point->kelvin=3000.0f; point->color={1,1,1,1};
+        point->intensity=1800.0f; point->range=12.0f; point->enabled=false; // daylight preset
     }
 
     // Coastal promenade bollards and parking wheel stops for foreground scale.
@@ -532,6 +534,17 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
                 {0.98f,0.82f,0.56f,1.0f},"Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",0.35f);
         }
     }
+    auto* showcaseCamera=scene.Create("Showcase Camera");
+    showcaseCamera->GetTransform().localPosition={-2.71206f,1.27429f,-5.20684f};
+    showcaseCamera->GetTransform().localEuler={4.5f,34.0f,0.0f};
+    auto* camera=static_cast<Camera*>(scene.AddComponent(showcaseCamera,"Camera"));
+    camera->fov=30.0f; camera->nearClip=.05f; camera->farClip=3000.0f;
+    camera->physicalExposure=true; camera->iso=100; camera->aperture=8;
+    camera->shutterSeconds=.008f; camera->exposureCompensation=.15f;
+    camera->whiteBalanceKelvin=6500; camera->environmentIntensity=1;
+    camera->ddgiEnabled=true; camera->ddgiRays=128; camera->ddgiSpacing=2.5f;
+    camera->ddgiIntensity=1; camera->ddgiHysteresis=.95f;
+    camera->ddgiRelocation=true; camera->ddgiClassification=true;
 }
 
 const MyEngine::DX12Mesh* SceneRenderer::NativePrimitive(BuiltinMesh mesh)
@@ -678,6 +691,7 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
     m_native->SetEditorEnvironment(usesBMW || scene.name=="PBR Material Laboratory" || scene.name=="Physical Lighting Test");
     m_native->SetGraphicsDemo(scene.name=="GraphicsFeaturesDemo" || scene.name=="GTA VI - Leonida Demo");
     m_native->SetPalmShowcaseMode((scene.name=="BMW 2002 - Palm Showcase" || scene.name=="Cinematic Car Test"));
+    if(scene.name=="BMW 2002 - Palm Showcase")m_native->SetHeadlightsEnabled(false);
     auto& native=m_native->EditorScene();
     native.GetEntities().clear();
     const auto now = std::chrono::steady_clock::now();

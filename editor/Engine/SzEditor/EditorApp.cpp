@@ -252,6 +252,11 @@ void EditorApp::Initialize(const EditorOptions& o) {
         SaveScene();
     }
     if (o.openPalmShowcase) {
+        const auto existing=m_ctx.assets.AbsPath("Assets/Scenes/BMW 2002 - Palm Showcase.szscene");
+        if(fs::exists(existing)){
+            if(!OpenSceneFile(existing))throw std::runtime_error("Could not open saved BMW Palm Showcase scene");
+            m_hierarchyPanel->ExpandBMWPartsOnce();
+        }else{
         NewScene();
         m_renderer->PopulateBMWPalmShowcase(*m_ctx.scene);
         m_sceneView->UsePalmShowcaseCamera();
@@ -260,6 +265,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
         fs::create_directories(m_ctx.assets.AbsPath("Assets/Scenes"), sceneError);
         m_ctx.scenePath = m_ctx.assets.AbsPath("Assets/Scenes/BMW 2002 - Palm Showcase.szscene");
         SaveScene();
+        }
         m_ctx.currentFolder = "Assets/Materials/BMW Palm Showcase";
         m_projectPanel->FocusNextFrame();
     }
@@ -686,6 +692,8 @@ void EditorApp::MainMenu() {
             m_sceneView->UseBMWCamera();
         });
         if (ImGui::MenuItem("BMW Palm Showcase Demo")) Guard([this] {
+            const auto existing=m_ctx.assets.AbsPath("Assets/Scenes/BMW 2002 - Palm Showcase.szscene");
+            if(fs::exists(existing)){if(OpenSceneFile(existing))m_hierarchyPanel->ExpandBMWPartsOnce();return;}
             NewScene();
             m_renderer->PopulateBMWPalmShowcase(*m_ctx.scene);
             m_sceneView->UsePalmShowcaseCamera();
@@ -1145,6 +1153,7 @@ bool EditorApp::OpenSceneFile(const fs::path& abs) {
     m_ctx.scene = std::move(tmp); m_ctx.scenePath = abs;
     if (m_sceneView && m_ctx.scene->name == "GTA VI - Leonida Demo") m_sceneView->UseGTACamera();
     else if (m_sceneView && m_ctx.scene->name == "GraphicsFeaturesDemo") m_sceneView->UseGraphicsCamera();
+    else if (m_sceneView && m_ctx.scene->name == "BMW 2002 - Palm Showcase") m_sceneView->UsePalmShowcaseCamera();
     m_ctx.undo.Clear(); m_ctx.selection.Clear();
     SZ_INFO("Editor", "Opened scene '{}' ({} objects)", PathToUtf8(abs.filename()), m_ctx.scene->Count());
     return true;
