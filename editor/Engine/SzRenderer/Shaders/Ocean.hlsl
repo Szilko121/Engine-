@@ -26,7 +26,10 @@ cbuffer OceanCB : register(b0, space1)
     float4   OceanSnapOffset;   // xy=snap, z=sea level
     float4   OceanShore;        // x=enabled, y=shoreline Z, z=grid spacing
     float4   OceanEnvironment;
+    float4x4 LightViewProj[3];
+    float4   ShadowCameraPosition;
 };
+#include "SunShadow.hlsli"
 
 SamplerState OceanSamp : register(s0, space1);
 
@@ -170,6 +173,7 @@ OceanOutput OceanPS(OceanVSOut input)
 {
     if(OceanShore.x>0.5f)clip(input.WorldPos.z-OceanShore.y);
     float3 N = normalize(input.Normal);
+    const float3 waveNormal=N;
     float3 V = normalize(OceanCameraPos.xyz - input.WorldPos);
     float3 L = normalize(-OceanLightDir.xyz);
 
@@ -216,6 +220,7 @@ OceanOutput OceanPS(OceanVSOut input)
     const bool physical=OceanEnvironment.x>.5f;
     float3 Lc=radiance;
     if(physical)Lc*=SzAtmoSunT(SZ_R+OceanEnvironment.y+input.WorldPos.y*.001f,L.y);
+    Lc*=SampleShadow(input.WorldPos,waveNormal,saturate(dot(waveNormal,L)));
     float NoV=max(saturate(dot(N,V)),.001f);
     float NoL=max(NdotL,.001f);
     float visibility=.5f/max(NoL*sqrt(NoV*NoV*(1-alpha*alpha)+alpha*alpha)+NoV*sqrt(NoL*NoL*(1-alpha*alpha)+alpha*alpha),.001f);

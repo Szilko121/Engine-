@@ -26,7 +26,7 @@ namespace MyEngine
 // ---------------------------------------------------------------------------
 bool OceanRenderer::CreateOwnRootSignature(ID3D12Device* device)
 {
-    D3D12_ROOT_PARAMETER params[2]{};
+    D3D12_ROOT_PARAMETER params[3]{};
 
     // slot 0: CBV b0 space1
     params[0].ParameterType             = D3D12_ROOT_PARAMETER_TYPE_CBV;
@@ -39,6 +39,11 @@ bool OceanRenderer::CreateOwnRootSignature(ID3D12Device* device)
     params[1].Descriptor.ShaderRegister=10;
     params[1].ShaderVisibility    = D3D12_SHADER_VISIBILITY_PIXEL;
 
+    D3D12_DESCRIPTOR_RANGE shadowRange{D3D12_DESCRIPTOR_RANGE_TYPE_SRV,1,0,0,0};
+    params[2].ParameterType=D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+    params[2].DescriptorTable={1,&shadowRange};
+    params[2].ShaderVisibility=D3D12_SHADER_VISIBILITY_PIXEL;
+
     D3D12_STATIC_SAMPLER_DESC samp{};
     samp.Filter         = D3D12_FILTER_ANISOTROPIC;
     samp.MaxAnisotropy  = 4;
@@ -47,11 +52,19 @@ bool OceanRenderer::CreateOwnRootSignature(ID3D12Device* device)
     samp.RegisterSpace  = 1;
     samp.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
+    D3D12_STATIC_SAMPLER_DESC shadowSampler{};
+    shadowSampler.Filter=D3D12_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
+    shadowSampler.AddressU=shadowSampler.AddressV=shadowSampler.AddressW=D3D12_TEXTURE_ADDRESS_MODE_BORDER;
+    shadowSampler.ComparisonFunc=D3D12_COMPARISON_FUNC_LESS_EQUAL;
+    shadowSampler.BorderColor=D3D12_STATIC_BORDER_COLOR_OPAQUE_WHITE;
+    shadowSampler.ShaderRegister=0;
+    shadowSampler.ShaderVisibility=D3D12_SHADER_VISIBILITY_PIXEL;
+    const D3D12_STATIC_SAMPLER_DESC samplers[]={samp,shadowSampler};
     D3D12_ROOT_SIGNATURE_DESC rsDesc{};
-    rsDesc.NumParameters     = 2;
+    rsDesc.NumParameters     = 3;
     rsDesc.pParameters       = params;
-    rsDesc.NumStaticSamplers = 1;
-    rsDesc.pStaticSamplers   = &samp;
+    rsDesc.NumStaticSamplers = 2;
+    rsDesc.pStaticSamplers   = samplers;
     rsDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 
     ComPtr<ID3DBlob> blob, err;
@@ -222,7 +235,9 @@ void OceanRenderer::Render(ID3D12GraphicsCommandList* cmd,
                             const glm::vec3& lightDir,
                             const glm::vec3& lightColor,
                             float            lightIntensity, UINT frameIndex, UINT viewId,
-                            D3D12_GPU_VIRTUAL_ADDRESS atmosphere, glm::vec4 environment)
+                            D3D12_GPU_VIRTUAL_ADDRESS atmosphere, glm::vec4 environment,
+                            const DX12Shadows& shadows, const std::array<glm::mat4,DX12Shadows::CascadeCount>& lightMatrices,
+                            bool shadowsEnabled)
 {
     if (!m_Initialized || !m_OceanPSO || !m_OwnRootSig) return;
 
@@ -276,6 +291,8 @@ void OceanRenderer::Render(ID3D12GraphicsCommandList* cmd,
         cb.OceanSnapOffset = glm::vec4(cx, cz, Settings.SeaLevel, 0.0f);
         cb.OceanShore = glm::vec4(Settings.ShorelineEnabled?1.0f:0.0f,Settings.ShorelineZ,m_TileSize,0.0f);
         cb.OceanEnvironment=environment;
+        cb.LightViewProj=lightMatrices;
+        cb.ShadowCameraPosition=glm::vec4(cameraPos,shadowsEnabled?1.0f:0.0f);
         if(!atmosphere)cb.OceanEnvironment.x=0.0f;
         *constants.mapped = cb;
     }
@@ -283,6 +300,9 @@ void OceanRenderer::Render(ID3D12GraphicsCommandList* cmd,
     cmd->SetGraphicsRootSignature(m_OwnRootSig.Get());
     cmd->SetGraphicsRootConstantBufferView(0, constants.buffer->GetGPUVirtualAddress());
     cmd->SetGraphicsRootShaderResourceView(1,atmosphere);
+    ID3D12DescriptorHeap* shadowHeap=shadows.GetSrvHeap();
+    cmd->SetDescriptorHeaps(1,&shadowHeap);
+    cmd->SetGraphicsRootDescriptorTable(2,shadows.GetShadowSrvGpu());
 
     cmd->SetPipelineState(m_OceanPSO.Get());
     cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

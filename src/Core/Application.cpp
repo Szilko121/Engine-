@@ -1719,7 +1719,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             m_SceneSunDir, m_SceneSunColor,
             lightColor.w,
             m_DX12->GetFrameIndex(), viewId, atmosphere,
-            glm::vec4(physicalSky?1.0f:0.0f,atmosphereAltitude,m_IBLIntensity,sunSinHalfAngle));
+            glm::vec4(physicalSky?1.0f:0.0f,atmosphereAltitude,m_IBLIntensity,sunSinHalfAngle),
+            m_Shadows,lightVP,m_ShadowsEnabled);
         m_DX12->BindSceneRenderTargets();
     }
     // ===========================================

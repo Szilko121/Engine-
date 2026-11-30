@@ -5,6 +5,7 @@
 // ===========================================================================
 
 #include "Renderer/DX12/DX12Context.hpp"
+#include "Renderer/DX12/DX12Shadows.hpp"
 #include "Renderer/DX12/DX12ShaderCompiler.hpp"
 #include <glm/glm.hpp>
 #include "Renderer/DX12/SampledGraphicsPipeline.hpp"
@@ -62,6 +63,8 @@ struct OceanCB
     glm::vec4 OceanSnapOffset;
     glm::vec4 OceanShore; // enabled, shoreline Z, geometry grid size, reserved
     glm::vec4 OceanEnvironment; // physical sky, altitude km, IBL intensity, sun angular radius
+    std::array<glm::mat4,DX12Shadows::CascadeCount> LightViewProj;
+    glm::vec4 ShadowCameraPosition;
 };
 
 class OceanRenderer
@@ -85,11 +88,12 @@ public:
                 const glm::mat4& viewProj,
                 const glm::vec3& cameraPos,
                 D3D12_GPU_VIRTUAL_ADDRESS frameCBAddr,
-                const glm::vec3& lightDir   = { 0.0f, -1.0f, 0.0f },
-                const glm::vec3& lightColor = { 1.0f,  0.9f, 0.8f },
-                float            lightIntensity = 3.5f,
-                UINT frameIndex = 0, UINT viewId = 0,
-                D3D12_GPU_VIRTUAL_ADDRESS atmosphere = 0, glm::vec4 environment = glm::vec4(0));
+                const glm::vec3& lightDir,
+                const glm::vec3& lightColor,
+                float lightIntensity, UINT frameIndex, UINT viewId,
+                D3D12_GPU_VIRTUAL_ADDRESS atmosphere, glm::vec4 environment,
+                const DX12Shadows& shadows, const std::array<glm::mat4,DX12Shadows::CascadeCount>& lightMatrices,
+                bool shadowsEnabled);
 
     void SetGridSize(UINT tiles, float tileSizeMeters)
     {
