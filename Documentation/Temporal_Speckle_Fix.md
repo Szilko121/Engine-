@@ -9,3 +9,5 @@ Changes:
 - SSR hit confidence accounts for sample coverage and incidence; wet dielectric highlights receive derivative-based specular filtering. Existing physical sun, GI and scene values retained.
 
 Limitations: the post AO/SSR still runs after TAA; a future render-graph reordering and full temporal denoiser are needed for animated high-quality reflections. The 1x path still uses ordered alpha coverage. This is not a full NRD integration. No Windows build or GPU test performed here. Verify with the actual GPU and the existing ValidateTAA/ValidateCoastalLook scripts.
+
+`tools/ValidateTemporalSpeckle.ps1` measures all pixels in consecutive GPU captures, counts per-pair pixels with at least 12 and 32 code values of maximum RGB-channel change, and saves amplified peak-change heatmaps. Separately tests GI and TAA on/off with frozen animation, plus an animated capture. No thresholds are claimed to prove artifact-free rendering. GPU capture readback is not a performance benchmark. Water roughness uses precomputed quad-safe variance rather than derivatives inside a divergent puddle branch.

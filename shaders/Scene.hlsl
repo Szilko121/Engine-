@@ -1778,9 +1778,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         waterSky=lerp(waterSky*skyVis,localReflection,saturate(localWeight*.6f));
         // Two dielectric interfaces: attenuate the substrate, then add water
         // reflection and direct sun specular. No arbitrary blue surface tint.
-        float3 waterReflected=reflect(-v,waterNormal);
-        float3 wrDx=ddx(waterReflected),wrDy=ddy(waterReflected);
-        float waterRoughness=sqrt(saturate(.065f*.065f+min(.08f,.10f*(dot(wrDx,wrDx)+dot(wrDy,wrDy)))));
+        // Reuse the precomputed quad-safe variance. Derivatives evaluated
+        // inside a divergent puddle mask can produce undefined results.
+        float waterRoughness=sqrt(saturate(.065f*.065f+specVariance*.65f));
         float3 waterSun=FilamentSurfaceLobe(waterNormal,v,l,0.0f.xxx,0.0204f.xxx,waterRoughness,LightDir.w)*directLight;
         float3 substrate=(direct+transmitted+packedPbr.r*diffuseFill)*(1-waterFresnel)*.78f;
         linearColor=lerp(linearColor,substrate+waterSky*waterFresnel+waterSun,puddleReflection);
