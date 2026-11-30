@@ -116,11 +116,11 @@ void SceneViewPanel::UsePBRLaboratoryCamera() {
     // The pivot is intentionally just right of the car so the vehicle sits a
     // little left of centre, matching the supplied photograph.
     m_cam.yaw = 34.0f;
-    m_cam.pitch = 4.5f;
-    m_cam.fov = 30.0f;
-    m_cam.dist = 6.30f;
+    m_cam.pitch = -2.0f;
+    m_cam.fov = 42.0f;
+    m_cam.dist = 7.20f;
     m_cam.ortho = false;
-    m_cam.pivot = Vec3{0.80f,0.78f,0.0f};
+    m_cam.pivot = Vec3{0.80f,1.50f,0.0f};
 }
 void SceneViewPanel::UseGTACamera() {
     // Third-person side/rear framing: keep the car prominent while showing

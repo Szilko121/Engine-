@@ -399,11 +399,11 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
     scene.ForEach([&](GameObject& object) {
         if (auto* light=object.Get<Light>(); light && light->enabled && light->type==LightType::Directional) {
             light->color={1.0f,1.0f,1.0f,1.0f};
-            light->physicalUnits=true; light->kelvin=6500.0f;
-            light->intensity=65000.0f;
+            light->physicalUnits=true; light->kelvin=6000.0f;
+            light->intensity=105000.0f;
             light->sourceAngleDegrees=0.5357f;
-            // Soft daylight, side-lit car, neutral physical sun spectrum.
-            object.GetTransform().localEuler={35.0f,70.0f,0.0f};
+            // Warm late-afternoon light arriving from camera left.
+            object.GetTransform().localEuler={18.0f,95.0f,0.0f};
             return;
         }
         auto* surface=object.Get<NativeSurface>();
@@ -416,7 +416,7 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
             object.GetTransform().localPosition={0.0f,-0.05f,-8.0f};
             renderer->baseColor={1.0f,1.0f,1.0f,1.0f};
             renderer->materialAsset=asphaltPath;
-            surface->asphalt=true; surface->wetness=0.015f; surface->roughness=0.82f; surface->textureScale=1.0f;
+            surface->asphalt=true; surface->wetness=0.85f; surface->roughness=0.65f; surface->textureScale=1.0f;
         } else if (object.name == "Concrete perimeter" || object.name == "Concrete cap") {
             auto pos=object.GetTransform().localPosition;
             pos.z=13.8f;
@@ -464,11 +464,13 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
         {{-27.5f,0.0f,16.5f},9.2f,4.4f,19.0f},
     };
     for (size_t i=0;i<std::size(palms);++i) {
-        const auto& palm=palms[i];
+        auto palm=palms[i];
+        palm.position.z=std::min(palm.position.z,12.9f);
+        if(i==3)palm.height=7.6f;
         addMesh("Palm Trunk "+std::to_string(i+1),BuiltinMesh::PalmTrunk,
             palm.position,{1.0f,palm.height,1.0f},{0.88f,0.82f,0.72f,1.0f},barkPath,0.91f);
         auto* crown=addMesh("Palm Fronds "+std::to_string(i+1),BuiltinMesh::PalmCrown,
-            palm.position+Vec3{0,palm.height*0.99f,0},{palm.spread,2.7f,palm.spread},
+            palm.position+Vec3{0,palm.height*0.99f,0},{palm.spread,i==3?2.4f:2.7f,palm.spread},
             {1.0f,1.0f,1.0f,1.0f},leafPath,0.78f);
         crown->GetTransform().localEuler.y=palm.yaw;
     }
@@ -478,25 +480,25 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
     for (int i=0;i<9;++i) {
         const float x=-32.0f+i*8.0f;
         addMesh("Coastal Hedge "+std::to_string(i+1),BuiltinMesh::Hedge,
-            {x,0.06f,14.15f},{1.02f,1.12f,1.15f},{1.0f,1.0f,1.0f,1.0f},leafPath,0.91f);
+            {x,0.06f,13.0f},{1.02f,0.90f,1.15f},{1.0f,1.0f,1.0f,1.0f},leafPath,0.91f);
     }
 
     // Warm vintage parking lamps along the coastal promenade.
-    const Vec3 lamps[] = {{-8.5f, 0.0f, 3.0f}, {15.5f, 0.0f, 11.5f}};
+    const Vec3 lamps[] = {{-3.2f, 0.0f, 7.2f}, {15.5f, 0.0f, 11.5f}};
     for (size_t i=0; i<std::size(lamps); ++i) {
         const Vec3 lamp = lamps[i];
         const std::string suffix = i == 0 ? "" : " " + std::to_string(i + 1);
-        addMesh("Old Parking Lamp Post" + suffix, BuiltinMesh::Cylinder, lamp+Vec3{0,3.55f,0},
-            {0.09f,3.55f,0.09f},{0.22f,0.23f,0.22f,1.0f},concretePath,0.74f,0.28f);
-        addMesh("Old Parking Lamp Head" + suffix, BuiltinMesh::Cube, lamp+Vec3{0,7.12f,0},
+        addMesh("Old Parking Lamp Post" + suffix, BuiltinMesh::Cylinder, lamp+Vec3{0,i==0?2.8f:3.55f,0},
+            {0.09f,i==0?2.8f:3.55f,0.09f},{0.22f,0.23f,0.22f,1.0f},concretePath,0.74f,0.28f);
+        addMesh("Old Parking Lamp Head" + suffix, BuiltinMesh::Cube, lamp+Vec3{0,i==0?5.65f:7.12f,0},
             {0.66f,0.20f,0.52f},{0.94f,0.79f,0.56f,1.0f},
             "Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",0.32f);
         auto* lampLight=scene.Create("Warm Parking Lamp" + suffix);
-        lampLight->GetTransform().localPosition=lamp+Vec3{0,7.0f,0};
+        lampLight->GetTransform().localPosition=lamp+Vec3{0,i==0?5.55f:7.0f,0};
         auto* point=static_cast<Light*>(scene.AddComponent(lampLight,"Light"));
         point->type=LightType::Point; point->color={1.0f,0.77f,0.53f,1.0f};
         point->physicalUnits=true; point->kelvin=3000.0f; point->color={1,1,1,1};
-        point->intensity=1800.0f; point->range=12.0f; point->enabled=false; // daylight preset
+        point->intensity=1800.0f; point->range=12.0f; point->enabled=true; // warm visible lamp in after-rain preset
     }
 
     // Coastal promenade bollards and parking wheel stops for foreground scale.
@@ -527,23 +529,23 @@ void SceneRenderer::PopulateBMWPalmShowcase(Scene& scene)
         const auto& b=buildings[i];
         addMesh("Coastal Skyline "+std::to_string(i+1),BuiltinMesh::Cube,
             {b.x,b.height*0.5f-0.25f,b.z},{b.width,b.height,b.width},
-            {0.31f,0.36f,0.40f,1.0f},concretePath,0.92f);
+            {0.31f,0.36f,0.40f,1.0f},concretePath,0.92f)->active=false;
         if (b.lit) {
             addMesh("Skyline Beacon "+std::to_string(i+1),BuiltinMesh::Cube,
                 {b.x,b.height-0.12f,b.z},{b.width*0.55f,0.16f,b.width*0.55f},
-                {0.98f,0.82f,0.56f,1.0f},"Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",0.35f);
+                {0.98f,0.82f,0.56f,1.0f},"Assets/Materials/BMW Palm Showcase/Lamp Glow.mat",0.35f)->active=false;
         }
     }
     auto* showcaseCamera=scene.Create("Showcase Camera");
-    showcaseCamera->GetTransform().localPosition={-2.71206f,1.27429f,-5.20684f};
-    showcaseCamera->GetTransform().localEuler={4.5f,34.0f,0.0f};
+    showcaseCamera->GetTransform().localPosition={-3.22374f,1.24872f,-5.96543f};
+    showcaseCamera->GetTransform().localEuler={-2.0f,34.0f,0.0f};
     auto* camera=static_cast<Camera*>(scene.AddComponent(showcaseCamera,"Camera"));
-    camera->fov=30.0f; camera->nearClip=.05f; camera->farClip=3000.0f;
+    camera->fov=42.0f; camera->nearClip=.05f; camera->farClip=3000.0f;
     camera->physicalExposure=true; camera->iso=100; camera->aperture=8;
-    camera->shutterSeconds=.008f; camera->exposureCompensation=.15f;
-    camera->whiteBalanceKelvin=6500; camera->environmentIntensity=1;
-    camera->ddgiEnabled=true; camera->ddgiRays=128; camera->ddgiSpacing=2.5f;
-    camera->ddgiIntensity=1; camera->ddgiHysteresis=.95f;
+    camera->shutterSeconds=.008f; camera->exposureCompensation=.55f;
+    camera->whiteBalanceKelvin=6500; camera->environmentIntensity=1.15f;
+    camera->ddgiEnabled=true; camera->ddgiRays=128; camera->ddgiSpacing=2.0f;
+    camera->ddgiIntensity=1; camera->ddgiHysteresis=.96f;
     camera->ddgiRelocation=true; camera->ddgiClassification=true;
 }
 
@@ -693,7 +695,7 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
     m_native->SetEditorEnvironment(usesBMW || scene.name=="PBR Material Laboratory" || scene.name=="Physical Lighting Test");
     m_native->SetGraphicsDemo(scene.name=="GraphicsFeaturesDemo" || scene.name=="GTA VI - Leonida Demo");
     m_native->SetPalmShowcaseMode((scene.name=="BMW 2002 - Palm Showcase" || scene.name=="Cinematic Car Test"));
-    if(scene.name=="BMW 2002 - Palm Showcase")m_native->SetHeadlightsEnabled(false);
+    if(scene.name=="BMW 2002 - Palm Showcase")m_native->SetHeadlightsEnabled(true);
     auto& native=m_native->EditorScene();
     native.GetEntities().clear();
     const auto now = std::chrono::steady_clock::now();

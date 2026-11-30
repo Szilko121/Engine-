@@ -20,8 +20,8 @@
               0
             ],
             "rotation": [
-              35,
-              70,
+              18,
+              95,
               0
             ],
             "scale": [
@@ -37,7 +37,7 @@
           "props": {
             "type": "Directional",
             "physicalUnits": true,
-            "kelvin": 6500,
+            "kelvin": 6000,
             "innerSpotAngle": 20,
             "color": [
               1,
@@ -45,7 +45,7 @@
               1,
               1
             ],
-            "intensity": 65000,
+            "intensity": 105000,
             "sourceAngleDegrees": 0.5357,
             "range": 10,
             "spotAngle": 30
@@ -107,10 +107,10 @@
           "enabled": true,
           "props": {
             "mesh": "Standard",
-            "roughness": 0.82,
+            "roughness": 0.65,
             "metallic": 0,
             "asphalt": true,
-            "wetness": 0.015,
+            "wetness": 0.85,
             "textureScale": 1,
             "carPart": "All"
           }
@@ -2568,7 +2568,7 @@
             "position": [
               -10.5,
               0,
-              18
+              12.9
             ],
             "rotation": [
               0,
@@ -2632,7 +2632,7 @@
             "position": [
               -10.5,
               9.306,
-              18
+              12.9
             ],
             "rotation": [
               0,
@@ -2824,7 +2824,7 @@
             "position": [
               6.5,
               0,
-              15.5
+              12.9
             ],
             "rotation": [
               0,
@@ -2833,7 +2833,7 @@
             ],
             "scale": [
               1,
-              9.8,
+              7.6,
               1
             ]
           }
@@ -2887,8 +2887,8 @@
           "props": {
             "position": [
               6.5,
-              9.702001,
-              15.5
+              7.524,
+              12.9
             ],
             "rotation": [
               0,
@@ -2897,7 +2897,7 @@
             ],
             "scale": [
               4.6,
-              2.7,
+              2.4,
               4.6
             ]
           }
@@ -2952,7 +2952,7 @@
             "position": [
               18,
               0,
-              14
+              12.9
             ],
             "rotation": [
               0,
@@ -3016,7 +3016,7 @@
             "position": [
               18,
               9.504001,
-              14
+              12.9
             ],
             "rotation": [
               0,
@@ -3208,7 +3208,7 @@
             "position": [
               30,
               0,
-              20
+              12.9
             ],
             "rotation": [
               0,
@@ -3272,7 +3272,7 @@
             "position": [
               30,
               8.613,
-              20
+              12.9
             ],
             "rotation": [
               0,
@@ -3336,7 +3336,7 @@
             "position": [
               -27.5,
               0,
-              16.5
+              12.9
             ],
             "rotation": [
               0,
@@ -3400,7 +3400,7 @@
             "position": [
               -27.5,
               9.108,
-              16.5
+              12.9
             ],
             "rotation": [
               0,
@@ -3464,7 +3464,7 @@
             "position": [
               -32,
               0.06,
-              14.15
+              13
             ],
             "rotation": [
               0,
@@ -3473,7 +3473,7 @@
             ],
             "scale": [
               1.02,
-              1.12,
+              0.9,
               1.15
             ]
           }
@@ -3528,7 +3528,7 @@
             "position": [
               -24,
               0.06,
-              14.15
+              13
             ],
             "rotation": [
               0,
@@ -3537,7 +3537,7 @@
             ],
             "scale": [
               1.02,
-              1.12,
+              0.9,
               1.15
             ]
           }
@@ -3592,7 +3592,7 @@
             "position": [
               -16,
               0.06,
-              14.15
+              13
             ],
             "rotation": [
               0,
@@ -3601,7 +3601,7 @@
             ],
             "scale": [
               1.02,
-              1.12,
+              0.9,
               1.15
             ]
           }
@@ -3656,7 +3656,7 @@
             "position": [
               -8,
               0.06,
-              14.15
+              13
             ],
             "rotation": [
               0,
@@ -3665,7 +3665,7 @@
             ],
             "scale": [
               1.02,
-              1.12,
+              0.9,
               1.15
             ]
           }
@@ -3720,7 +3720,7 @@
             "position": [
               0,
               0.06,
-              14.15
+              13
             ],
             "rotation": [
               0,
@@ -3729,7 +3729,7 @@
             ],
             "scale": [
               1.02,
-              1.12,
+              0.9,
               1.15
             ]
           }
@@ -3784,7 +3784,7 @@
             "position": [
               8,
               0.06,
-              14.15
+              13
             ],
             "rotation": [
               0,
@@ -3793,7 +3793,7 @@
             ],
             "scale": [
               1.02,
-              1.12,
+              0.9,
               1.15
             ]
           }
@@ -3848,7 +3848,7 @@
             "position": [
               16,
               0.06,
-              14.15
+              13
             ],
             "rotation": [
               0,
@@ -3857,7 +3857,7 @@
             ],
             "scale": [
               1.02,
-              1.12,
+              0.9,
               1.15
             ]
           }
@@ -3912,7 +3912,7 @@
             "position": [
               24,
               0.06,
-              14.15
+              13
             ],
             "rotation": [
               0,
@@ -3921,7 +3921,7 @@
             ],
             "scale": [
               1.02,
-              1.12,
+              0.9,
               1.15
             ]
           }
@@ -3976,7 +3976,7 @@
             "position": [
               32,
               0.06,
-              14.15
+              13
             ],
             "rotation": [
               0,
@@ -3985,7 +3985,7 @@
             ],
             "scale": [
               1.02,
-              1.12,
+              0.9,
               1.15
             ]
           }
@@ -4038,9 +4038,9 @@
           "enabled": true,
           "props": {
             "position": [
-              -8.5,
-              3.55,
-              3
+              -3.2,
+              2.8,
+              7.2
             ],
             "rotation": [
               0,
@@ -4049,7 +4049,7 @@
             ],
             "scale": [
               0.09,
-              3.55,
+              2.8,
               0.09
             ]
           }
@@ -4102,9 +4102,9 @@
           "enabled": true,
           "props": {
             "position": [
-              -8.5,
-              7.12,
-              3
+              -3.2,
+              5.65,
+              7.2
             ],
             "rotation": [
               0,
@@ -4166,9 +4166,9 @@
           "enabled": true,
           "props": {
             "position": [
-              -8.5,
-              7,
-              3
+              -3.2,
+              5.55,
+              7.2
             ],
             "rotation": [
               0,
@@ -4184,7 +4184,7 @@
         },
         {
           "type": "Light",
-          "enabled": false,
+          "enabled": true,
           "props": {
             "type": "Point",
             "physicalUnits": true,
@@ -4362,7 +4362,7 @@
         },
         {
           "type": "Light",
-          "enabled": false,
+          "enabled": true,
           "props": {
             "type": "Point",
             "physicalUnits": true,
@@ -5281,7 +5281,7 @@
     {
       "id": 85,
       "name": "Coastal Skyline 1",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5345,7 +5345,7 @@
     {
       "id": 86,
       "name": "Coastal Skyline 2",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5409,7 +5409,7 @@
     {
       "id": 87,
       "name": "Skyline Beacon 2",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5473,7 +5473,7 @@
     {
       "id": 88,
       "name": "Coastal Skyline 3",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5537,7 +5537,7 @@
     {
       "id": 89,
       "name": "Coastal Skyline 4",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5601,7 +5601,7 @@
     {
       "id": 90,
       "name": "Skyline Beacon 4",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5665,7 +5665,7 @@
     {
       "id": 91,
       "name": "Coastal Skyline 5",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5729,7 +5729,7 @@
     {
       "id": 92,
       "name": "Coastal Skyline 6",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5793,7 +5793,7 @@
     {
       "id": 93,
       "name": "Skyline Beacon 6",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5857,7 +5857,7 @@
     {
       "id": 94,
       "name": "Coastal Skyline 7",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5921,7 +5921,7 @@
     {
       "id": 95,
       "name": "Coastal Skyline 8",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -5985,7 +5985,7 @@
     {
       "id": 96,
       "name": "Skyline Beacon 8",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -6049,7 +6049,7 @@
     {
       "id": 97,
       "name": "Coastal Skyline 9",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -6113,7 +6113,7 @@
     {
       "id": 98,
       "name": "Coastal Skyline 10",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -6177,7 +6177,7 @@
     {
       "id": 99,
       "name": "Skyline Beacon 10",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -6241,7 +6241,7 @@
     {
       "id": 100,
       "name": "Coastal Skyline 11",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -6305,7 +6305,7 @@
     {
       "id": 101,
       "name": "Coastal Skyline 12",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -6369,7 +6369,7 @@
     {
       "id": 102,
       "name": "Skyline Beacon 12",
-      "active": true,
+      "active": false,
       "tag": "Untagged",
       "layer": 0,
       "components": [
@@ -6442,12 +6442,12 @@
           "enabled": true,
           "props": {
             "position": [
-              -2.71206,
-              1.27429,
-              -5.20684
+              -3.22374,
+              1.24872,
+              -5.96543
             ],
             "rotation": [
-              4.5,
+              -2,
               34,
               0
             ],
@@ -6466,18 +6466,18 @@
             "iso": 100,
             "aperture": 8,
             "shutterSeconds": 0.008,
-            "exposureCompensation": 0.15,
+            "exposureCompensation": 0.55,
             "whiteBalanceKelvin": 6500,
-            "environmentIntensity": 1,
+            "environmentIntensity": 1.15,
             "environmentRotation": 0,
             "ddgiEnabled": true,
             "ddgiRays": 128,
-            "ddgiSpacing": 2.5,
+            "ddgiSpacing": 2,
             "ddgiIntensity": 1,
-            "ddgiHysteresis": 0.95,
+            "ddgiHysteresis": 0.96,
             "ddgiRelocation": true,
             "ddgiClassification": true,
-            "fov": 30,
+            "fov": 42,
             "nearClip": 0.05,
             "farClip": 3000,
             "orthographic": false,
