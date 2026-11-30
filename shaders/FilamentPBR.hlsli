@@ -44,7 +44,14 @@ float3 FilamentSurfaceLobe(float3 n, float3 v, float3 l, float3 diffuse, float3 
     float3 f = f0 + (1-f0) * pow(1-lh,5);
     float2 dfg = FilamentDFG(perceptual, nv);
     float3 compensation = 1.0 + f0 * (1.0 / max(dfg.y, 0.001) - 1.0);
-    return nl * (diffuse * (1-f) + k*k*visibility*f*compensation) / Pi;
+    // Bounded rough diffuse response (Disney/Burley principle); avoid the
+    // unbounded grazing gain of an artistic fill. Keep the existing Filament
+    // GGX and multiscatter compensation.
+    const float grazing=0.5f+2.0f*perceptual*lh*lh;
+    const float viewScatter=1.0f+(grazing-1.0f)*pow(1.0f-nv,5.0f);
+    const float lightScatter=1.0f+(grazing-1.0f)*pow(1.0f-nl,5.0f);
+    const float roughDiffuse=min(viewScatter*lightScatter,1.0f);
+    return nl * (diffuse * (1-f)*roughDiffuse + k*k*visibility*f*compensation) / Pi;
 }
 float FilamentCoatLobe(float3 normal, float3 view, float3 light, float perceptual)
 {

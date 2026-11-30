@@ -61,6 +61,7 @@ struct OceanCB
     glm::vec4 OceanLightColor;
     glm::vec4 OceanSnapOffset;
     glm::vec4 OceanShore; // enabled, shoreline Z, geometry grid size, reserved
+    glm::vec4 OceanEnvironment; // physical sky, altitude km, IBL intensity, sun angular radius
 };
 
 class OceanRenderer
@@ -87,7 +88,8 @@ public:
                 const glm::vec3& lightDir   = { 0.0f, -1.0f, 0.0f },
                 const glm::vec3& lightColor = { 1.0f,  0.9f, 0.8f },
                 float            lightIntensity = 3.5f,
-                UINT frameIndex = 0, UINT viewId = 0);
+                UINT frameIndex = 0, UINT viewId = 0,
+                D3D12_GPU_VIRTUAL_ADDRESS atmosphere = 0, glm::vec4 environment = glm::vec4(0));
 
     void SetGridSize(UINT tiles, float tileSizeMeters)
     {

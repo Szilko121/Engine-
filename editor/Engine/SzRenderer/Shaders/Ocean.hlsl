@@ -5,6 +5,7 @@
 // ===========================================================================
 
 // ---- Hullám paraméterek ---------------------------------------------------
+#include "AtmosphereV2.hlsli"
 static const int   kWaveCount     = 8;
 static const float kWaveGravity   = 9.81f;
 static const float kFoamThreshold = 0.72f;
@@ -24,6 +25,7 @@ cbuffer OceanCB : register(b0, space1)
     float4   OceanLightColor;   // nap szín + intenzitás (xyz + w)
     float4   OceanSnapOffset;   // xy=snap, z=sea level
     float4   OceanShore;        // x=enabled, y=shoreline Z, z=grid spacing
+    float4   OceanEnvironment;
 };
 
 SamplerState OceanSamp : register(s0, space1);
@@ -201,13 +203,19 @@ OceanOutput OceanPS(OceanVSOut input)
     float3 baseColor    = lerp(shallowColor, deepColor, depth);
 
     // Specular (GGX)
-    float3 H     = normalize(L + V);
+    float3 halfSum=L+V;
+    float3 H=halfSum*rsqrt(max(dot(halfSum,halfSum),1e-8f));
     float  NdotH = saturate(dot(N, H));
     float  NdotL = saturate(dot(N, L));
-    float  alpha = roughness * roughness;
+    float  alpha = sqrt(roughness*roughness*roughness*roughness+OceanEnvironment.w*OceanEnvironment.w);
     float  denom = NdotH * NdotH * (alpha * alpha - 1.0f) + 1.0f;
     float  D     = alpha * alpha / max(3.14159265f * denom * denom,1e-6f);
-    float3 Lc    = OceanLightColor.rgb * OceanLightColor.w;
+    float3 sunRGB=saturate(OceanLightColor.rgb);
+    sunRGB=lerp(sunRGB/12.92f,pow((sunRGB+.055f)/1.055f,2.4f),step(.04045f,sunRGB));
+    float3 radiance=sunRGB*max(OceanLightColor.w,0.0f);
+    const bool physical=OceanEnvironment.x>.5f;
+    float3 Lc=radiance;
+    if(physical)Lc*=SzAtmoSunT(SZ_R+OceanEnvironment.y+input.WorldPos.y*.001f,L.y);
     float NoV=max(saturate(dot(N,V)),.001f);
     float NoL=max(NdotL,.001f);
     float visibility=.5f/max(NoL*sqrt(NoV*NoV*(1-alpha*alpha)+alpha*alpha)+NoV*sqrt(NoL*NoL*(1-alpha*alpha)+alpha*alpha),.001f);
@@ -223,35 +231,44 @@ OceanOutput OceanPS(OceanVSOut input)
                                float3(0.34f, 0.49f, 0.62f), sunElevation);
     float3 zenithSky    = lerp(float3(0.025f, 0.055f, 0.12f),
                                float3(0.075f, 0.20f, 0.42f), sunElevation);
-    float3 reflectedSky = lerp(horizonSky, zenithSky, skyHeight);
+    float3 reflectedSky = lerp(horizonSky, zenithSky, skyHeight)*radiance;
+    if(physical)reflectedSky=SzAtmoSpec(reflectedRay,roughness)*radiance*OceanEnvironment.z;
     // Solar reflection is already integrated by the GGX lobe above; do not add a second sharp glint.
 
-    // SSS
-    float3 sss = WaterSSS(L, V, N, OceanScatter.xyz, OceanScatter.w * NdotL);
-
-    // Diffúz
-    float3 ambient  = float3(0.02f, 0.05f, 0.09f);
-    float3 diffuse  = baseColor * (ambient + Lc * NdotL * 0.08f);
-
-    // Hab
-    float foamAmount = smoothstep(0.4f, kFoamThreshold, input.FoamMask);
-    foamAmount *= saturate(OceanFoam.w)*lerp(.5f,1.0f,WaterFBM(input.WorldPos.xz*.25f,time,2));
-    foamAmount       = saturate(foamAmount);
-    float3 foam      = OceanFoam.xyz * Lc * saturate(NdotL + 0.3f);
-    diffuse          = lerp(diffuse, foam, foamAmount);
-    specular        *= (1.0f - foamAmount * 0.8f);
-
-    // Végeredmény
-    float3 color = diffuse + specular + sss * (1.0f - foamAmount);
-    color = lerp(color, reflectedSky, saturate(F.r * 0.9f) * (1.0f - foamAmount));
-
-    // Golden-hour horizon aerial perspective so the ocean blends into the sunset sky.
-    float dist2 = length(OceanCameraPos.xyz - input.WorldPos);
-    float fog = 1.0f - exp(-max(0.0f, dist2 - 18.0f) * 0.0085f);
-    color = lerp(color, horizonSky * 1.45f, saturate(fog) * 0.85f);
+    // Homogeneous-medium single scattering: independent Beer-Lambert
+    // approximation. There is no behind-water scene buffer in this pass.
+    // Treat TransparencyDepth as a characteristic optical path, not bathymetry.
+    float3 extinction=float3(.48f,.19f,.095f);
+    extinction*=4.0f/max(OceanColor.w,.25f);
+    float3 scatterFraction=saturate(OceanScatter.rgb*OceanScatter.w);
+    float3 refracted=refract(-V,N,1.0f/1.333f);
+    float path=max(input.WaterDepth,.05f)/max(abs(refracted.y),.15f);
+    float3 transmittance=exp(-extinction*min(path,100.0f));
+    float3 ambient=physical?SzAtmoDiffuse(N)*radiance*OceanEnvironment.z:reflectedSky*.35f;
+    float cosTheta=clamp(dot(refracted,L),-1.0f,1.0f);
+    const float g=.35f;
+    float phase=(1.0f-g*g)/(12.5663706f*pow(max(1.0f+g*g-2.0f*g*cosTheta,.1f),1.5f));
+    float3 body=baseColor*ambient*transmittance+scatterFraction*(1.0f-transmittance)*(ambient+Lc*NdotL*phase);
+    float foamAmount=smoothstep(.4f,kFoamThreshold,input.FoamMask);
+    foamAmount*=saturate(OceanFoam.w)*lerp(.5f,1.0f,WaterFBM(input.WorldPos.xz*.25f,time,2));
+    float3 foam=OceanFoam.xyz*(ambient+Lc*NdotL/3.14159265f);
+    // Fresnel partitions transmission and reflected environment; the direct
+    // solar GGX term is already Fresnel weighted and is never blended twice.
+    float3 color=lerp(body*(1.0f-F)+reflectedSky*F+specular,foam,saturate(foamAmount));
+    float3 delta=input.WorldPos-OceanCameraPos.xyz;
+    float distance=length(delta);
+    if(physical&&distance>.01f){
+        float3 inscatter,airT;
+        SzAtmoAerial(delta/distance,distance*.001f,inscatter,airT);
+        color=color*airT+inscatter*radiance;
+    }else if(!physical){
+        float haze=1.0f-exp(-max(0.0f,distance-18.0f)*.0085f);
+        color=lerp(color,horizonSky*radiance,saturate(haze)*.85f);
+    }
+    if(!all(isfinite(color)))color=0;
 
     OceanOutput o;
-    o.Color=float4(max(color,0),1);
+    o.Color=float4(clamp(color,0,64000.0f),1);
     o.Geometry=float4(N,input.ClipPos.z);
     o.Motion=0; // animated water cannot reuse rigid-object motion
     o.Albedo=float4(baseColor,0);

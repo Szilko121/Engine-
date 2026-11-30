@@ -1717,8 +1717,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         m_OceanRenderer.Render(cmd, viewProj, cameraPosition,
             pages[pageIndex].buffer->GetGPUVirtualAddress() + cursor,
             m_SceneSunDir, m_SceneSunColor,
-            glm::length(glm::vec3(lightColor)) > 0.0f ? lightColor.w : 3.5f,
-            m_DX12->GetFrameIndex(), viewId);
+            lightColor.w,
+            m_DX12->GetFrameIndex(), viewId, atmosphere,
+            glm::vec4(physicalSky?1.0f:0.0f,atmosphereAltitude,m_IBLIntensity,sunSinHalfAngle));
         m_DX12->BindSceneRenderTargets();
     }
     // ===========================================

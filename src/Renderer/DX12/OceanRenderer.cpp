@@ -34,11 +34,10 @@ bool OceanRenderer::CreateOwnRootSignature(ID3D12Device* device)
     params[0].Descriptor.RegisterSpace  = 1;
     params[0].ShaderVisibility          = D3D12_SHADER_VISIBILITY_ALL;
 
-    // Legacy unused slot; root signature retained for compatibility.
-    // Egyszerűsített: csak a snap offset (vec4: cx, cz, 0, 0)
-    params[1].ParameterType       = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-    params[1].Constants           = { 1, 0, 4 }; // register b1, space1, 4 floats
-    params[1].ShaderVisibility    = D3D12_SHADER_VISIBILITY_VERTEX;
+    // Same per-view atmosphere buffer (t10) as the opaque scene.
+    params[1].ParameterType       = D3D12_ROOT_PARAMETER_TYPE_SRV;
+    params[1].Descriptor.ShaderRegister=10;
+    params[1].ShaderVisibility    = D3D12_SHADER_VISIBILITY_PIXEL;
 
     D3D12_STATIC_SAMPLER_DESC samp{};
     samp.Filter         = D3D12_FILTER_ANISOTROPIC;
@@ -222,7 +221,8 @@ void OceanRenderer::Render(ID3D12GraphicsCommandList* cmd,
                             D3D12_GPU_VIRTUAL_ADDRESS /*frameCBAddr*/,
                             const glm::vec3& lightDir,
                             const glm::vec3& lightColor,
-                            float            lightIntensity, UINT frameIndex, UINT viewId)
+                            float            lightIntensity, UINT frameIndex, UINT viewId,
+                            D3D12_GPU_VIRTUAL_ADDRESS atmosphere, glm::vec4 environment)
 {
     if (!m_Initialized || !m_OceanPSO || !m_OwnRootSig) return;
 
@@ -275,11 +275,14 @@ void OceanRenderer::Render(ID3D12GraphicsCommandList* cmd,
         cb.OceanLightColor = glm::vec4(lightColor, lightIntensity);
         cb.OceanSnapOffset = glm::vec4(cx, cz, Settings.SeaLevel, 0.0f);
         cb.OceanShore = glm::vec4(Settings.ShorelineEnabled?1.0f:0.0f,Settings.ShorelineZ,m_TileSize,0.0f);
+        cb.OceanEnvironment=environment;
+        if(!atmosphere)cb.OceanEnvironment.x=0.0f;
         *constants.mapped = cb;
     }
 
     cmd->SetGraphicsRootSignature(m_OwnRootSig.Get());
     cmd->SetGraphicsRootConstantBufferView(0, constants.buffer->GetGPUVirtualAddress());
+    cmd->SetGraphicsRootShaderResourceView(1,atmosphere);
 
     cmd->SetPipelineState(m_OceanPSO.Get());
     cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

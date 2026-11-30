@@ -17,7 +17,7 @@ DDGIVolumeResources SzDDGIResources()
     r.bilinearSampler=SzDDGISampler;
     return r;
 }
-float3 SzDDGIDiffuse(float3 position,float3 normal,float3 view,float3 fallback,float intensity)
+float3 SzDDGIBlendDiffuse(float3 position,float3 normal,float3 view,float3 fallback,float3 diffuseBRDF,float intensity)
 {
     if(intensity<=0) return fallback;
     DDGIVolumeDescGPU volume=UnpackDDGIVolumeDescGPU(SzDDGIVolume[0]);
@@ -26,7 +26,7 @@ float3 SzDDGIDiffuse(float3 position,float3 normal,float3 view,float3 fallback,f
     float3 bias=DDGIGetSurfaceBias(normal,-view,volume);
     float3 irradiance=DDGIGetVolumeIrradiance(position,bias,normal,volume,SzDDGIResources());
     if(!all(isfinite(irradiance)))return fallback;
-    return lerp(fallback,max(irradiance,0)*(intensity/3.14159265359f),weight);
+    return lerp(fallback,diffuseBRDF*max(irradiance,0)*(intensity/3.14159265359f),weight);
 }
 // Surface diagnostics use the actual SDK volume and textures, not screen-space AO.
 float3 SzDDGIDebug(float3 position,float3 normal,float3 view,float3 diffuseBRDF,int mode,float intensity)

@@ -1734,6 +1734,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     // Rough surfaces have weaker grazing reflections than polished surfaces.
     float3 grazing = max((1.0f - roughness).xxx, f0);
     float3 environmentFresnel = lerp(f0, grazing, pow(1.0f - nDotV, 5.0f));
+    // The preintegrated GGX response defines the remaining diffuse energy in
+    // both the atmosphere and the HDR environment, rather than a separate
+    // grazing heuristic that could crush rough diffuse surfaces.
+    if(physicalAtmosphere||panorama)
+        environmentFresnel=saturate(FilamentEnvironmentWeight(f0,roughness,nDotV));
     diffuseFill *= 1.0f - environmentFresnel;
     float3 specularFill = lerp(reflectedSky,skyTint,roughness*roughness) * environmentFresnel;
     if (physicalAtmosphere) {
@@ -1793,8 +1798,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     if (!physicalAtmosphere && ((uint)MaterialFlags.x & 16u) != 0) diffuseFill = max(diffuseFill, baseColor * float3(.25,.27,.30));
     if(DDGIControls.z==1.0f && DDGIControls.x>0){
         float3 diffuseBRDF=baseColor*(1-metallic)*(1-environmentFresnel);
-        float3 fallback=diffuseFill/max(diffuseBRDF,0.0001f);
-        diffuseFill=diffuseBRDF*SzDDGIDiffuse(input.WorldPos,faceNormal,v,fallback,DDGIControls.x);
+        // Blend radiance contributions directly. Dividing by a nearly black
+        // diffuse BRDF corrupts the fallback on dark and metallic surfaces.
+        diffuseFill=SzDDGIBlendDiffuse(input.WorldPos,faceNormal,v,diffuseFill,diffuseBRDF,DDGIControls.x);
     }
     float3 linearColor = direct + transmitted + packedPbr.r * diffuseFill
         + specularFill * FilamentSpecularAO(nDotV, packedPbr.r, roughness);
@@ -1829,7 +1835,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         // Thin dielectric panes: preserve reflected energy under alpha-to-coverage.
         float fresnel = F_Schlick(0.043f.xxx, abs(dot(n,v))).r;
         coverage = saturate(opacity + (1-opacity)*fresnel);
-        linearColor = (reflectedSky * fresnel + baseColor * diffuseFill * opacity) / max(coverage,0.001f);
+        linearColor = (reflectedSky * fresnel + diffuseFill * opacity * (1.0f-fresnel)) / max(coverage,0.001f);
     }
     linearColor += emission;
     // Legacy HDR mode uses a clear-air, single-layer approximation instead
@@ -1868,7 +1874,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     const int giDebug=(DDGIControls.z==1.0f && DDGIControls.y>=1.0f && DDGIControls.y<=4.0f && DDGIControls.y==floor(DDGIControls.y)) ? (int)DDGIControls.y : 0;
     if(giDebug!=0)
         linearColor=SzDDGIDebug(input.WorldPos,faceNormal,v,baseColor*(1-metallic)*(1-environmentFresnel),giDebug,DDGIControls.x);
-    output.Color = float4(min(linearColor, 64000.0f), coverage * surfaceCoverage);
+    if(!all(isfinite(linearColor)))linearColor=0;
+    output.Color = float4(clamp(linearColor,0.0f,64000.0f), coverage * surfaceCoverage);
     float polish = saturate(Finish.y) * (1.0f - smoothstep(0.08f, 0.32f, Finish.z));
     float metalGloss = metallic * (1.0f-smoothstep(0.25f,0.65f,roughness));
     float reflectivity = max(max(polish,puddleReflection),metalGloss) * (1-localWeight);
