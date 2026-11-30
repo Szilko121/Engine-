@@ -18,8 +18,10 @@ static const float kToneSaturation    = 1.04f; // visszafogott, filmes SDR telí
 cbuffer SkyConstants : register(b1)
 {
     float4x4 InverseViewProjection;
-    float4 SkySun;
-    float4 SkyColor;
+    // Shared view-level solar snapshot. Both the sky and surface PS consume
+    // these command-list root constants, not mutable per-object light data.
+    float4 SkySun; // xyz: surface-to-sun direction, w: sin(half angle)
+    float4 SkyColor; // rgb: authored sRGB, a: light intensity
     float4 SkyObserver;
     float4 SkyOptions;
     float4 SkyEnvironment;
@@ -550,7 +552,7 @@ float3 FilamentEnvironmentMip(float3 ray,uint level)
         float lod=saturate(roughness)*7;
         uint level=(uint)lod;
         return lerp(FilamentEnvironmentMip(ray,level),FilamentEnvironmentMip(ray,min(level+1u,7u)),frac(lod))
-            * (EnvironmentControls.w>0.5f ? 1.0f.xxx : WeatherTint(-LightDir.y,LightColor.w)) * EnvironmentControls.y;
+            * (EnvironmentControls.w>0.5f ? 1.0f.xxx : WeatherTint(SkySun.y,SkyColor.w)) * EnvironmentControls.y;
     }
     if (EnvironmentControls.w>0.5f) {
         float3 ray=FilamentEnvironmentDirection(direction);
@@ -560,7 +562,7 @@ float3 FilamentEnvironmentMip(float3 ray,uint level)
         return lerp(SamplePanoramaMip(uv,level,baseByte),SamplePanoramaMip(uv,min(level+1u,7u),baseByte),frac(lod))*EnvironmentControls.y;
     }
     float cloud;
-    return WeatherEnvironment(direction,roughness,baseByte,-LightDir.xyz,LightColor.w,RenderOptions,cloud,
+    return WeatherEnvironment(direction,roughness,baseByte,SkySun.xyz,SkyColor.w,RenderOptions,cloud,
         Corrosion.y > 0.5f);
 }
 
@@ -573,7 +575,7 @@ float3 DaylightIrradiance(float3 normal, uint baseByte, bool sunset)
     float3 result = 0;
     [unroll] for (uint i = 0; i < 9u; ++i)
         result += basis[i] * asfloat(MaterialTexels.Load3(baseByte + 11184640u + 12u * i));
-    result = max(0, result) * (EnvironmentControls.w>0.5f ? 1.0f.xxx : WeatherTint(-LightDir.y,LightColor.w));
+    result = max(0, result) * (EnvironmentControls.w>0.5f ? 1.0f.xxx : WeatherTint(SkySun.y,SkyColor.w));
     if (sunset && EnvironmentControls.w < 0.0f) {
         // Warm sunset ambient: lift the shadows toward the amber bounce of the
         // reference photo instead of the cold blue of the daylight sky.
@@ -1551,7 +1553,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 reflectedDx = ddx(reflected), reflectedDy = ddy(reflected);
     float specVariance = min(0.12f,0.12f*(dot(reflectedDx,reflectedDx)+dot(reflectedDy,reflectedDy)));
     roughness = max(0.035f,sqrt(saturate(roughness*roughness+specVariance)));
-    float3 l = -LightDir.xyz;
+    float3 l = SkySun.xyz;
     float nDotV = saturate(dot(n, v));
     float nDotL = saturate(dot(n, l));
     float dielectric = lerp(0.16f * PbrControls.x * PbrControls.x,0.025f,saturate(Foliage.y*3.0f));
@@ -1574,7 +1576,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         }
     }
 #endif
-    float3 radiance = SrgbToLinear(saturate(LightColor.rgb)) * LightColor.a;
+    float3 radiance = SrgbToLinear(saturate(SkyColor.rgb)) * SkyColor.a;
     float altitudeKm = Material.z + input.WorldPos.y * 0.001f;
     const bool studio = EnvironmentControls.w > 0.5f;
     const bool physicalAtmosphere=AtmosphereControls.x>0.5f;
@@ -1591,7 +1593,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 coatRayDx = ddx(coatRay), coatRayDy = ddy(coatRay);
     float coatVariance = min(0.035f,0.06f*(dot(coatRayDx,coatRayDx)+dot(coatRayDy,coatRayDy)));
     coatRoughness = sqrt(saturate(coatRoughness*coatRoughness+coatVariance));
-    float3 direct = LayeredDirectLight(n,coatNormal,v,l,baseColor*(1.0f-metallic),f0,roughness,coatRoughness,coatStrength,LightDir.w) * directLight;
+    float3 direct = LayeredDirectLight(n,coatNormal,v,l,baseColor*(1.0f-metallic),f0,roughness,coatRoughness,coatStrength,SkySun.w) * directLight;
     const uint4 lightGrid=SceneLights.Load4(0); // total, columns, rows, tile size
     const uint4 lightOffsets=SceneLights.Load4(16); // viewport origin, tile headers, indices
     const uint2 localPixel=uint2(max(input.Position.xy-float2(lightOffsets.xy),0.0f));
@@ -1781,7 +1783,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         // Reuse the precomputed quad-safe variance. Derivatives evaluated
         // inside a divergent puddle mask can produce undefined results.
         float waterRoughness=sqrt(saturate(.065f*.065f+specVariance*.65f));
-        float3 waterSun=FilamentSurfaceLobe(waterNormal,v,l,0.0f.xxx,0.0204f.xxx,waterRoughness,LightDir.w)*directLight;
+        float3 waterSun=FilamentSurfaceLobe(waterNormal,v,l,0.0f.xxx,0.0204f.xxx,waterRoughness,SkySun.w)*directLight;
         float3 substrate=(direct+transmitted+packedPbr.r*diffuseFill)*(1-waterFresnel)*.78f;
         linearColor=lerp(linearColor,substrate+waterSky*waterFresnel+waterSun,puddleReflection);
     }

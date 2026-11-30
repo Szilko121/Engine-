@@ -318,6 +318,18 @@ void EditorApp::Initialize(const EditorOptions& o) {
         m_sceneView->UseStressCamera(span);
         SZ_INFO("Perf","Generated editable stress scene: {} requested instances, {} objects",o.stressObjects,m_ctx.scene->Count());
     }
+    if(o.redSunTest){
+        bool found=false;
+        m_ctx.scene->ForEach([&](GameObject& object){
+            if(found||!object.active||object.editorHidden)return;
+            if(auto* light=object.Get<Light>(); light&&light->enabled&&light->type==LightType::Directional){
+                light->color={1,0,0,1};found=true;
+            }
+        });
+        if(!found)throw std::runtime_error("Red sunlight diagnostic: no active directional light");
+        if(m_ctx.scene->name=="BMW Daylight")m_sceneView->UseBMWCamera();
+        SZ_INFO("Renderer","Red sunlight diagnostic: RGB 1,0,0 (in memory only)");
+    }
     if (o.startPlaying) m_sceneView->StartPlay(m_ctx);
     if(!o.previewMaterial.empty()) m_ctx.selectedAssetPath=o.previewMaterial;
     m_initialized = true;

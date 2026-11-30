@@ -372,6 +372,12 @@ D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommand
     return frame.buffer->GetGPUVirtualAddress();
 }
 
+void DX12Pipeline::BindSun(ID3D12GraphicsCommandList* cmd,glm::vec4 towardSun,glm::vec4 color) const
+{
+    cmd->SetGraphicsRoot32BitConstants(2,4,&towardSun,16);
+    cmd->SetGraphicsRoot32BitConstants(2,4,&color,20);
+}
+
 void DX12Pipeline::DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inverseViewProjection,
                            glm::vec4 sunDirection, glm::vec4 sunColor, glm::vec4 observer, glm::vec4 renderOptions,
                            D3D12_GPU_VIRTUAL_ADDRESS materialTexels, glm::vec4 environmentSettings,
@@ -380,8 +386,7 @@ void DX12Pipeline::DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inve
     cmd->SetGraphicsRootSignature(m_SkyRootSignature.Get());
     cmd->SetPipelineState(m_SkyPSO.Get());
     cmd->SetGraphicsRoot32BitConstants(2, 16, &inverseViewProjection, 0);
-    cmd->SetGraphicsRoot32BitConstants(2, 4, &sunDirection, 16);
-    cmd->SetGraphicsRoot32BitConstants(2, 4, &sunColor, 20);
+    BindSun(cmd,sunDirection,sunColor);
     cmd->SetGraphicsRoot32BitConstants(2, 4, &observer, 24);
     cmd->SetGraphicsRoot32BitConstants(2, 4, &renderOptions, 28);
     cmd->SetGraphicsRoot32BitConstants(2, 4, &environmentSettings, 32);

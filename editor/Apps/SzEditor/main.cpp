@@ -36,6 +36,7 @@ int main(int argc, char** argv) {
             else if(mode=="legacy") o.atmosphereMode=0;
             else { CoUninitialize(); return 2; }
         }
+        else if (a == "--red-sun-test") o.redSunTest=true;
         else if (a == "--sun-elevation" && i+1<argc) o.sunElevationOverride=std::clamp(float(std::atof(argv[++i])),-90.0f,90.0f);
         else if (a == "--tonemap" && i + 1 < argc) {
             const std::string mode=argv[++i];
@@ -71,7 +72,7 @@ int main(int argc, char** argv) {
         else if (a == "--sm" && i + 1 < argc) o.shaderModel = argv[++i];
     }
     if (!o.capturePath.empty() && o.maxFrames < 1) o.maxFrames = 3;
-    if ((o.legacySunProjection||o.comparisonFreeze||o.captureViewport||o.captureSequence>0) && o.capturePath.empty()) { CoUninitialize(); return 2; }
+    if ((o.legacySunProjection||o.comparisonFreeze||o.captureViewport||o.captureSequence>0||o.redSunTest) && o.capturePath.empty()) { CoUninitialize(); return 2; }
     sz::editor::EditorApp app;
     int rc = app.Run(o);
     CoUninitialize();

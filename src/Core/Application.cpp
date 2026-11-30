@@ -1564,6 +1564,10 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         auto fallback=m_Shadows.GetShadowSrvGpu();fallback.ptr+=m_DX12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
         cmd->SetGraphicsRootDescriptorTable(8,fallback);cmd->SetGraphicsRootShaderResourceView(9,0);
     }
+    // Explicitly rebind the authoritative view sunlight after all compute
+    // and descriptor-heap switches. Root constants are captured in the GPU
+    // command list and cannot be changed by later CPU upload writes.
+    m_Pipeline.BindSun(cmd,glm::vec4(-lightDir,sunSinHalfAngle),lightColor);
     endGpu(ddgiTiming);
     const glm::vec4 cameraView = m_Camera.IsOrthographic()
         ? glm::vec4(-m_Camera.GetForward(), 0.0f)

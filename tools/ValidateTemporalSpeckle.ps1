@@ -1,4 +1,4 @@
-param([switch]$SkipBuild,[ValidateSet(1,2,4,8)][int]$Samples=8,[ValidateRange(4,24)][int]$SequenceFrames=8)
+param([switch]$SkipBuild,[ValidateSet(1,2,4,8)][int]$Samples=8,[ValidateRange(4,120)][int]$SequenceFrames=8,[switch]$RedSun,[ValidateRange(144,10000)][int]$TotalFrames=144)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
@@ -11,7 +11,10 @@ if(!$SkipBuild){
 }
 $exe=Join-Path $root 'build/vs2022/bin/Release/SzEngine Next.exe'
 $project=Join-Path $root 'Projects/My Project'
-$scene=Join-Path $project 'Assets/Scenes/BMW 2002 - Palm Showcase.szscene'
+$sceneName=if($RedSun){'BMW Daylight.szscene'}else{'BMW 2002 - Palm Showcase.szscene'}
+$scene=Join-Path $project ('Assets/Scenes/'+$sceneName)
+if($RedSun -and $TotalFrames -eq 144){$TotalFrames=1200}
+if($RedSun -and $SequenceFrames -eq 8){$SequenceFrames=120}
 $report=Join-Path $root ('Reports/Temporal-Speckle/'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Force $report|Out-Null
 Add-Type -AssemblyName System.Drawing
@@ -77,14 +80,17 @@ public static class SzTemporalMetrics {
 function Capture([string]$name,[string]$mode,[bool]$freeze){
     $bmp=Join-Path $report "$name.bmp"
     $log=Join-Path $report "$name.log";$err=Join-Path $report "$name.stderr.log"
-    $frames=144
-    $args='--project "'+$project+'" --scene "'+$scene+'" --gpu-validation --no-vsync --msaa '+$Samples+' --atmosphere physical --tonemap agx --render-size 1920 1080 --frames '+$frames+' --capture-viewport --capture-sequence '+$SequenceFrames+' --capture "'+$bmp+'" '+$mode
+    $frames=$TotalFrames
+    $atmosphere=if($RedSun){'legacy'}else{'physical'}
+    $args='--project "'+$project+'" --scene "'+$scene+'" --gpu-validation --no-vsync --msaa '+$Samples+' --atmosphere '+$atmosphere+' --tonemap agx --render-size 1920 1080 --frames '+$frames+' --capture-viewport --capture-sequence '+$SequenceFrames+' --capture "'+$bmp+'" '+$mode
     if($freeze){$args+=' --freeze-render-time'}
+    if($RedSun){$args+=' --red-sun-test'}
     $p=Start-Process -FilePath $exe -WorkingDirectory $root -ArgumentList $args -RedirectStandardOutput $log -RedirectStandardError $err -Wait -PassThru
     $p.WaitForExit()
     $output=(Get-Content -LiteralPath $log -Raw)+"`n"+(Get-Content -LiteralPath $err -Raw)
     if($p.ExitCode -ne 0 -or !(Test-Path -LiteralPath $bmp) -or $output -match '(?im)\[ERROR\]|GPU device removed|\[DX12 validation\]\s+[1-9][0-9]*\s+errors?'){throw "$name failed; see $log and $err"}
     if($output -notmatch '\[DX12 validation\]\s+0\s+errors?' -or $output -notmatch "\[MSAA\] Requested ${Samples}x, active ${Samples}x"){throw "$name required sample count or validation summary missing"}
+    if($RedSun -and $output -notmatch 'Red sunlight diagnostic: RGB 1,0,0'){throw "$name red sunlight setup not confirmed"}
     if($mode -match '(^| )--taa( |$)' -and $output -notmatch '\[TAA\] Active:'){throw "$name TAA path not confirmed"}
     $files=@()
     for($i=$frames-$SequenceFrames+1;$i -lt $frames;$i++){
@@ -99,9 +105,9 @@ function Capture([string]$name,[string]$mode,[bool]$freeze){
 $results=@(
     (Capture 'static-no-gi-no-taa' '--ddgi-off --no-taa' $true)
     (Capture 'static-no-gi-taa' '--ddgi-off --taa' $true)
-    (Capture 'static-gi-no-taa' '--no-taa' $true)
-    (Capture 'static-gi-taa' '--taa' $true)
-    (Capture 'animated-gi-taa' '--taa' $false)
+    (Capture 'static-gi-no-taa' '--ddgi-on --no-taa' $true)
+    (Capture 'static-gi-taa' '--ddgi-on --taa' $true)
+    (Capture 'animated-gi-taa' '--ddgi-on --taa' $false)
 )
 $results|Export-Csv -NoTypeInformation -Encoding UTF8 (Join-Path $report 'Speckle-Metrics.csv')
 $results|Format-Table -AutoSize

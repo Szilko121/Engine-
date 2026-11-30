@@ -91,6 +91,8 @@ public:
         AtmosphereFrame& frame, glm::vec4 sunAndAltitude, glm::vec4 medium,float cloudCoverage=0.0f) const;
     static constexpr UINT kAtmosphereRootSlot=6;
     static constexpr UINT kSceneLightsRootSlot=7;
+    // Same b1 slots used by DrawSky and the surface pixel shaders.
+    void BindSun(ID3D12GraphicsCommandList* cmd,glm::vec4 towardSun,glm::vec4 color) const;
     void DrawSky(ID3D12GraphicsCommandList* cmd, const glm::mat4& inverseViewProjection,
                  glm::vec4 sunDirection, glm::vec4 sunColor, glm::vec4 observer, glm::vec4 renderOptions,
                  D3D12_GPU_VIRTUAL_ADDRESS materialTexels, glm::vec4 environmentSettings,
