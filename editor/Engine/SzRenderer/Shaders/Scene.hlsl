@@ -2,6 +2,7 @@
 #include "HillaireCommon.hlsli"
 
 #include "AtmosphereV2.hlsli"
+#include "DDGICommon.hlsli"
 
 // ============================ HANGOLHATÓ ÁLLANDÓK ============================
 // Fotóhoz igazításkor ezeket állítsd (a fotó és a render mért foltjai alapján).
@@ -1812,6 +1813,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         transmitted += Foliage.y * baseColor * packedPbr.r * oppositeSky;
     }
     if (!physicalAtmosphere && ((uint)MaterialFlags.x & 16u) != 0) diffuseFill = max(diffuseFill, baseColor * float3(.25,.27,.30));
+    if(SzDDGIOptions.x>0){
+        float3 diffuseBRDF=baseColor*(1-metallic)*(1-environmentFresnel);
+        float3 fallback=diffuseFill/max(diffuseBRDF,0.0001f);
+        diffuseFill=diffuseBRDF*SzDDGIDiffuse(input.WorldPos,faceNormal,v,fallback);
+    }
     float3 linearColor = direct + transmitted + packedPbr.r * diffuseFill
         + specularFill * FilamentSpecularAO(nDotV, packedPbr.r, roughness);
     if (coatStrength > 0.0f) {
@@ -1881,10 +1887,13 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     }
     SceneOutput output;
     if (RenderOptions.w <= 1.0f) clip(surfaceCoverage - 0.5f);
+    if(SzDDGIOptions.y>0)
+        linearColor=SzDDGIDebug(input.WorldPos,faceNormal,v,baseColor*(1-metallic)*(1-environmentFresnel));
     output.Color = float4(min(linearColor, 64000.0f), coverage * surfaceCoverage);
     float polish = saturate(Finish.y) * (1.0f - smoothstep(0.08f, 0.32f, Finish.z));
     float metalGloss = metallic * (1.0f-smoothstep(0.25f,0.65f,roughness));
     float reflectivity = max(max(polish,puddleReflection),metalGloss) * (1-localWeight);
+    if(SzDDGIOptions.y>0)reflectivity=0;
     float rayRoughness = puddleReflection > polish && puddleReflection > metalGloss ? 0.045f :
         polish >= metalGloss ? coatRoughness : roughness;
     uint packed = reflectivity > 0 ? ((uint)round(saturate(rayRoughness)*63) << 8u) |

@@ -10,6 +10,7 @@ namespace sz::editor {
 class SceneViewPanel; class ProjectPanel; class HierarchyPanel;
 
 struct EditorOptions {
+    DDGIPreviewSettings ddgi;
     bool openBMW = false, openGTADemo = false, openPalmShowcase = false, startPlaying = false;
     fs::path capturePath;
     fs::path startupScene;

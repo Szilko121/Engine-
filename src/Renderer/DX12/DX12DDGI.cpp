@@ -214,7 +214,7 @@ bool DX12DDGI::Update(ID3D12Device* d,ID3D12GraphicsCommandList* cmd,UINT frame,
     CheckSDK(rtxgi::d3d12::ClassifyDDGIVolumeProbes(cmd,1,&volume),"DDGI classification failed");
     v.volume.TransitionResources(cmd,rtxgi::d3d12::EDDGIExecutionStage::PRE_GATHER_PS);
     Barrier(cmd,v.constants.Get(),D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    v.gather=true;++v.updates;status="Active: 2048 probes / "+std::to_string(2048*rays)+" rays per update";return true;
+    v.gather=true;++v.updates;status="Active: 2048 probes / "+std::to_string(2048*rays)+" rays per update / "+std::to_string(v.volume.GetGPUMemoryUsedInBytes())+" SDK bytes";return true;
 }
 void DX12DDGI::Bind(ID3D12GraphicsCommandList* cmd,UINT view)const{
     auto it=impl->views.find(Impl::Key(view,NormalizeRays(settings.rays)));if(it==impl->views.end()||!it->second->gather)return;

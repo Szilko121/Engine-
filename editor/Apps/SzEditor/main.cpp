@@ -47,6 +47,16 @@ int main(int argc, char** argv) {
         else if (a == "--no-shadows") { o.shadows = false; o.shadowsExplicit = true; }
         else if (a == "--no-instancing") o.instancing=false;
         else if (a == "--motion-debug") o.motionDebug=true;
+        else if (a == "--ddgi-off"){o.ddgi.overrideCamera=true;o.ddgi.enabled=false;}
+        else if (a == "--ddgi-on"){o.ddgi.overrideCamera=true;o.ddgi.enabled=true;}
+        else if (a == "--ddgi-rays" && i+1<argc){
+            const int rays=std::atoi(argv[++i]);
+            if(rays!=64&&rays!=128&&rays!=256&&rays!=512){CoUninitialize();return 2;}
+            o.ddgi.overrideCamera=true;o.ddgi.rays=rays;
+        }
+        else if (a == "--ddgi-debug" && i+1<argc){
+            o.ddgi.debug=std::atoi(argv[++i]);if(o.ddgi.debug<0||o.ddgi.debug>4){CoUninitialize();return 2;}
+        }
         else if (a == "--gbuffer-debug" && i+1<argc){o.gBufferDebug=std::atoi(argv[++i]);if(o.gBufferDebug<2||o.gBufferDebug>8){CoUninitialize();return 2;}}
         else if (a == "--frames" && i + 1 < argc) o.maxFrames = std::atoi(argv[++i]);
         else if (a == "--sm" && i + 1 < argc) o.shaderModel = argv[++i];

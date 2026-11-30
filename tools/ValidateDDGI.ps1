@@ -1,0 +1,40 @@
+param([switch]$SkipBuild)
+$ErrorActionPreference='Stop'
+$root=Split-Path $PSScriptRoot
+Set-Location $root
+if(Get-Process -Name 'SzEngine Next' -ErrorAction SilentlyContinue){throw 'Save and close SzEngine Next first.'}
+if(!$SkipBuild){
+    foreach($config in 'Release','Debug'){
+        & cmake --build build/vs2022 --config $config --target SzEditorApp SzTests
+        if($LASTEXITCODE -ne 0){throw "$config build failed"}
+        & ctest --test-dir build/vs2022 -C $config --output-on-failure
+        if($LASTEXITCODE -ne 0){throw "$config tests failed"}
+    }
+}
+$exe=Join-Path $root 'build/vs2022/bin/Release/SzEngine Next.exe'
+$project=Join-Path $root 'Projects/My Project'
+$reports=Join-Path $root 'Reports/DDGI'
+New-Item -ItemType Directory -Force $reports | Out-Null
+function Capture([string]$scene,[string]$label,[string]$options,[int]$expectedRays){
+    $image=Join-Path $reports "$label.bmp"
+    $log=Join-Path $reports "$label.log"
+    $err=Join-Path $reports "$label.stderr.log"
+    Remove-Item -LiteralPath $image -ErrorAction SilentlyContinue
+    $args='--project "'+$project+'" --scene "'+$project+'/Assets/Scenes/'+$scene+'.szscene" --gpu-validation --msaa 1 --frames 12 --capture "'+$image+'" '+$options
+    $p=Start-Process -FilePath $exe -ArgumentList $args -WorkingDirectory $root -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -Wait
+    $p.WaitForExit()
+    if($p.ExitCode -ne 0){throw "$label failed: $($p.ExitCode). See $log and $err"}
+    if(!(Test-Path -LiteralPath $image) -or (Get-Item -LiteralPath $image).Length -le 54){throw "$label missing capture"}
+    $output=(Get-Content -LiteralPath $log -Raw)+"`n"+(Get-Content -LiteralPath $err -Raw)
+    if($output -notmatch '\[DX12 validation\]\s+0\s+errors?' -or $output -match '(?im)\[ERROR\]|\[DX12 validation\]\s+[1-9][0-9]*\s+errors?'){throw "$label GPU validation failed"}
+    if($expectedRays -gt 0 -and $output -notmatch ('\[RTXGI\] SDK volume ready: 16x8x16 probes, '+$expectedRays+' rays/probe')){throw "$label requested SDK volume did not initialize"}
+    if($expectedRays -eq 0 -and $output -match '\[RTXGI\] SDK volume ready'){throw "$label DDGI initialized despite disabled override"}
+    Write-Host "$label passed"
+}
+$bounce='RTXGI DDGI Color Bounce'
+Capture $bounce 'bounce-off' '--ddgi-off' 0
+foreach($rays in 64,128,256,512){Capture $bounce "bounce-$rays" "--ddgi-on --ddgi-rays $rays" $rays}
+foreach($mode in 1..4){Capture $bounce "debug-$mode" "--ddgi-on --ddgi-debug $mode" 128}
+Capture 'BMW 2002 - Palm Showcase' 'bmw-off' '--ddgi-off' 0
+Capture 'BMW 2002 - Palm Showcase' 'bmw-on' '--ddgi-on' 128
+Write-Host "DDGI captures completed. Inspect ON/OFF and debug images in $reports; zero DX12 errors alone does not establish image correctness."

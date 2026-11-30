@@ -7,3 +7,7 @@ The camera's serialized ddgiRays property defaults to 128; non-preset values are
 SDK variants are cached by ray count and view ID to avoid freeing in-flight resources when changing quality. Each initialized variant retains its volume until shutdown, increasing VRAM usage. 32 rays are omitted because relocation/classification reserve fixed rays. No adaptive update scheduler or multi-volume streaming is introduced.
 
 Validation: on Windows build Release and Debug, run SzTests and open RTXGI DDGI Color Bounce and BMW Palm Showcase. Test override off/on, each quality, repeated switching, resize, Play, GI on/off at identical camera, debug modes and reset. Capture with DX12 validation and compare completed DDGI pass GPU timings. No Windows/DXC/GPU execution performed by this source-editing session.
+
+## Automated capture gate
+
+Run `powershell -ExecutionPolicy Bypass -File tools/ValidateDDGI.ps1` after closing the editor. It builds Release and Debug, runs CTest, captures the bounce and BMW scenes with DDGI on/off, checks every ray preset and all debug modes, and checks DX12 validation plus requested SDK volume initialization. Images still require visual review. Use `--ddgi-off`, `--ddgi-on`, `--ddgi-rays 64|128|256|512`, `--ddgi-debug 0..4` for reproducible captures.
