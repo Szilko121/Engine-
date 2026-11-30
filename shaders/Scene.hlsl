@@ -1799,7 +1799,13 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     }
     if (Color.a < 1.0f && RenderOptions.w <= 1.0f) {
         // Ordered coverage for alpha-tested glass when MSAA is disabled.
+        // The mask is rotated by the temporal jitter phase: a screen-locked
+        // pattern cannot be averaged by the resolve pass, it only smears.
         uint2 pixel = uint2(input.Position.xy);
+        if (TemporalControls.y > 0.5f) {
+            const uint phase = (uint)TemporalControls.x;
+            pixel += uint2(phase & 3u, (phase >> 2u) & 3u);
+        }
         uint threshold = ((pixel.x & 1u) ^ (pixel.y & 1u)) * 8u + (pixel.y & 1u) * 4u
             + (((pixel.x >> 1) ^ (pixel.y >> 1)) & 1u) * 2u + ((pixel.y >> 1) & 1u);
         clip(coverage - (threshold + 0.5f) / 16.0f);

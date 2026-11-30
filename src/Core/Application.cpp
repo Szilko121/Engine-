@@ -22,6 +22,36 @@ namespace
 {
 constexpr UINT ConstantPageBytes = 512 * 1024;
 
+// Halton (2,3) sub-pixel offsets. Accumulating them over the history turns the
+// fixed sample grid into a progressive supersample; the sequence length keeps
+// the pattern short enough that stale samples never stay visible.
+constexpr std::uint32_t TemporalJitterSamples = 16;
+float RadicalInverse(std::uint32_t index, std::uint32_t base)
+{
+    float result = 0.0f, fraction = 1.0f;
+    while (index) {
+        fraction /= static_cast<float>(base);
+        result += fraction * static_cast<float>(index % base);
+        index /= base;
+    }
+    return result;
+}
+glm::vec2 TemporalJitter(std::uint64_t frame)
+{
+    const auto index = static_cast<std::uint32_t>(frame % TemporalJitterSamples) + 1u;
+    return {RadicalInverse(index, 2u) - 0.5f, RadicalInverse(index, 3u) - 0.5f};
+}
+// Shifts the clip-space position by a constant NDC offset (jitter * 2 / pixels):
+// adding the offset to rows 0 and 1, scaled by row 3, offsets x/w and y/w.
+glm::mat4 JitterProjection(glm::mat4 projection, const glm::vec2& offsetNdc)
+{
+    for (int column = 0; column < 4; ++column) {
+        projection[column][0] += offsetNdc.x * projection[column][3];
+        projection[column][1] += offsetNdc.y * projection[column][3];
+    }
+    return projection;
+}
+
 struct RenderBounds {
     glm::vec3 min{1e30f}, max{-1e30f};
     bool alwaysVisible = false;
@@ -99,6 +129,19 @@ void Application::Init(ID3D12Device* editorDevice)
         throw std::runtime_error("Pipeline failed");
     if (!m_Shadows.Create(m_DX12->GetDevice()))
         throw std::runtime_error("Shadows failed");
+
+    // Validation hooks. SZENGINE_MSAA=<n> forces the scene sample count and
+    // SZENGINE_TAA=0 disables temporal accumulation, so captures can be compared
+    // against the previous anti-aliasing path without a rebuild.
+    const auto readEnv = [](const wchar_t* name) -> UINT {
+        wchar_t buffer[16]{};
+        if (!GetEnvironmentVariableW(name, buffer, 16)) return UINT_MAX;
+        return static_cast<UINT>(std::wcstoul(buffer, nullptr, 10));
+    };
+    const UINT forcedSamples = readEnv(L"SZENGINE_MSAA");
+    if (forcedSamples != UINT_MAX) SetEditorSampleCount(forcedSamples);
+    const UINT forcedTAA = readEnv(L"SZENGINE_TAA");
+    if (forcedTAA != UINT_MAX) SetTAAEnabled(forcedTAA != 0);
 
     m_CubeMesh = CreateCubeMeshDX12(m_DX12->GetDevice(), nullptr);
     m_SphereMesh = CreateSphereMeshDX12(m_DX12->GetDevice());
@@ -417,6 +460,8 @@ void Application::Shutdown()
     m_ParticleRenderer.Shutdown();
     m_CityRenderer.Shutdown();
     m_SSAORenderer.Shutdown();
+    for (auto& view : m_TAAViews) view.second.Shutdown();
+    m_TAAViews.clear();
     if (m_DX12) { m_DX12->Shutdown(); m_DX12.reset(); }
     m_Window.reset();
 }
@@ -1131,7 +1176,16 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         }
     }
     const auto cameraPosition = m_Camera.GetPosition();
-    const auto cameraForward = m_Camera.GetForward();
+    auto cameraForward = m_Camera.GetForward();
+    // Validation-only: SZENGINE_CAPTURE_ORBIT=<deg/frame> yaws the camera in
+    // place so capture runs exercise real motion vectors (ghosting test).
+    auto cameraViewMatrix = m_Camera.GetViewMatrix();
+    if (m_CaptureOrbitStep != 0.0f && viewId == 0) {
+        m_CaptureOrbitYaw += m_CaptureOrbitStep;
+        const auto yaw = glm::rotate(glm::mat4(1.0f), m_CaptureOrbitYaw, glm::vec3(0.0f, 1.0f, 0.0f));
+        cameraViewMatrix = cameraViewMatrix * yaw;
+        cameraForward = glm::vec3(yaw * glm::vec4(cameraForward, 0.0f));
+    }
     const float cascadeFar[] = {14.0f, 42.0f, 125.0f};
     std::array<glm::mat4, DX12Shadows::CascadeCount> lightVP;
     // Camera-centred spherical splits keep shadow resolution and projection fixed during a pan.
@@ -1378,9 +1432,18 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     cmd->RSSetViewports(1, &viewport);
     cmd->RSSetScissorRects(1, &m_SceneRect);
     m_DX12->BindSceneSkyTarget();
-    const auto cameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * m_Camera.GetViewMatrix();
-    const auto viewProj = glm::transpose(cameraClip);
     auto& history=m_viewHistory[viewId];
+    glm::vec2 jitterPixels{0.0f}, previousJitterPixels{0.0f};
+    if (m_TAAEnabled) {
+        jitterPixels = TemporalJitter(history.jitterIndex);
+        previousJitterPixels = history.jitterIndex ? TemporalJitter(history.jitterIndex - 1u) : jitterPixels;
+        ++history.jitterIndex;
+    }
+    auto cameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * cameraViewMatrix;
+    if (m_TAAEnabled)
+        cameraClip = JitterProjection(cameraClip,
+            {2.0f * jitterPixels.x / width, 2.0f * jitterPixels.y / height});
+    const auto viewProj = glm::transpose(cameraClip);
     const auto historyTime=std::chrono::steady_clock::now();
     const Temporal::ViewStamp historyStamp{{m_SceneRect.left,m_SceneRect.top,m_SceneRect.right,m_SceneRect.bottom},
         m_Camera.GetFov(),m_Camera.IsOrthographic()};
@@ -1536,7 +1599,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             cameraView, glm::vec4(entity.Roughness, entity.Metallic, atmosphereAltitude, skyStyle),
             glm::vec4(entity.Asphalt ? 1.0f : 0.0f, entity.Wetness, entity.TextureScale, 0.0f),
             {}, {1.0f, 1.0f, 0.0f, 0.0f}, {}, renderOptions, lampLeft, lampRight, lampDirection,
-            glm::vec4(cameraPosition, m_ShadowsEnabled ? 1.0f : 0.0f), glm::vec4(cameraForward, environment), reflectionCarInverse, {m_MaterialDetailOffset,traceAddress ? 1u : 0u,pointCount,m_Scene.HasDaylightLook() ? 1u : 0u}
+            glm::vec4(cameraPosition, m_ShadowsEnabled ? 1.0f : 0.0f), glm::vec4(cameraForward, environment), reflectionCarInverse, {m_MaterialDetailOffset,traceAddress ? 1u : 0u,pointCount,m_Scene.HasDaylightLook() ? 1u : 0u},
+            {static_cast<float>(history.jitterIndex % TemporalJitterSamples), m_TAAEnabled ? 1.0f : 0.0f, 0.0f, 0.0f}
         };
 
         if(entity.RenderId){
@@ -1727,6 +1791,23 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     endGpu(auxiliaryTiming);
     const auto postTiming=beginGpu("Resolve and display");
     m_DX12->ResolveSceneColor();
+    // Temporal accumulation runs on the resolved colour plus the motion vectors
+    // written by the surface pass. Its result replaces the scene colour so the
+    // tone mapper keeps a single, aliasing-free input.
+    if (m_TAAEnabled) {
+        if (auto* sceneOutput = m_DX12->GetSceneColorOutput()) {
+            const auto desc = sceneOutput->GetDesc();
+            auto& taa = m_TAAViews[viewId];
+            if (taa.Init(m_DX12->GetDevice(), static_cast<UINT>(desc.Width), static_cast<UINT>(desc.Height))) {
+                taa.Render(cmd, m_DX12->GetSceneColorSrvHeap(), sceneOutput,
+                    {static_cast<float>(m_SceneRect.left), static_cast<float>(m_SceneRect.top)},
+                    {width, height}, jitterPixels, previousJitterPixels, !historyValid);
+                m_DX12->CopyIntoSceneOutput(taa.Output());
+            }
+        }
+        cmd->RSSetViewports(1, &viewport);
+        cmd->RSSetScissorRects(1, &m_SceneRect);
+    }
     m_DX12->BindMainRenderTarget();
     m_Pipeline.DrawToneMap(cmd, m_DX12->GetDevice(), m_DX12->GetSceneColorSrvHeap(), viewProj,
         {viewport.TopLeftX, viewport.TopLeftY, width, height},
@@ -1737,7 +1818,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         historyValid ? history.previous : viewProj,
         {m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_GBufferDebug>=2 ? -float(m_GBufferDebug) : (m_MotionDebug ? -1.0f : (m_MotionBlur ? 0.5f : 0.0f)),
             m_EditorGrid.w > 0.5f ? m_EditorGrid.z : 0.0f});
-    history={viewProj,cameraPosition,cameraForward,historyTime,historyStamp,true,std::move(nextObjects)};
+    history={viewProj,cameraPosition,cameraForward,historyTime,historyStamp,true,history.jitterIndex,std::move(nextObjects)};
     m_DX12->EndSceneComposite();
     endGpu(postTiming);
 }
@@ -2285,6 +2366,11 @@ void Application::DrawUI(float deltaTime)
                             m_Pipeline = std::move(replacement);
                         }
                     }
+                }
+                ImGui::Separator();
+                if (ImGui::Checkbox("Temporal accumulation (TAA)", &m_TAAEnabled)) {
+                    m_viewHistory.clear();
+                    for (auto& view : m_TAAViews) view.second.RequestReset();
                 }
                 ImGui::EndMenu();
             }
@@ -3231,13 +3317,34 @@ void Application::Run(const std::filesystem::path& capturePath)
 {
     using clock=std::chrono::high_resolution_clock;
     const bool referenceCapture = m_Scene.HasDaylightLook() && !capturePath.empty();
-    if (referenceCapture)
-        glfwSetWindowSize(m_Window->GetNativeHandle(), 1280, 720);
+    if (referenceCapture) {
+        // Fixed 1280x720 keeps reference captures comparable across runs;
+        // SZENGINE_CAPTURE_SIZE=2560x1440 renders a supersampled image instead.
+        int captureWidth = 1280, captureHeight = 720;
+        wchar_t sizeBuffer[32]{};
+        if (GetEnvironmentVariableW(L"SZENGINE_CAPTURE_SIZE", sizeBuffer, 32) > 0) {
+            wchar_t* separator = std::wcschr(sizeBuffer, L'x');
+            if (separator) {
+                *separator = L'\0';
+                const auto parsedWidth = std::wcstoul(sizeBuffer, nullptr, 10);
+                const auto parsedHeight = std::wcstoul(separator + 1, nullptr, 10);
+                if (parsedWidth && parsedHeight) {
+                    captureWidth = static_cast<int>(parsedWidth);
+                    captureHeight = static_cast<int>(parsedHeight);
+                }
+            }
+        }
+        glfwSetWindowSize(m_Window->GetNativeHandle(), captureWidth, captureHeight);
+        wchar_t orbitBuffer[16]{};
+        if (GetEnvironmentVariableW(L"SZENGINE_CAPTURE_ORBIT", orbitBuffer, 16) > 0)
+            m_CaptureOrbitStep = glm::radians(static_cast<float>(std::wcstod(orbitBuffer, nullptr)));
+    }
     auto last=clock::now();
     auto benchmarkStart = last;
     auto fpsStart = last;
     unsigned presentedFrames = 0;
     unsigned frames = 0;
+    unsigned captureFrames = 0;
     unsigned gpuSamples = 0;
     double gpuMilliseconds = 0.0;
     while(m_Running && !m_Window->ShouldClose()){
@@ -3286,11 +3393,15 @@ void Application::Run(const std::filesystem::path& capturePath)
         }
         auto* cmd=m_DX12->GetCommandList();
         DrawScene(cmd);
-        if (!capturePath.empty() && m_SceneRect.right > m_SceneRect.left && m_SceneRect.bottom > m_SceneRect.top) {
+        if (!capturePath.empty() && captureFrames >= m_CaptureFrame &&
+            m_SceneRect.right > m_SceneRect.left && m_SceneRect.bottom > m_SceneRect.top) {
             m_DX12->CaptureFrame(m_SceneRect, capturePath);
             return;
         }
-        if (!m_Benchmark) {
+        ++captureFrames;
+        if (!m_Benchmark && capturePath.empty()) {
+            // A capture run never records a capture frame with the UI on top, so
+            // the intermediate frames must not submit an ImGui frame either.
             m_DX12->BindMainRenderTarget();
             m_ImGui->Render(cmd);
         }

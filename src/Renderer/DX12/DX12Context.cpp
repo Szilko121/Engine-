@@ -642,6 +642,31 @@ void DX12Context::ResolveSceneColor()
     }
 }
 
+void DX12Context::CopyIntoSceneOutput(ID3D12Resource* source)
+{
+    auto* output = GetSceneColorOutput();
+    if (!source || !output || source == output) return;
+    const auto sourceDesc = source->GetDesc();
+    const auto outputDesc = output->GetDesc();
+    if (sourceDesc.Width != outputDesc.Width || sourceDesc.Height != outputDesc.Height ||
+        sourceDesc.Format != outputDesc.Format) return;
+
+    // ResolveSceneColor leaves the scene colour in PIXEL_SHADER_RESOURCE, which is
+    // also the state the tone mapper and the next resolve expect.
+    D3D12_RESOURCE_BARRIER barriers[2]{};
+    barriers[0].Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+    barriers[0].Transition = {source, D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,
+        D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COPY_SOURCE};
+    barriers[1].Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+    barriers[1].Transition = {output, D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,
+        D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_DEST};
+    m_CommandList->ResourceBarrier(2, barriers);
+    m_CommandList->CopyResource(output, source);
+    std::swap(barriers[0].Transition.StateBefore, barriers[0].Transition.StateAfter);
+    std::swap(barriers[1].Transition.StateBefore, barriers[1].Transition.StateAfter);
+    m_CommandList->ResourceBarrier(2, barriers);
+}
+
 void DX12Context::EndSceneComposite()
 {
     D3D12_RESOURCE_BARRIER barrier{};

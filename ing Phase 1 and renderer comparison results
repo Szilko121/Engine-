@@ -1,0 +1,82 @@
+ CMakeLists.txt                                     |   2 [32m+[m
+ Documentation/Temporal_Antialiasing_Phase1.md      |  73 [32m+++++[m
+ .../20261130-151425/Before-After-RTXGI.png         | Bin [31m0[m -> [32m3603160[m bytes
+ .../20261130-151425/Before-After.png               | Bin [31m0[m -> [32m3920248[m bytes
+ .../20261130-151425/Temporal-Stability.csv         |   5 [32m+[m
+ .../20261130-151425/after-frame-53.bmp             | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-frame-54.bmp             | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-frame-55.bmp             | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-frame-56.bmp             | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-frame-57.bmp             | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-frame-58.bmp             | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-frame-59.bmp             | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-gi-frame-113.bmp         | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-gi-frame-114.bmp         | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-gi-frame-115.bmp         | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-gi-frame-116.bmp         | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-gi-frame-117.bmp         | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-gi-frame-118.bmp         | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-gi-frame-119.bmp         | Bin [31m0[m -> [32m8294454[m bytes
+ .../BMW-Comparison/20261130-151425/after-gi.bmp    | Bin [31m0[m -> [32m8294454[m bytes
+ .../BMW-Comparison/20261130-151425/after-gi.log    | 120 [32m++++++++[m
+ .../20261130-151425/after-gi.stderr.log            |   0
+ .../20261130-151425/after-repeat.bmp               | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/after-repeat.log               | 102 [32m+++++++[m
+ .../20261130-151425/after-repeat.stderr.log        |   0
+ Reports/BMW-Comparison/20261130-151425/after.bmp   | Bin [31m0[m -> [32m8294454[m bytes
+ Reports/BMW-Comparison/20261130-151425/after.log   | 109 [32m+++++++[m
+ .../20261130-151425/after.stderr.log               |   0
+ .../20261130-151425/before-frame-53.bmp            | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-frame-54.bmp            | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-frame-55.bmp            | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-frame-56.bmp            | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-frame-57.bmp            | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-frame-58.bmp            | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-frame-59.bmp            | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-gi-frame-113.bmp        | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-gi-frame-114.bmp        | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-gi-frame-115.bmp        | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-gi-frame-116.bmp        | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-gi-frame-117.bmp        | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-gi-frame-118.bmp        | Bin [31m0[m -> [32m8294454[m bytes
+ .../20261130-151425/before-gi-frame-119.bmp        | Bin [31m0[m -> [32m8294454[m bytes
+ .../BMW-Comparison/20261130-151425/before-gi.bmp   | Bin [31m0[m -> [32m8294454[m bytes
+ .../BMW-Comparison/20261130-151425/before-gi.log   | 120 [32m++++++++[m
+ .../20261130-151425/before-gi.stderr.log           |   0
+ Reports/BMW-Comparison/20261130-151425/before.bmp  | Bin [31m0[m -> [32m8294454[m bytes
+ Reports/BMW-Comparison/20261130-151425/before.log  | 109 [32m+++++++[m
+ .../20261130-151425/before.stderr.log              |   0
+ .../BMW-Comparison/20261130-151425/comparison.json |   9 [32m+[m
+ Reports/DDGI/bmw-off-1x-12.bmp                     | Bin [31m0[m -> [32m7749174[m bytes
+ Reports/DDGI/bmw-off-1x-12.log                     |  87 [32m++++++[m
+ Reports/DDGI/bmw-off-1x-12.stderr.log              |   0
+ Reports/DDGI/bmw-off-1x-60.bmp                     | Bin [31m0[m -> [32m7749174[m bytes
+ Reports/DDGI/bmw-off-1x-60.log                     | 102 [32m+++++++[m
+ Reports/DDGI/bmw-off-1x-60.stderr.log              |   0
+ Reports/DDGI/bmw-off-4x-12.bmp                     | Bin [31m0[m -> [32m7749174[m bytes
+ Reports/DDGI/bmw-off-4x-12.log                     |  85 [32m++++++[m
+ Reports/DDGI/bmw-off-4x-12.stderr.log              |   0
+ Reports/DDGI/bmw-off-4x-60.bmp                     | Bin [31m0[m -> [32m7749174[m bytes
+ Reports/DDGI/bmw-off-4x-60.log                     |  85 [32m++++++[m
+ Reports/DDGI/bmw-off-4x-60.stderr.log              |   0
+ Reports/DDGI/bmw-on-1x-12.bmp                      | Bin [31m0[m -> [32m7749174[m bytes
+ Reports/DDGI/bmw-on-1x-12.log                      | 111 [32m++++++++[m
+ Reports/DDGI/bmw-on-1x-12.stderr.log               |   0
+ Reports/DDGI/bmw-on-1x-60.bmp                      | Bin [31m0[m -> [32m7749174[m bytes
+ Reports/DDGI/bmw-on-1x-60.log                      | 113 [32m++++++++[m
+ Reports/DDGI/bmw-on-1x-60.stderr.log               |   0
+ Reports/DDGI/bmw-on-4x-12.bmp                      | Bin [31m0[m -> [32m7749174[m bytes
+ Reports/DDGI/bmw-on-4x-12.log                      |  96 [32m+++++++[m
+ Reports/DDGI/bmw-on-4x-12.stderr.log               |   0
+ Reports/DDGI/bmw-on-4x-60.bmp                      | Bin [31m0[m -> [32m7749174[m bytes
+ Reports/DDGI/bmw-on-4x-60.log                      |  96 [32m+++++++[m
+ Reports/DDGI/bmw-on-4x-60.stderr.log               |   0
+ shaders/TAA.hlsl                                   | 148 [32m++++++++++[m
+ src/Core/Application.cpp                           |  97 [32m++++++[m[31m-[m
+ src/Core/Application.hpp                           |  22 [32m++[m
+ src/Renderer/DX12/DX12Context.cpp                  |  25 [32m++[m
+ src/Renderer/DX12/DX12Context.hpp                  |   8 [32m+[m
+ src/Renderer/DX12/TAARenderer.cpp                  | 317 [32m+++++++++++++++++++++[m
+ src/Renderer/DX12/TAARenderer.hpp                  |  89 [32m++++++[m
+ src/main.cpp                                       |   8 [32m+[m
+ 81 files changed, 2133 insertions(+), 5 deletions(-)

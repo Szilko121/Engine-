@@ -22,6 +22,7 @@
 #include "Renderer/DX12/ParticleRenderer.hpp"
 #include "Renderer/DX12/CityRenderer.hpp"
 #include "Renderer/DX12/SSAORenderer.hpp"
+#include "Renderer/DX12/TAARenderer.hpp"
 #include "Renderer/DX12/HillaireAtmosphere.hpp"
 
 #include <memory>
@@ -149,6 +150,9 @@ public:
         glm::vec3 forward, float fov, bool orthographic, glm::vec4 editorGrid = glm::vec4(0.0f), UINT viewId = 0);
     void ResizeEditorView(UINT width, UINT height);
     void Run(const std::filesystem::path& capturePath = {});
+    // Frame index the capture path grabs. Non-zero values accumulate temporal
+    // history first, which is how temporal stability is validated.
+    void SetCaptureFrame(UINT frame) { m_CaptureFrame = frame; }
     void StartPlay();
     void OpenNativeTimeOfDay();
     void OpenBMWSunset();
@@ -188,6 +192,17 @@ public:
     bool IsParticlesEnabled() const { return m_ParticlesEnabled; }
     void SetSSAOEnabled(bool e) { m_SSAOEnabled = e; }
     bool IsSSAOEnabled() const { return m_SSAOEnabled; }
+    // Temporal accumulation: sub-pixel projection jitter plus history resolve.
+    // Required for stochastic shadows/GI, also removes geometric aliasing.
+    void SetTAAEnabled(bool e) {
+        if (m_TAAEnabled == e) return;
+        m_TAAEnabled = e;
+        m_viewHistory.clear();
+        // History targets stay allocated: releasing them here could free memory
+        // a frame in flight still samples. The next frames overwrite them.
+        for (auto& view : m_TAAViews) view.second.RequestReset();
+    }
+    bool IsTAAEnabled() const { return m_TAAEnabled; }
     void SetHeadlightsEnabled(bool e) { m_Headlights = e; }
     bool IsHeadlightsEnabled() const { return m_Headlights; }
 
@@ -241,6 +256,7 @@ private:
         std::chrono::steady_clock::time_point time{};
         Temporal::ViewStamp stamp{};
         bool valid=false;
+        std::uint64_t jitterIndex=0;
         std::unordered_map<std::uint64_t,MotionObject> objects;
     };
     std::map<UINT,ViewHistory> m_viewHistory;
@@ -324,6 +340,10 @@ private:
     int m_SelectedCarPart = -1;
     int  m_SelectedEntity = -1;
     bool m_Running = true;
+    UINT m_CaptureFrame = 0;
+    // Camera yaw per frame for capture-based ghosting tests (degrees, 0 = off).
+    float m_CaptureOrbitStep = 0.0f;
+    float m_CaptureOrbitYaw = 0.0f;
     bool m_ShowDemoWindow = false;
     bool m_PlayMode = false;
     bool m_Benchmark = false;
@@ -336,11 +356,15 @@ private:
     ParticleRenderer    m_ParticleRenderer;
     CityRenderer        m_CityRenderer;
     SSAORenderer        m_SSAORenderer;
+    // One accumulated history per view: the main camera and every editor
+    // preview must never share descriptors or resolved colour.
+    std::map<UINT, TAARenderer> m_TAAViews;
 
     // Hillaire atmospheric scattering (F0)
     std::unique_ptr<HillaireAtmosphere> m_Hillaire;
 
     // Bekapcsolt funkciók
+    bool m_TAAEnabled       = true;
     bool m_OceanEnabled     = true;
     bool m_TerrainEnabled   = true;
     bool m_VegetationEnabled= true;

@@ -1,10 +1,43 @@
 {
   "format": "szscene",
   "version": 1,
-  "name": "Physical Lighting Test",
+  "name": "AgricultureTerrainDemo",
   "objects": [
     {
       "id": 1,
+      "name": "Field",
+      "active": true,
+      "tag": "Untagged",
+      "layer": 0,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [-38.4, 0, -128],
+            "rotation": [0, 0, 0],
+            "scale": [1, 1, 1]
+          }
+        },
+        {
+          "type": "Agricultural Terrain",
+          "enabled": true,
+          "props": {
+            "moisture": 0.32,
+            "density": 0.92,
+            "minHeight": 0.045,
+            "maxHeight": 0.16,
+            "strawAmount": 0.66,
+            "clodDensity": 0.86,
+            "highResolutionTextures": false,
+            "referencePass": true,
+            "depth": 0.28
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
       "name": "Sun",
       "active": true,
       "tag": "Untagged",
@@ -14,8 +47,8 @@
           "type": "Transform",
           "enabled": true,
           "props": {
-            "position": [0, 8, 0],
-            "rotation": [35, 210, 0],
+            "position": [0, 0, 0],
+            "rotation": [39, 243, 0],
             "scale": [1, 1, 1]
           }
         },
@@ -24,11 +57,11 @@
           "enabled": true,
           "props": {
             "type": "Directional",
-            "physicalUnits": true,
+            "physicalUnits": false,
             "kelvin": 6500,
             "innerSpotAngle": 20,
-            "color": [1, 1, 1, 1],
-            "intensity": 50000,
+            "color": [1, 0.96, 0.9, 1],
+            "intensity": 4.6,
             "sourceAngleDegrees": 0.5357,
             "range": 10,
             "spotAngle": 30
@@ -37,55 +70,8 @@
       ]
     },
     {
-      "id": 2,
-      "name": "Physical surface 0",
-      "active": true,
-      "tag": "Untagged",
-      "layer": 0,
-      "components": [
-        {
-          "type": "Transform",
-          "enabled": true,
-          "props": {
-            "position": [-4, 1, 0],
-            "rotation": [0, 0, 0],
-            "scale": [0.8, 0.8, 0.8]
-          }
-        },
-        {
-          "type": "MeshFilter",
-          "enabled": true,
-          "props": {
-            "meshAsset": "",
-            "mesh": "Sphere"
-          }
-        },
-        {
-          "type": "MeshRenderer",
-          "enabled": true,
-          "props": {
-            "materialAsset": "Assets/Materials/Filament Laboratory/Plastic.mat",
-            "baseColor": [1, 1, 1, 1]
-          }
-        },
-        {
-          "type": "NativeSurface",
-          "enabled": true,
-          "props": {
-            "mesh": "Standard",
-            "roughness": 0.5,
-            "metallic": 0,
-            "asphalt": false,
-            "wetness": 0,
-            "textureScale": 1,
-            "carPart": "All"
-          }
-        }
-      ]
-    },
-    {
       "id": 3,
-      "name": "Physical surface 1",
+      "name": "Walk-behind test plow",
       "active": true,
       "tag": "Untagged",
       "layer": 0,
@@ -94,168 +80,8 @@
           "type": "Transform",
           "enabled": true,
           "props": {
-            "position": [0, 1, 0],
-            "rotation": [0, 0, 0],
-            "scale": [0.8, 0.8, 0.8]
-          }
-        },
-        {
-          "type": "MeshFilter",
-          "enabled": true,
-          "props": {
-            "meshAsset": "",
-            "mesh": "Sphere"
-          }
-        },
-        {
-          "type": "MeshRenderer",
-          "enabled": true,
-          "props": {
-            "materialAsset": "Assets/Materials/Filament Laboratory/Plastic.mat",
-            "baseColor": [1, 1, 1, 1]
-          }
-        },
-        {
-          "type": "NativeSurface",
-          "enabled": true,
-          "props": {
-            "mesh": "Standard",
-            "roughness": 0.5,
-            "metallic": 0,
-            "asphalt": false,
-            "wetness": 0,
-            "textureScale": 1,
-            "carPart": "All"
-          }
-        }
-      ]
-    },
-    {
-      "id": 4,
-      "name": "Physical surface 2",
-      "active": true,
-      "tag": "Untagged",
-      "layer": 0,
-      "components": [
-        {
-          "type": "Transform",
-          "enabled": true,
-          "props": {
-            "position": [4, 1, 0],
-            "rotation": [0, 0, 0],
-            "scale": [0.8, 0.8, 0.8]
-          }
-        },
-        {
-          "type": "MeshFilter",
-          "enabled": true,
-          "props": {
-            "meshAsset": "",
-            "mesh": "Sphere"
-          }
-        },
-        {
-          "type": "MeshRenderer",
-          "enabled": true,
-          "props": {
-            "materialAsset": "Assets/Materials/Filament Laboratory/Plastic.mat",
-            "baseColor": [1, 1, 1, 1]
-          }
-        },
-        {
-          "type": "NativeSurface",
-          "enabled": true,
-          "props": {
-            "mesh": "Standard",
-            "roughness": 0.5,
-            "metallic": 0,
-            "asphalt": false,
-            "wetness": 0,
-            "textureScale": 1,
-            "carPart": "All"
-          }
-        }
-      ]
-    },
-    {
-      "id": 8,
-      "name": "Point 1000 lm",
-      "active": true,
-      "tag": "Untagged",
-      "layer": 0,
-      "components": [
-        {
-          "type": "Transform",
-          "enabled": true,
-          "props": {
-            "position": [-4, 3, -2],
-            "rotation": [35, 0, 0],
-            "scale": [1, 1, 1]
-          }
-        },
-        {
-          "type": "Light",
-          "enabled": true,
-          "props": {
-            "type": "Point",
-            "physicalUnits": true,
-            "kelvin": 3000,
-            "innerSpotAngle": 20,
-            "color": [1, 1, 1, 1],
-            "intensity": 1000,
-            "sourceAngleDegrees": 0.5357,
-            "range": 15,
-            "spotAngle": 30
-          }
-        }
-      ]
-    },
-    {
-      "id": 9,
-      "name": "Spot 2000 lm",
-      "active": true,
-      "tag": "Untagged",
-      "layer": 0,
-      "components": [
-        {
-          "type": "Transform",
-          "enabled": true,
-          "props": {
-            "position": [4, 4, -2],
-            "rotation": [50, 180, 0],
-            "scale": [1, 1, 1]
-          }
-        },
-        {
-          "type": "Light",
-          "enabled": true,
-          "props": {
-            "type": "Spot",
-            "physicalUnits": true,
-            "kelvin": 6500,
-            "innerSpotAngle": 20,
-            "color": [1, 1, 1, 1],
-            "intensity": 2000,
-            "sourceAngleDegrees": 0.5357,
-            "range": 15,
-            "spotAngle": 40
-          }
-        }
-      ]
-    },
-    {
-      "id": 10,
-      "name": "Physical Camera",
-      "active": true,
-      "tag": "Untagged",
-      "layer": 0,
-      "components": [
-        {
-          "type": "Transform",
-          "enabled": true,
-          "props": {
-            "position": [0, 3, -12],
-            "rotation": [5, 0, 0],
+            "position": [11.3, 0.23, -6.6],
+            "rotation": [9, 12, 0],
             "scale": [1, 1, 1]
           }
         },
@@ -263,10 +89,11 @@
           "type": "Camera",
           "enabled": true,
           "props": {
-            "physicalExposure": true,
+            "physicalExposure": false,
             "environmentIntensity": 1,
             "environmentRotation": 0,
             "ddgiEnabled": true,
+            "ddgiRays": 128,
             "ddgiSpacing": 2,
             "ddgiIntensity": 1,
             "ddgiHysteresis": 0.95,
@@ -282,6 +109,31 @@
             "farClip": 1000,
             "orthographic": false,
             "orthoSize": 5
+          }
+        },
+        {
+          "type": "CharacterController",
+          "enabled": true,
+          "props": {
+            "walk": 5,
+            "sprint": 7.5,
+            "groundAccel": 20,
+            "airAccel": 7,
+            "gravity": 9.81,
+            "jumpSpeed": 5,
+            "eye": 1.19,
+            "height": 1.8,
+            "radius": 0.3,
+            "look": 0.16
+          }
+        },
+        {
+          "type": "AgriculturalPlowComponent",
+          "enabled": true,
+          "props": {
+            "depth": 0.25,
+            "width": 0.72,
+            "lowered": true
           }
         }
       ]

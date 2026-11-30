@@ -62,6 +62,14 @@ public:
     void BindSceneSkyTarget();
     void BindSceneRenderTargets(bool motion=false);
     void ResolveSceneColor();
+    // Resource the tone mapper samples after the resolve (resolved MSAA target or
+    // the single sample colour target).
+    ID3D12Resource* GetSceneColorOutput() const {
+        return m_ResolvedSceneColor ? m_ResolvedSceneColor.Get() : m_SceneColor.Get();
+    }
+    // Replaces the scene colour with a post-processed image (e.g. TAA history).
+    // Source must be a render target of the same size and format.
+    void CopyIntoSceneOutput(ID3D12Resource* source);
     void EndSceneComposite();
     bool EnableGpuTiming();
     double GetGpuMilliseconds() const { return m_GpuMilliseconds; }

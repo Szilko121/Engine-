@@ -64,6 +64,8 @@ set(ENGINE_SOURCES
     src/Renderer/DX12/CityRenderer.cpp
     # HBAO+ stílusú Screen Space Ambient Occlusion
     src/Renderer/DX12/SSAORenderer.cpp
+    # Temporal anti-aliasing accumulate pass
+    src/Renderer/DX12/TAARenderer.cpp
 )
 
 if(SZ_EMBED_RENDERER)

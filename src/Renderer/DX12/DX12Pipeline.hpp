@@ -48,6 +48,9 @@ struct FrameCB
     glm::mat4 PreviousClip{0};
     // Per-draw GI controls, always initialized. x=intensity, y=explicit debug mode, z=active.
     glm::vec4 DDGIControls{0.0f};
+    // x = temporal jitter phase (0..15), y = temporal accumulation enabled.
+    // Used to rotate ordered alpha-test masks so the resolve pass can converge.
+    glm::vec4 TemporalControls{0.0f};
 };
 
 // 64-byte raw light record; shader reads four float4 values at t11.

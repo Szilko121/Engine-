@@ -75,6 +75,14 @@ int wmain(int argc, wchar_t** argv)
             MyEngine::RunLumenClearProbe(argv[2]);
         if ((mode == L"--bmw-sunset" || mode == L"--bmw-daylight" || mode == L"--bmw-saved" ||
              mode == L"--bmw-daylight-saved" || mode == L"--native-time-of-day") &&
+            argc == 6 && std::wstring_view(argv[2]) == L"--capture" &&
+            std::wstring_view(argv[4]) == L"--frames") {
+            app.SetCaptureFrame(static_cast<UINT>(std::stoul(argv[5])));
+            app.Run(argv[3]);
+            return EXIT_SUCCESS;
+        }
+        if ((mode == L"--bmw-sunset" || mode == L"--bmw-daylight" || mode == L"--bmw-saved" ||
+             mode == L"--bmw-daylight-saved" || mode == L"--native-time-of-day") &&
             argc == 4 && std::wstring_view(argv[2]) == L"--capture")
             app.Run(argv[3]);
         else
