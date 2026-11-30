@@ -817,6 +817,7 @@ void EditorApp::MainMenu() {
             if(ImGui::Combo("Debug view",&gi.debug,"Lit\0GI only\0Irradiance\0Probe distance\0Probe proximity / state\0")){
                 c.nativeMotionDebug=false;c.nativeGBufferDebug=0;
             }
+            if(gi.debug!=0 && ImGui::Button("Return to Lit"))gi.debug=0;
             if(ImGui::Button("Reset GI history"))m_renderer->ResetDDGI();
             if(ImGui::Button("Reset preview settings")){gi=DDGIPreviewSettings{};m_renderer->ResetDDGI();}
             ImGui::EndMenu();

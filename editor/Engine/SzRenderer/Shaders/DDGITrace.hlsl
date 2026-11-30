@@ -103,6 +103,8 @@ void TraceDDGI(uint3 tid:SV_DispatchThreadID)
     float weight=DDGIGetVolumeBlendWeight(hit,volume);
     float3 indirect=0;
     if(weight>0)indirect=max(0,DDGIGetVolumeIrradiance(hit,DDGIGetSurfaceBias(normal,direction,volume),normal,volume,SzDDGIResources()))*weight;
-    float3 radiance=mat.emission.rgb+min(mat.albedo.rgb,0.95f)*(incident+indirect)/3.14159265359f;
+    if(!all(isfinite(indirect)))indirect=0;
+    float3 radiance=max(0,mat.emission.rgb+min(mat.albedo.rgb,0.95f)*(incident+indirect)/3.14159265359f);
+    if(!all(isfinite(radiance)))radiance=0;
     DDGIStoreProbeRayFrontfaceHit(DDGIRays,output,volume,radiance,distance);
 }

@@ -62,6 +62,7 @@ UINT64 DX12TraceScene::Build(ID3D12Device* device, ID3D12GraphicsCommandList* co
         if (!vb.BufferLocation || !item.mesh->GetIndexCount()) continue;
         auto& bottom = meshes[vb.BufferLocation];
         if (!bottom.result) {
+            bottom.vertices=item.mesh->VertexResource();bottom.indices=item.mesh->IndexResource();
             D3D12_RAYTRACING_GEOMETRY_DESC geometry{};
             geometry.Type = D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES;
             // DDGI evaluates masked coverage; legacy reflection rays explicitly force opaque.

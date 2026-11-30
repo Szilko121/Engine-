@@ -21,7 +21,8 @@ class DX12TraceScene {
     struct Buffers {
         ComPtr<ID3D12Resource> result, scratch, instances;
     };
-    std::unordered_map<UINT64,Buffers> meshes;
+    struct BottomLevel : Buffers { ComPtr<ID3D12Resource> vertices, indices; };
+    std::unordered_map<UINT64,BottomLevel> meshes;
     struct TopLevel : Buffers { std::vector<D3D12_RAYTRACING_INSTANCE_DESC> previous; };
     std::unordered_map<UINT,std::array<TopLevel,DX12Context::FrameCount>> views;
 public:

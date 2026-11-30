@@ -46,6 +46,8 @@ struct FrameCB
     glm::vec4 EnvironmentControls{};
     glm::vec4 AtmosphereControls{};
     glm::mat4 PreviousClip{0};
+    // Per-draw GI controls, always initialized. x=intensity, y=explicit debug mode, z=active.
+    glm::vec4 DDGIControls{0.0f};
 };
 
 // 64-byte raw light record; shader reads four float4 values at t11.

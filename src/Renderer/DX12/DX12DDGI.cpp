@@ -80,15 +80,14 @@ struct DX12DDGI::Impl {
         ranges[0]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,3,20,0,0};
         ranges[1]={D3D12_DESCRIPTOR_RANGE_TYPE_UAV,1,0,0,0};
         ranges[2]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,MeshDescriptors,0,2,0};
-        D3D12_ROOT_PARAMETER p[10]{};
+        D3D12_ROOT_PARAMETER p[9]{};
         const UINT registers[]={5,23,0,0,0,24,10,11};
         for(UINT i=0;i<8;++i){p[i].ParameterType=D3D12_ROOT_PARAMETER_TYPE_SRV;p[i].Descriptor.ShaderRegister=registers[i];}
         for(UINT i=0;i<3;++i){p[2+i].ParameterType=D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;p[2+i].DescriptorTable={1,&ranges[i]};}
         p[8].ParameterType=D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;p[8].Constants={4,0,12};
-        p[9].ParameterType=D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;p[9].Constants={3,0,4};
         D3D12_STATIC_SAMPLER_DESC s{};s.Filter=D3D12_FILTER_MIN_MAG_MIP_LINEAR;
         s.AddressU=s.AddressV=s.AddressW=D3D12_TEXTURE_ADDRESS_MODE_CLAMP;s.ShaderRegister=8;s.MaxLOD=D3D12_FLOAT32_MAX;
-        D3D12_ROOT_SIGNATURE_DESC desc{10,p,1,&s,D3D12_ROOT_SIGNATURE_FLAG_NONE};
+        D3D12_ROOT_SIGNATURE_DESC desc{9,p,1,&s,D3D12_ROOT_SIGNATURE_FLAG_NONE};
         ComPtr<ID3DBlob> sig,error;
         Check(D3D12SerializeRootSignature(&desc,D3D_ROOT_SIGNATURE_VERSION_1,&sig,&error),"DDGI trace root serialization failed");
         Check(device->CreateRootSignature(0,sig->GetBufferPointer(),sig->GetBufferSize(),IID_PPV_ARGS(&traceRoot)),"DDGI trace root creation failed");
@@ -197,7 +196,6 @@ bool DX12DDGI::Update(ID3D12Device* d,ID3D12GraphicsCommandList* cmd,UINT frame,
     cmd->SetComputeRootShaderResourceView(5,v.materials[frame]->GetGPUVirtualAddress());
     cmd->SetComputeRootShaderResourceView(6,atmosphere);cmd->SetComputeRootShaderResourceView(7,lights);
     const glm::vec4 lighting[]={sun,sunColor,{skyIntensity,0,0,0}};cmd->SetComputeRoot32BitConstants(8,12,lighting,0);
-    const glm::vec4 options{1,0,0,0};cmd->SetComputeRoot32BitConstants(9,4,&options,0);
     if(move){
         auto* data=v.volume.GetProbeData();auto desc=data->GetDesc();
         Barrier(cmd,data,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
@@ -222,7 +220,6 @@ void DX12DDGI::Bind(ID3D12GraphicsCommandList* cmd,UINT view)const{
     const auto& v=*it->second;auto* heap=v.heap.Get();cmd->SetDescriptorHeaps(1,&heap);
     cmd->SetGraphicsRootDescriptorTable(1,v.GPU(0));cmd->SetGraphicsRootDescriptorTable(8,v.GPU(9));
     cmd->SetGraphicsRootShaderResourceView(9,v.constants->GetGPUVirtualAddress());
-    const glm::vec4 options{std::clamp(settings.intensity,0.0f,4.0f),float(std::clamp(settings.debug,0,4)),0,0};cmd->SetGraphicsRoot32BitConstants(10,4,&options,0);
 }
 void DX12DDGI::End(ID3D12GraphicsCommandList* cmd,UINT view)const{
     auto it=impl->views.find(Impl::Key(view,NormalizeRays(settings.rays)));if(it==impl->views.end()||!it->second->gather)return;

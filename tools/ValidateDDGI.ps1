@@ -40,7 +40,27 @@ foreach($mode in 1..4){Capture $bounce "debug-$mode" "--ddgi-on --ddgi-debug $mo
 foreach($samples in 1,4){
     foreach($frames in 12,60){
         Capture 'BMW 2002 - Palm Showcase' "bmw-off-$($samples)x-$frames" '--ddgi-off' 0 $samples $frames
-        Capture 'BMW 2002 - Palm Showcase' "bmw-on-$($samples)x-$frames" '--ddgi-on' 128 $samples $frames
+        Capture 'BMW 2002 - Palm Showcase' "bmw-on-$($samples)x-$frames" '--ddgi-on --ddgi-debug 0' 128 $samples $frames
     }
 }
 Write-Host "DDGI captures completed. Inspect ON/OFF and debug images in $reports; zero DX12 errors alone does not establish image correctness."
+
+# Guard against the original neon probe-state regression in the Lit BMW view.
+Add-Type -AssemblyName System.Drawing
+function NeonFraction([string]$path){
+    $bitmap=New-Object System.Drawing.Bitmap($path)
+    try{
+        $neon=0;$count=0
+        for($y=0;$y -lt $bitmap.Height;$y+=8){for($x=0;$x -lt $bitmap.Width;$x+=8){
+            $c=$bitmap.GetPixel($x,$y);$count++
+            if($c.G -gt 150 -and $c.G -gt ($c.R+65) -and $c.G -gt ($c.B+65)){$neon++}
+        }}
+        return $neon/[Math]::Max(1,$count)
+    }finally{$bitmap.Dispose()}
+}
+foreach($samples in 1,4){foreach($frames in 12,60){
+    $off=NeonFraction (Join-Path $reports "bmw-off-$($samples)x-$frames.bmp")
+    $on=NeonFraction (Join-Path $reports "bmw-on-$($samples)x-$frames.bmp")
+    if($on -gt ($off+.05)){throw "Unexpected neon-green diagnostic colors in Lit BMW ($samples x MSAA, $frames frames): $on vs $off"}
+}}
+Write-Host 'Lit diagnostic-color guard passed (heuristic; visual review still required).'

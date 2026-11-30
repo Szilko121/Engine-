@@ -1473,8 +1473,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     m_renderCounters.activeLights=lights.size();m_renderCounters.lightReferences=grid.indices.size();
     m_renderCounters.lightGridFullScan=grid.fullScan?1:0;
     const auto ddgiTiming=beginGpu("RTXGI DDGI");
+    // Debug is opt-in per draw, never inferred from an SDK root constant or a descriptor.
     const bool ddgiActive=m_DDGI.Update(m_DX12->GetDevice(),cmd,m_DX12->GetFrameIndex(),viewId,
-        traceAddress,instances,cameraPosition+cameraForward*(m_DDGI.settings.spacing*4),glm::vec4(-lightDir,0),lightColor,m_IBLIntensity,atmosphere,
+        traceAddress,instances,cameraPosition,glm::vec4(-lightDir,0),lightColor,m_IBLIntensity,atmosphere,
         upload.buffer->GetGPUVirtualAddress(),m_Shadows.GetShadowResource());
     if(ddgiActive){
         m_Pipeline.Bind(cmd);m_DDGI.Bind(cmd,viewId);
@@ -1486,7 +1487,6 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     else {
         auto fallback=m_Shadows.GetShadowSrvGpu();fallback.ptr+=m_DX12->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
         cmd->SetGraphicsRootDescriptorTable(8,fallback);cmd->SetGraphicsRootShaderResourceView(9,0);
-        const glm::vec4 disabled(0);cmd->SetGraphicsRoot32BitConstants(10,4,&disabled,0);
     }
     endGpu(ddgiTiming);
     const glm::vec4 cameraView = m_Camera.IsOrthographic()
@@ -1551,6 +1551,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         bool twoSidedMaterial = false;
         constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_MaterialPreviewLighting ? 1.0f : (m_LegacyPBR ? -1.0f : 0.0f)};
         constants.AtmosphereControls={physicalSky ? 1.0f : 0.0f,atmosphereAltitude,observerAltitude,0.0f};
+        const int giDebug=m_DDGI.settings.debug;
+        constants.DDGIControls={ddgiActive?std::clamp(m_DDGI.settings.intensity,0.0f,4.0f):0.0f,
+            ddgiActive&&giDebug>=1&&giDebug<=4?float(giDebug):0.0f,ddgiActive?1.0f:0.0f,0.0f};
         auto surfaceBuffer = m_MaterialTexels->GetGPUVirtualAddress();
         const auto drawSurface = [&](const DX12Mesh& mesh) {
             if (entity.VertexAlbedo) constants.MaterialFlags.x=float(uint32_t(constants.MaterialFlags.x)|16u);
