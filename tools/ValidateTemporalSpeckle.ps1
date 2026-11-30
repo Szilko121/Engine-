@@ -1,4 +1,4 @@
-param([switch]$SkipBuild,[ValidateSet(1,2,4,8)][int]$Samples=8,[ValidateRange(4,120)][int]$SequenceFrames=8,[switch]$RedSun,[switch]$PhysicalSky,[ValidateRange(144,10000)][int]$TotalFrames=144)
+param([switch]$SkipBuild,[ValidateSet(1,2,4,8)][int]$Samples=8,[ValidateRange(4,120)][int]$SequenceFrames=8,[switch]$RedSun,[switch]$PhysicalSky,[switch]$SunsetReference,[switch]$Live,[ValidateRange(144,10000)][int]$TotalFrames=144)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
@@ -11,10 +11,10 @@ if(!$SkipBuild){
 }
 $exe=Join-Path $root 'build/vs2022/bin/Release/SzEngine Next.exe'
 $project=Join-Path $root 'Projects/My Project'
-$sceneName=if($RedSun){'BMW Daylight.szscene'}else{'BMW 2002 - Palm Showcase.szscene'}
+$sceneName=if($SunsetReference){'BMW 2002 - Sunset Reference.szscene'}elseif($RedSun){'BMW Daylight.szscene'}else{'BMW 2002 - Palm Showcase.szscene'}
 $scene=Join-Path $project ('Assets/Scenes/'+$sceneName)
-if($RedSun -and $TotalFrames -eq 144){$TotalFrames=1200}
-if($RedSun -and $SequenceFrames -eq 8){$SequenceFrames=120}
+if(($RedSun -or $Live) -and $TotalFrames -eq 144){$TotalFrames=1200}
+if(($RedSun -or $Live) -and $SequenceFrames -eq 8){$SequenceFrames=120}
 $report=Join-Path $root ('Reports/Temporal-Speckle/'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Force $report|Out-Null
 Add-Type -AssemblyName System.Drawing
@@ -30,6 +30,7 @@ public static class SzTemporalMetrics {
         public double ChangedPixelPercent12 {get;set;}
         public double ChangedPixelPercent32 {get;set;}
         public int MaxChannelChange {get;set;}
+        public double WorstFrameChangedPercent32 {get;set;}
     }
     static byte[] Read(string path, out int w, out int h) {
         using(var src=new Bitmap(path)) {
@@ -47,16 +48,18 @@ public static class SzTemporalMetrics {
     }
     public static Result Measure(string mode,string[] paths,string heatmap) {
         int w,h,nw,nh;var prev=Read(paths[0],out w,out h);
-        var peak=new byte[w*h];long rgb=0,large=0,severe=0,total=0;int max=0;
+        var peak=new byte[w*h];long rgb=0,large=0,severe=0,total=0;int max=0;double worst=0;
         for(int frame=1;frame<paths.Length;frame++){
             var cur=Read(paths[frame],out nw,out nh);
             if(w!=nw||h!=nh)throw new InvalidOperationException("Capture dimensions changed");
+            long severeThisFrame=0;
             for(int i=0,p=0;i<cur.Length;i+=4,p++){
                 int a=Math.Abs(cur[i]-prev[i]),b=Math.Abs(cur[i+1]-prev[i+1]),c=Math.Abs(cur[i+2]-prev[i+2]);
                 int d=Math.Max(a,Math.Max(b,c));rgb+=a+b+c;
-                if(d>=12)large++;if(d>=32)severe++;
+                if(d>=12)large++;if(d>=32){severe++;severeThisFrame++;}
                 if(d>peak[p])peak[p]=(byte)d;if(d>max)max=d;
             }
+            worst=Math.Max(worst,100.0*severeThisFrame/((long)w*h));
             total+=(long)w*h;prev=cur;
         }
         using(var map=new Bitmap(w,h,PixelFormat.Format32bppArgb)){
@@ -73,7 +76,7 @@ public static class SzTemporalMetrics {
             }finally{map.UnlockBits(d);}
             map.Save(heatmap,ImageFormat.Png);
         }
-        return new Result{Mode=mode,MeanRGBChange=rgb/(3.0*total),ChangedPixelPercent12=100.0*large/total,ChangedPixelPercent32=100.0*severe/total,MaxChannelChange=max};
+        return new Result{Mode=mode,MeanRGBChange=rgb/(3.0*total),ChangedPixelPercent12=100.0*large/total,ChangedPixelPercent32=100.0*severe/total,MaxChannelChange=max,WorstFrameChangedPercent32=worst};
     }
 }
 '@
@@ -82,14 +85,15 @@ function Capture([string]$name,[string]$mode,[bool]$freeze){
     $log=Join-Path $report "$name.log";$err=Join-Path $report "$name.stderr.log"
     $frames=$TotalFrames
     $atmosphere=if($RedSun -and !$PhysicalSky){'legacy'}else{'physical'}
-    $args='--project "'+$project+'" --scene "'+$scene+'" --gpu-validation --no-vsync --msaa '+$Samples+' --atmosphere '+$atmosphere+' --tonemap agx --render-size 1920 1080 --frames '+$frames+' --capture-viewport --capture-sequence '+$SequenceFrames+' --capture "'+$bmp+'" '+$mode
+    $validation=if($Live){'--no-debug-layer --async-capture'}else{'--gpu-validation --async-capture'}
+    $args='--project "'+$project+'" --scene "'+$scene+'" '+$validation+' --no-vsync --msaa '+$Samples+' --atmosphere '+$atmosphere+' --tonemap agx --render-size 1920 1080 --frames '+$frames+' --capture-viewport --capture-sequence '+$SequenceFrames+' --capture "'+$bmp+'" '+$mode
     if($freeze){$args+=' --freeze-render-time'}
     if($RedSun){$args+=' --red-sun-test'}
     $p=Start-Process -FilePath $exe -WorkingDirectory $root -ArgumentList $args -RedirectStandardOutput $log -RedirectStandardError $err -Wait -PassThru
     $p.WaitForExit()
     $output=(Get-Content -LiteralPath $log -Raw)+"`n"+(Get-Content -LiteralPath $err -Raw)
     if($p.ExitCode -ne 0 -or !(Test-Path -LiteralPath $bmp) -or $output -match '(?im)\[ERROR\]|GPU device removed|\[DX12 validation\]\s+[1-9][0-9]*\s+errors?'){throw "$name failed; see $log and $err"}
-    if($output -notmatch '\[DX12 validation\]\s+0\s+errors?' -or $output -notmatch "\[MSAA\] Requested ${Samples}x, active ${Samples}x"){throw "$name required sample count or validation summary missing"}
+    if((!$Live -and $output -notmatch '\[DX12 validation\]\s+0\s+errors?') -or $output -notmatch "\[MSAA\] Requested ${Samples}x, active ${Samples}x"){throw "$name required sample count or validation summary missing"}
     if($RedSun -and $output -notmatch 'Red sunlight diagnostic: RGB 1,0,0'){throw "$name red sunlight setup not confirmed"}
     if($mode -match '(^| )--taa( |$)' -and $output -notmatch '\[TAA\] Active:'){throw "$name TAA path not confirmed"}
     $files=@()

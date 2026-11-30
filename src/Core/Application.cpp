@@ -1464,7 +1464,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const float environment = !physicalSky && m_SkyMode == 3
         ? static_cast<float>(m_DaylightSkyOffset) : 0.0f;
     const float observerAltitude=glm::clamp(atmosphereAltitude+cameraPosition.y*0.001f,0.002f,99.9f);
-    auto& atmosphereFrame=m_atmosphereFrames[viewId][m_DX12->GetFrameIndex()];
+    auto& atmosphereFrame=m_atmosphereFrames[viewId];
     if(physicalSky && !atmosphereFrame.initialized) std::cout << "[Atmosphere] Physical sky active\n";
     const auto atmosphereTiming=beginGpu("Atmosphere LUT");
     const auto atmosphere=m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,

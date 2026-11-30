@@ -16,6 +16,7 @@ struct EditorOptions {
     fs::path startupScene;
     bool captureViewport=false;
     int captureSequence=0;
+    bool asyncCapture=false;
     std::string previewMaterial;
     int renderWidth=0,renderHeight=0;
     fs::path projectPath;           // --project <dir|file.szproj>
@@ -53,6 +54,15 @@ private:
     void ExportWindows(bool launch);
     bool m_captureFailed = false;
     bool m_captureViewport = false;
+    bool m_asyncCapture=false;
+    struct PendingCapture {
+        Microsoft::WRL::ComPtr<ID3D12Resource> resource;
+        D3D12_PLACED_SUBRESOURCE_FOOTPRINT layout{};
+        fs::path path;
+    };
+    PendingCapture m_pendingCaptures[rhi::kFramesInFlight];
+    void WriteCapture(const PendingCapture& capture);
+    void FlushCaptures();
     bool m_automationRun = false;
     void BuildUi();
     void AddUiTiming(const char* name, double ms);

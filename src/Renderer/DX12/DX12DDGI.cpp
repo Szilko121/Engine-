@@ -49,6 +49,8 @@ struct DX12DDGI::Impl {
         UINT stride=0;unsigned revision=~0u,updates=0;
         bool ready=false,gather=false,lastRelocation=true,lastClassification=true;
         float spacing=0;glm::vec3 center{};
+        glm::vec4 historySun{},historySunColor{};
+        float historySkyIntensity=-1.0f;
         ~View(){volume.Destroy();}
         D3D12_CPU_DESCRIPTOR_HANDLE CPU(UINT i)const{auto h=heap->GetCPUDescriptorHandleForHeapStart();h.ptr+=SIZE_T(i)*stride;return h;}
         D3D12_GPU_DESCRIPTOR_HANDLE GPU(UINT i)const{auto h=heap->GetGPUDescriptorHandleForHeapStart();h.ptr+=UINT64(i)*stride;return h;}
@@ -154,10 +156,19 @@ bool DX12DDGI::Update(ID3D12Device* d,ID3D12GraphicsCommandList* cmd,UINT frame,
     if(!v.ready)impl->Create(d,v,shadow,rays);
     const float spacing=std::clamp(settings.spacing,.25f,20.0f);
     // SDK scrolling preserves overlapping probes and clears only newly exposed planes.
-    const bool move=v.revision!=revision||v.spacing!=spacing||v.lastRelocation!=settings.relocation||v.lastClassification!=settings.classification;
+    // History is invalid after a significant change of the illumination.
+    // Compare against the last reset snapshot, not against the immediately
+    // preceding frame: slow edits must also eventually invalidate old GI.
+    const bool lightChanged=v.updates>0&&(
+        glm::dot(glm::vec3(v.historySun),glm::vec3(sun))<0.99939f ||
+        glm::length(glm::vec3(v.historySunColor-sunColor))>0.08f ||
+        std::abs(v.historySunColor.w-sunColor.w)>.15f*std::max(std::max(v.historySunColor.w,sunColor.w),.01f) ||
+        std::abs(v.historySkyIntensity-skyIntensity)>.15f*std::max(std::max(v.historySkyIntensity,skyIntensity),.01f));
+    const bool move=v.revision!=revision||v.spacing!=spacing||v.lastRelocation!=settings.relocation||v.lastClassification!=settings.classification||lightChanged;
     v.lastRelocation=settings.relocation;v.lastClassification=settings.classification;
     if(move){
         v.center=glm::floor(center/spacing)*spacing;v.spacing=spacing;v.revision=revision;v.updates=0;
+        v.historySun=sun;v.historySunColor=sunColor;v.historySkyIntensity=skyIntensity;
         v.volume.SetOrigin({v.center.x,v.center.y,v.center.z});v.volume.SetProbeSpacing({spacing,spacing,spacing});
         v.volume.SetProbeRelocationNeedsReset(false);v.volume.SetProbeClassificationNeedsReset(false);
         CheckSDK(v.volume.ClearProbes(cmd),"DDGI probe clear failed");

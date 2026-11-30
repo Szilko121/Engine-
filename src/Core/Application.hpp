@@ -328,7 +328,9 @@ private:
     };
     std::map<UINT,std::array<std::vector<ConstantPage>,DX12Context::FrameCount>> m_viewConstants;
     std::map<UINT,std::array<ConstantPage,DX12Context::FrameCount>> m_lightUploads;
-    std::map<UINT,std::array<DX12Pipeline::AtmosphereFrame,DX12Context::FrameCount>> m_atmosphereFrames;
+    // GPU-only LUT storage is ordered by the graphics queue, not CPU frame slots.
+    // Sky, IBL, DDGI and water use one authoritative LUT per view.
+    std::map<UINT,DX12Pipeline::AtmosphereFrame> m_atmosphereFrames;
 
     Camera m_Camera;
     Camera m_EditorCamera;

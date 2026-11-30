@@ -327,9 +327,9 @@ D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommand
 {
     // Match AtmosphereV2.hlsli: one float4 per LUT texel.
     constexpr UINT64 bytes=16ull*(256*64+32*32+256*144+32*16+64*32*4+2*32*16*24);
-    // Each frame slot must resolve the same input to the same LUT key.
-    // Relative tolerances against independently cached keys can alternate
-    // old/new sunlight, sky, IBL and aerial perspective on successive frames.
+    // GPU-only LUT: one cache per view, all updates and reads are submitted
+    // to the same direct queue. Do not maintain independently generated
+    // copies for alternating CPU frame slots.
     // Keep the existing ~2 m altitude budget, but snap to a common grid.
     // Sun direction, medium and coverage are exact: no slot-local dead band.
     key.w=glm::clamp(std::round(key.w/0.002f)*0.002f,0.002f,99.9f);
@@ -347,10 +347,14 @@ D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommand
             throw std::runtime_error("Atmosphere LUT buffer allocation failed");
     }
     D3D12_RESOURCE_BARRIER transition{};transition.Type=D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+    constexpr auto shaderRead=static_cast<D3D12_RESOURCE_STATES>(
+        D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE|D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
     transition.Transition={frame.buffer.Get(),D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,
-        D3D12_RESOURCE_STATE_COMMON,D3D12_RESOURCE_STATE_UNORDERED_ACCESS};
-    // Buffers decay to COMMON at command-list execution boundaries; finish
-    // each update in COMMON and let subsequent read-only SRV use promote it.
+        shaderRead,D3D12_RESOURCE_STATE_UNORDERED_ACCESS};
+    // An explicit read-to-write barrier orders the previous sky/IBL/DDGI
+    // readers before replacing the LUT on the same queue. Buffers can decay
+    // to COMMON between executions; a promotable read state is a valid before
+    // state in that case. The first allocation already starts in UAV state.
     if(frame.initialized)cmd->ResourceBarrier(1,&transition);
     cmd->SetComputeRootSignature(m_AtmosphereComputeRoot.Get());
     cmd->SetComputeRoot32BitConstants(0,4,&key,0);

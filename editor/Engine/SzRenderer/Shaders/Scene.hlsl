@@ -323,7 +323,7 @@ float LeafScattering(float3 n, float3 v, float3 l)
     return saturate((-dot(n,l) + 0.5f) / 2.25f) * D_GGX(0.36f, saturate(-dot(v,l)));
 }
 
-float3 SkyRadiance(float3 ray, float3 sun, float3 sunlight, float sunSinHalfAngle, float blur, float altitudeKm, float style, float4 settings)
+float3 SkyRadiance(float3 ray, float3 sun, float3 sunlight, float sunSinHalfAngle, float blur, float altitudeKm, float style, float4 settings, float rayFootprint)
 {
     const bool sunset = style > 0.5f;
     const bool daylight = style > 1.5f;
@@ -331,7 +331,12 @@ float3 SkyRadiance(float3 ray, float3 sun, float3 sunlight, float sunSinHalfAngl
     float2 cloudUV = sunset
         ? ray.xz / (0.38f + elevation) * float2(5.1f, 4.7f)
         : ray.xz / (0.16f + elevation) * float2(1.4f, 2.0f);
-    float footprint = max(length(ddx(cloudUV)), length(ddy(cloudUV)));
+    // Legacy sky sampling also runs inside pixel-dependent reflection and
+    // fog branches. Derivatives there are undefined. Estimate the projected
+    // cloud footprint from explicitly supplied, quad-safe ray gradients.
+    const float denominator=(sunset?.38f:.16f)+elevation;
+    float footprint=max(rayFootprint,0.0f)*(sunset?5.1f:2.0f)
+        *(1.0f+length(ray.xz)/denominator)/denominator;
     float3 observer = ObserverInAtmosphere(altitudeKm);
     float radiusRatio = Atmosphere.BottomRadiusKm / observer.y;
     float horizon = -sqrt(saturate(1.0f - radiusRatio * radiusRatio));
@@ -604,6 +609,7 @@ float4 SkyPS(SkyVertex i) : SV_Target
     float4 a = mul(float4(i.clip,0,1), InverseViewProjection);
     float4 b = mul(float4(i.clip,0.9,1), InverseViewProjection);
     float3 ray = normalize(b.xyz/b.w-a.xyz/a.w);
+    const float rayFootprint=max(length(ddx(ray)),length(ddy(ray)));
     float3 color;
     // Directional-light tint is an artist control, not a global color grade.
     // The daylight sky is an independent illuminant; atmospheric wavelength
@@ -637,7 +643,7 @@ float4 SkyPS(SkyVertex i) : SV_Target
         }
     } else {
         color = SkyRadiance(ray, SkySun.xyz, environmentRadiance,
-            SkySun.w, 0.0f, SkyObserver.x, SkyObserver.y, SkyOptions);
+            SkySun.w, 0.0f, SkyObserver.x, SkyObserver.y, SkyOptions,rayFootprint);
     }
     // The warm sunset grade lives inside WeatherEnvironment so the sky and the
     // reflections the car shows from the same panorama match exactly.
@@ -1378,7 +1384,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     if (!terrainSurface && ((uint)MaterialFlags.x & 16u) && input.Normal.y > 0.35f) {
         // Band-limit the granular height signal independently at each physical scale.
         float2 p = input.WorldPos.xz;
-        float pixel = max(length(ddx(p)), length(ddy(p)));
+        float pixel = max(length(worldDx.xz), length(worldDy.xz));
         float2 warp = float2(CloudNoise(p*3.1), CloudNoise(p*3.1+17.0));
         float2 q = p + 0.058 * warp;
         float broad = CloudNoise(q*6.5);
@@ -1386,11 +1392,18 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float grit = CloudNoise(q*145.0);
         float midFade = 1.0-smoothstep(.008,.032,pixel);
         float fineFade = 1.0-smoothstep(.002,.010,pixel);
-        float3 dpdx = ddx(input.WorldPos), dpdy = ddy(input.WorldPos);
+        float3 dpdx = worldDx, dpdy = worldDy;
         float3 rx = cross(dpdy,n), ry = cross(n,dpdx);
         float det = dot(dpdx,rx);
-        float bump = .013*broad + .0035*grains + .00085*grit;
-        float3 gradient = (rx*ddx(bump)+ry*ddy(bump)) * sign(det) / max(abs(det),1e-8);
+        // Explicit finite differences with the already computed position
+        // gradients. No ddx/ddy in the normal.y-dependent branch.
+        float bump=.013*broad+.0035*grains*midFade+.00085*grit*fineFade;
+        float2 px=p+worldDx.xz,py=p+worldDy.xz;
+        float2 qx=px+.058*float2(CloudNoise(px*3.1),CloudNoise(px*3.1+17.0));
+        float2 qy=py+.058*float2(CloudNoise(py*3.1),CloudNoise(py*3.1+17.0));
+        float bx=.013*CloudNoise(qx*6.5)+.0035*CloudNoise(qx*38)*midFade+.00085*CloudNoise(qx*145)*fineFade;
+        float by=.013*CloudNoise(qy*6.5)+.0035*CloudNoise(qy*38)*midFade+.00085*CloudNoise(qy*145)*fineFade;
+        float3 gradient = (rx*(bx-bump)+ry*(by-bump)) * sign(det) / max(abs(det),1e-8);
         n = normalize(n - gradient * midFade * .58);
         baseColor *= .84 + .28*broad + .33*(grains-.5)*midFade + .32*(grit-.5)*fineFade;
     }
@@ -1474,8 +1487,10 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     }
     packedPbr.r *= saturate(PbrControls.y);
     // Filter the final shading normal after procedural surface perturbations.
-    float2 asphaltUV = input.WorldPos.xz * max(SurfaceControls.z, 0.01f) * 0.42f;
-    float footprint = max(length(ddx(asphaltUV)), length(ddy(asphaltUV)));
+    const float asphaltScale=max(SurfaceControls.z,0.01f)*.42f;
+    float2 asphaltUV=input.WorldPos.xz*asphaltScale;
+    const float2 asphaltDx=worldDx.xz*asphaltScale,asphaltDy=worldDy.xz*asphaltScale;
+    float footprint=max(length(asphaltDx),length(asphaltDy));
     if (SurfaceControls.x < -1.5f) {
         float2 wall = float2(input.WorldPos.x, input.WorldPos.y);
         float staining = CloudNoise(wall * float2(4.1f, 1.3f)) * 0.65f + CloudNoise(wall * 19.0f) * 0.35f;
@@ -1517,7 +1532,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float3 albedo = customAsphalt ? lerp(1.0f.xxx, 0.62f.xxx, damp) :
             lerp(0.085f.xxx, lerp(dryAlbedo, wetAlbedo, damp), fine);
         if (!customAsphalt && Emission.w > 0) {
-            float2 dx = ddx(asphaltUV), dy = ddy(asphaltUV);
+            float2 dx=asphaltDx,dy=asphaltDy;
             float2 major = dot(dx,dx) > dot(dy,dy) ? dx : dy;
             float minor = min(length(dx),length(dy));
             float lod = clamp(log2(max(1.0f,2048.0f*max(minor,length(major)*0.25f))),0,11);
@@ -1660,7 +1675,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     const float3 reflection = FilamentReflectedVector(n,v,roughness);
     float3 reflectedSky = physicalAtmosphere ? SzAtmoSpec(reflection,roughness)*environmentRadiance*EnvironmentControls.y :
         panorama ? DaylightEnvironment(reflection, roughness, panorama)
-        : SkyRadiance(reflection, l, environmentRadiance, 0, roughness, altitudeKm, Material.w, RenderOptions);
+        : SkyRadiance(reflection, l, environmentRadiance, 0, roughness, altitudeKm, Material.w, RenderOptions,
+            max(length(reflectedDx),length(reflectedDy)));
     if (!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w < 0.0f && (Finish.y > 0 || metallic > 0.5f))
         reflectedSky = ParkingReflection(input.WorldPos, reflection, roughness, panorama, l, radiance, reflectedSky);
     float3 localReflection = 0;
@@ -1773,7 +1789,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float3 coatReflection = reflect(-v,coatNormal);
         float3 coatEnvironment = physicalAtmosphere ? SzAtmoSpec(coatReflection,coatRoughness)*environmentRadiance*EnvironmentControls.y :
             panorama ? DaylightEnvironment(coatReflection,coatRoughness,panorama) :
-            SkyRadiance(coatReflection,l,environmentRadiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions);
+            SkyRadiance(coatReflection,l,environmentRadiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions,
+                max(length(coatRayDx),length(coatRayDy)));
         if (!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w < 0.0f) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
         // Base-layer local DXR samples are not valid for a different coat normal.
         float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV,packedPbr.r,coatRoughness);
@@ -1819,7 +1836,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             float3 extinction=float3(0.010242f,0.017998f,0.037540f);
             float3 airT=exp(-extinction*(distance*0.001f));
             float3 airL=panorama ? DaylightEnvironment(delta/distance,0.25f,panorama) :
-                SkyRadiance(delta/distance,l,environmentRadiance,0,0.25f,altitudeKm,Material.w,RenderOptions);
+                SkyRadiance(delta/distance,l,environmentRadiance,0,0.25f,altitudeKm,Material.w,RenderOptions,
+                    max(length(worldDx),length(worldDy))/max(distance,.01f));
             linearColor=linearColor*airT+max(airL,0.0f)*(1.0f-airT);
         }
     }

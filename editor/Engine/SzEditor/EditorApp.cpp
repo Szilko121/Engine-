@@ -78,6 +78,7 @@ int EditorApp::Run(const EditorOptions& o) {
     m_collectFrameStats = o.frameStats;
     m_warmupFrames=o.warmupFrames;
     m_frameStatsFile=o.frameStatsFile;
+    m_asyncCapture=o.asyncCapture;
     try {
         Initialize(o);
         while (m_window.PumpMessages()) {
@@ -91,6 +92,7 @@ int EditorApp::Run(const EditorOptions& o) {
             Frame(capture);
             if (o.maxFrames > 0 && ++frames >= o.maxFrames) break;
         }
+        FlushCaptures();
         ReportFrameStats();
         Shutdown();
         return m_captureFailed ? 5 : 0;
@@ -371,6 +373,13 @@ void EditorApp::Frame(const fs::path& capture) {
 
     const auto beginStart = std::chrono::steady_clock::now();
     m_device->BeginFrame();
+    const UINT captureSlot=m_device->FrameIndex();
+    // BeginFrame waited for this slot's fence, so its readback can be
+    // mapped without globally idling the GPU or draining another slot.
+    if(m_pendingCaptures[captureSlot].resource){
+        WriteCapture(m_pendingCaptures[captureSlot]);
+        m_pendingCaptures[captureSlot]={};
+    }
     if (m_collectFrameStats)
         AddUiTiming("<begin frame>", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - beginStart).count());
     const auto uiStart = std::chrono::steady_clock::now();
@@ -491,50 +500,10 @@ void EditorApp::Frame(const fs::path& capture) {
     m_swap->Present(m_vsync);
     const auto presentEnd = std::chrono::steady_clock::now();
     m_device->EndFrame();
-    if (readback) {
-        m_device->WaitIdle();
-        const auto width=layout.Footprint.Width, height=layout.Footprint.Height;
-        BITMAPFILEHEADER header{};
-        BITMAPINFOHEADER info{};
-        header.bfType=0x4D42;
-        header.bfOffBits=sizeof(header)+sizeof(info);
-        header.bfSize=header.bfOffBits+width*height*4;
-        info.biSize=sizeof(info);
-        info.biWidth=static_cast<LONG>(width);
-        info.biHeight=-static_cast<LONG>(height);
-        info.biPlanes=1;
-        info.biBitCount=32;
-        std::ofstream out(capture,std::ios::binary);
-        out.write(reinterpret_cast<const char*>(&header),sizeof(header));
-        out.write(reinterpret_cast<const char*>(&info),sizeof(info));
-        std::vector<UINT32> row(width);
-        void* data=nullptr;
-        SZ_HR(readback->Map(0,nullptr,&data));
-        for (UINT y=0;y<height;++y) {
-            const auto* rgba=reinterpret_cast<const UINT32*>(static_cast<const char*>(data)+layout.Offset+y*layout.Footprint.RowPitch);
-            for (UINT x=0;x<width;++x)
-                row[x]=0xFF000000u|(rgba[x]&0x0000FF00u)|((rgba[x]&255u)<<16)|((rgba[x]>>16)&255u);
-            out.write(reinterpret_cast<const char*>(row.data()),row.size()*4);
-        }
-        const D3D12_RANGE noWrite{0,0};
-        readback->Unmap(0,&noWrite);
-        if (!out) throw std::runtime_error("Editor capture write failed");
-        Microsoft::WRL::ComPtr<ID3D12InfoQueue> queue;
-        if (SUCCEEDED(m_device->Get()->QueryInterface(IID_PPV_ARGS(&queue)))) {
-            unsigned errors=0;
-            for (UINT64 i=0;i<queue->GetNumStoredMessages();++i) {
-                SIZE_T n=0;
-                if (FAILED(queue->GetMessage(i,nullptr,&n)) || !n) continue;
-                std::vector<uint64_t> storage((n+7)/8);
-                auto* msg=reinterpret_cast<D3D12_MESSAGE*>(storage.data());
-                if (SUCCEEDED(queue->GetMessage(i,msg,&n)) && msg->Severity<=D3D12_MESSAGE_SEVERITY_ERROR) {
-                    SZ_ERROR("DX12 validation","{}",msg->pDescription);
-                    ++errors;
-                }
-            }
-            SZ_INFO("DX12 validation","{} errors",errors);
-            if (errors) m_captureFailed = true;
-        }
+    if(readback){
+        PendingCapture pending{std::move(readback),layout,capture};
+        if(m_asyncCapture)m_pendingCaptures[captureSlot]=std::move(pending);
+        else {m_device->WaitIdle();WriteCapture(pending);}
     }
     UpdateWindowTitle();
     if (m_collectFrameStats) {
@@ -544,6 +513,65 @@ void EditorApp::Frame(const fs::path& capture) {
         if(++m_benchmarkFrames>static_cast<u64>(m_warmupFrames)+rhi::kFramesInFlight)
             RecordFrameStats(frameMs, ms(uiStart, uiEnd), ms(uiEnd, submitEnd), ms(submitEnd, presentEnd), m_device->GpuFrameMs());
     }
+}
+
+ void EditorApp::FlushCaptures() {
+    if(!m_device)return;
+    if(!m_asyncCapture)return;
+    m_device->WaitIdle();
+    for(auto& pending:m_pendingCaptures){
+        if(pending.resource)WriteCapture(pending);
+        pending={};
+    }
+}
+
+void EditorApp::WriteCapture(const PendingCapture& pending) {
+    auto* readback=pending.resource.Get();
+    const auto& layout=pending.layout;
+    const auto& capture=pending.path;
+    const auto width=layout.Footprint.Width, height=layout.Footprint.Height;
+    BITMAPFILEHEADER header{};
+    BITMAPINFOHEADER info{};
+    header.bfType=0x4D42;
+    header.bfOffBits=sizeof(header)+sizeof(info);
+    header.bfSize=header.bfOffBits+width*height*4;
+    info.biSize=sizeof(info);
+    info.biWidth=static_cast<LONG>(width);
+    info.biHeight=-static_cast<LONG>(height);
+    info.biPlanes=1;
+    info.biBitCount=32;
+    std::ofstream out(capture,std::ios::binary);
+    out.write(reinterpret_cast<const char*>(&header),sizeof(header));
+    out.write(reinterpret_cast<const char*>(&info),sizeof(info));
+    std::vector<UINT32> row(width);
+    void* data=nullptr;
+    SZ_HR(readback->Map(0,nullptr,&data));
+    for (UINT y=0;y<height;++y) {
+        const auto* rgba=reinterpret_cast<const UINT32*>(static_cast<const char*>(data)+layout.Offset+y*layout.Footprint.RowPitch);
+        for (UINT x=0;x<width;++x)
+            row[x]=0xFF000000u|(rgba[x]&0x0000FF00u)|((rgba[x]&255u)<<16)|((rgba[x]>>16)&255u);
+        out.write(reinterpret_cast<const char*>(row.data()),row.size()*4);
+    }
+    const D3D12_RANGE noWrite{0,0};
+    readback->Unmap(0,&noWrite);
+    if (!out) throw std::runtime_error("Editor capture write failed");
+    Microsoft::WRL::ComPtr<ID3D12InfoQueue> queue;
+    if (SUCCEEDED(m_device->Get()->QueryInterface(IID_PPV_ARGS(&queue)))) {
+        unsigned errors=0;
+        for (UINT64 i=0;i<queue->GetNumStoredMessages();++i) {
+            SIZE_T n=0;
+            if (FAILED(queue->GetMessage(i,nullptr,&n)) || !n) continue;
+            std::vector<uint64_t> storage((n+7)/8);
+            auto* msg=reinterpret_cast<D3D12_MESSAGE*>(storage.data());
+            if (SUCCEEDED(queue->GetMessage(i,msg,&n)) && msg->Severity<=D3D12_MESSAGE_SEVERITY_ERROR) {
+                SZ_ERROR("DX12 validation","{}",msg->pDescription);
+                ++errors;
+            }
+        }
+        SZ_INFO("DX12 validation","{} errors",errors);
+        if (errors) m_captureFailed = true;
+    }
+
 }
 
 void EditorApp::RecordFrameStats(double frameMs, double uiMs, double recordMs, double presentMs, double gpuMs) {
