@@ -27,6 +27,7 @@ struct EditorOptions {
     bool frameStats = false;        // --frame-stats: per-frame timing CSV + summary in the log
     int atmosphereMode = -1;     // --atmosphere physical|legacy
     float sunElevationOverride = -999.0f;
+    bool paintCloseup=false; // diagnostic camera only
     bool redSunTest=false; // capture-only; never saved to scene
     int toneMapping = -1;          // --tonemap legacy|agx|punchy|golden; -1 uses preference
     int msaa = 4;                   // --msaa N: native viewport sample count (1/2/4/8)

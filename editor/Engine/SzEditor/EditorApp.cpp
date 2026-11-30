@@ -332,6 +332,10 @@ void EditorApp::Initialize(const EditorOptions& o) {
         if(m_ctx.scene->name=="BMW Daylight")m_sceneView->UseBMWCamera();
         SZ_INFO("Renderer","Red sunlight diagnostic: RGB 1,0,0 (in memory only)");
     }
+    if(o.paintCloseup){
+        m_sceneView->UseBMWPaintCloseupCamera();
+        SZ_INFO("Renderer","BMW paint close-up diagnostic camera active");
+    }
     if (o.startPlaying) m_sceneView->StartPlay(m_ctx);
     if(!o.previewMaterial.empty()) m_ctx.selectedAssetPath=o.previewMaterial;
     m_initialized = true;

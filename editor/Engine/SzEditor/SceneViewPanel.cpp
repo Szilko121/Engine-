@@ -103,6 +103,13 @@ void SceneViewPanel::UseBMWCamera() {
     m_cam.ortho = false;
     m_cam.pivot = Vec3{3.54f,0.94f,-4.12f}+CamForward()*m_cam.dist;
 }
+void SceneViewPanel::UseBMWPaintCloseupCamera() {
+    // Look along the side panel at a shallow angle, where bad reflection
+    // seams and varnish microstructure are easiest to see.
+    m_cam.yaw=-55.0f;m_cam.pitch=1.5f;m_cam.fov=38.0f;
+    m_cam.dist=1.2f;m_cam.ortho=false;
+    m_cam.pivot=Vec3{1.38f,.85f,-.85f}+CamForward()*m_cam.dist;
+}
 void SceneViewPanel::UseBMWSunsetReferenceCamera() {
     // Side profile: the car's -Z nose faces screen left. Camera is slightly
     // above wheel height, with a small upward tilt and a low horizon.

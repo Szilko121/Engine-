@@ -615,7 +615,19 @@ float3 AutomotiveCoatEnvironment(float3 ray,float roughness,float3 world)
     if(AtmosphereControls.x>.5f)
         return SzAtmoSpec(ray,roughness)*environmentRadiance*EnvironmentControls.y;
     uint panorama=(uint)ShadowCameraForward.w;
-    if(panorama) return DaylightEnvironment(ray,roughness,panorama);
+    if(panorama){
+        // Near-mirror varnish reflects the same rotated weather panorama
+        // visible in SkyPS. Rougher coats use the prefiltered GGX cube.
+        if(EnvironmentControls.w>.5f || roughness>=.32f)
+            return DaylightEnvironment(ray,roughness,panorama);
+        float c=cos(EnvironmentControls.z),s=sin(EnvironmentControls.z);
+        float3 rotated=float3(c*ray.x-s*ray.z,ray.y,s*ray.x+c*ray.z);
+        float cloud;
+        float3 visibleSky=WeatherEnvironment(rotated,roughness,panorama,
+            SkySun.xyz,SkyColor.w,RenderOptions,cloud,Corrosion.y>.5f)*EnvironmentControls.y;
+        float blend=smoothstep(.08f,.32f,roughness);
+        return blend<=0.0f?visibleSky:lerp(visibleSky,DaylightEnvironment(ray,roughness,panorama),blend);
+    }
     return SkyRadiance(ray,SkySun.xyz,environmentRadiance,0,roughness,
         Material.z+world.y*.001f,Material.w,RenderOptions,roughness*.015f);
 }
@@ -1684,7 +1696,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 coatRayDx = ddx(coatRay), coatRayDy = ddy(coatRay);
     // Use normal variance for varnish filtering, not view-ray curvature
     // across a large close-up triangle. The latter erased narrow highlights.
-    float coatVariance=automotive?min(.008f,.025f*(dot(ddx(coatNormal),ddx(coatNormal))+dot(ddy(coatNormal),ddy(coatNormal))))
+    const float3 coatNormalDx=ddx(coatNormal),coatNormalDy=ddy(coatNormal);
+    float coatVariance=automotive?min(.008f,.025f*(dot(coatNormalDx,coatNormalDx)+dot(coatNormalDy,coatNormalDy)))
         :min(0.035f,0.06f*(dot(coatRayDx,coatRayDx)+dot(coatRayDy,coatRayDy)));
     coatRoughness = sqrt(saturate(coatRoughness*coatRoughness+coatVariance));
     float3 direct = LayeredDirectLight(n,coatNormal,v,l,baseColor*(1.0f-metallic),f0,roughness,coatRoughness,coatStrength,SkySun.w) * directLight;
@@ -1856,18 +1869,21 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float coatNoV = max(saturate(dot(coatNormal,v)),0.0001);
         float coatFresnel = F_Schlick(0.04f.xxx, coatNoV).r;
         float3 coatReflection = reflect(-v,coatNormal);
-        float3 coatEnvironment = physicalAtmosphere ? SzAtmoSpec(coatReflection,coatRoughness)*environmentRadiance*EnvironmentControls.y :
-            panorama ? DaylightEnvironment(coatReflection,coatRoughness,panorama) :
-            SkyRadiance(coatReflection,l,environmentRadiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions,
-                max(length(coatRayDx),length(coatRayDy)));
-        if (!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w < 0.0f) coatEnvironment = ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
+        float3 coatEnvironment;
         // The post SSR pass uses the same quantized roughness, normal and
-        // environment evaluation as the forward coat, so a hit can replace
-        // the coat radiance without counting the sky twice.
+        // environment evaluation as the forward coat. Do not sample both
+        // legacy and automotive environments when only one is required.
         if(automotive){
             float reflectionRoughness=round(saturate(coatRoughness)*63)/63.0f;
             coatEnvironment=AutomotiveCoatEnvironment(coatReflection,reflectionRoughness,input.WorldPos);
             coatRoughness=reflectionRoughness;
+        }else{
+            coatEnvironment=physicalAtmosphere?SzAtmoSpec(coatReflection,coatRoughness)*environmentRadiance*EnvironmentControls.y:
+                panorama?DaylightEnvironment(coatReflection,coatRoughness,panorama):
+                SkyRadiance(coatReflection,l,environmentRadiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions,
+                    max(length(coatRayDx),length(coatRayDy)));
+            if(!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w<0.0f)
+                coatEnvironment=ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
         }
         float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV,packedPbr.r,coatRoughness);
         float coatIndirectTransmit = 1.0f - coatStrength * coatFresnel;

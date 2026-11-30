@@ -1,5 +1,6 @@
 #include "Renderer/DX12/PhysicalLighting.hpp"
 #include "Renderer/Lighting/TileLights.hpp"
+#include "Renderer/Geometry/PaintNormals.hpp"
 #include "Core/PackagedPath.hpp"
 #include "Core/Application.hpp"
 #include "Editor/Icons.h"
@@ -640,6 +641,7 @@ void Application::LoadBMWModel()
             for (float x : {-0.46f,0.46f})
                 AddRoundedTrim(vertices,indices,{x,0.403f,-2.142f},{0.037f,0.096f,0.055f});
         }
+        if(section.BodyPaint)Geometry::RepairPaintNormals(vertices,indices);
         const auto& name = material.Name;
         const bool wheel = section.NormalMap != 0 || name.starts_with("aluminium_") ||
             name.starts_with("Wheel_hub") || name.starts_with("VEMRAN") || name.starts_with("chrome_unpaintable");
