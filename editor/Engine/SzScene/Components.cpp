@@ -71,6 +71,7 @@ void RegisterBuiltinComponents(ComponentRegistry& r) {
         .Prop("environmentIntensity","Environment intensity",&Camera::environmentIntensity,PropType::Float).Range(0,100)
         .Prop("environmentRotation","Environment rotation",&Camera::environmentRotation,PropType::Float).Range(-360,360)
         .Prop("ddgiEnabled","RTXGI DDGI",&Camera::ddgiEnabled,PropType::Bool)
+        .Prop("ddgiRays","DDGI rays per probe (64/128/256/512)",&Camera::ddgiRays,PropType::Int).Range(64,512)
         .Prop("ddgiSpacing","DDGI probe spacing (m)",&Camera::ddgiSpacing,PropType::Float).Range(.25f,20)
         .Prop("ddgiIntensity","DDGI intensity",&Camera::ddgiIntensity,PropType::Float).Range(0,4)
         .Prop("ddgiHysteresis","DDGI hysteresis",&Camera::ddgiHysteresis,PropType::Float).Range(0,.99f)

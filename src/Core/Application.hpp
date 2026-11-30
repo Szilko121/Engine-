@@ -108,10 +108,13 @@ public:
         m_ShadowsEnabled=false;
     }
     void SetEditorIBL(float intensity,float rotation) { m_IBLIntensity=glm::max(intensity,0.0f); m_IBLRotation=glm::radians(rotation); }
-    void SetEditorDDGI(bool enabled,float spacing,float intensity,float hysteresis,bool relocation,bool classification) {
-        if(m_DDGI.settings.enabled!=enabled||m_DDGI.settings.relocation!=relocation||m_DDGI.settings.classification!=classification)m_DDGI.Reset();
-        m_DDGI.settings={enabled,spacing,hysteresis,intensity,relocation,classification};
+    void SetEditorDDGI(bool enabled,float spacing,float intensity,float hysteresis,bool relocation,bool classification,int rays=128,int debug=0) {
+        rays=DX12DDGI::NormalizeRays(rays);
+        if(m_DDGI.settings.enabled!=enabled||m_DDGI.settings.relocation!=relocation||m_DDGI.settings.classification!=classification||m_DDGI.settings.rays!=rays)m_DDGI.Reset();
+        m_DDGI.settings={enabled,spacing,hysteresis,intensity,relocation,classification,rays,debug};
     }
+    const std::string& DDGIStatus() const { return m_DDGI.Status(); }
+    void ResetDDGI() { m_DDGI.Reset(); }
     void SetPhysicalCamera(bool enabled,float iso,float aperture,float seconds,float compensation,float kelvin);
     int ResolveEditorMaterial(const std::filesystem::path& path, const MaterialAsset* preview = nullptr);
     struct BMWSlotInfo {

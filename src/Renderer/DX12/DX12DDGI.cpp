@@ -30,12 +30,12 @@ void Upload(ID3D12Resource* r,const void* data,size_t bytes,size_t offset=0){
     void* mapped=nullptr;D3D12_RANGE range{0,0};Check(r->Map(0,&range,&mapped),"DDGI upload failed");
     std::memcpy(static_cast<char*>(mapped)+offset,data,bytes);r->Unmap(0,nullptr);
 }
-std::string Defines(){return
+std::string Defines(int rays){return
     "#define HLSL 1\n"
     "#define RTXGI_COORDINATE_SYSTEM 2\n#define RTXGI_DDGI_RESOURCE_MANAGEMENT 1\n"
     "#define RTXGI_DDGI_SHADER_REFLECTION 0\n#define RTXGI_DDGI_BINDLESS_RESOURCES 0\n"
-    "#define RTXGI_DDGI_USE_SHADER_CONFIG_FILE 0\n#define RTXGI_DDGI_BLEND_SHARED_MEMORY 1\n"
-    "#define RTXGI_DDGI_BLEND_RAYS_PER_PROBE 128\n#define RTXGI_DDGI_BLEND_SCROLL_SHARED_MEMORY 0\n"
+    "#define RTXGI_DDGI_USE_SHADER_CONFIG_FILE 0\n#define RTXGI_DDGI_BLEND_SHARED_MEMORY "+std::to_string(rays<=128?1:0)+"\n"+
+    "#define RTXGI_DDGI_BLEND_RAYS_PER_PROBE "+std::to_string(rays)+"\n#define RTXGI_DDGI_BLEND_SCROLL_SHARED_MEMORY 0\n"+
     "#define RTXGI_DDGI_WAVE_LANE_COUNT 32\n";
 }
 }
@@ -53,25 +53,29 @@ struct DX12DDGI::Impl {
         D3D12_CPU_DESCRIPTOR_HANDLE CPU(UINT i)const{auto h=heap->GetCPUDescriptorHandleForHeapStart();h.ptr+=SIZE_T(i)*stride;return h;}
         D3D12_GPU_DESCRIPTOR_HANDLE GPU(UINT i)const{auto h=heap->GetGPUDescriptorHandleForHeapStart();h.ptr+=UINT64(i)*stride;return h;}
     };
-    std::unordered_map<UINT,std::unique_ptr<View>> views;
-    std::array<ComPtr<IDxcBlob>,8> shaders;
+    std::unordered_map<UINT64,std::unique_ptr<View>> views;
+    static UINT64 Key(UINT view,int rays){return (UINT64(view)<<32)|UINT(rays);}
+    std::unordered_map<int,std::array<ComPtr<IDxcBlob>,8>> shaderVariants;
     ComPtr<ID3D12RootSignature> traceRoot;
     ComPtr<ID3D12PipelineState> tracePSO;
     ComPtr<ID3D12PipelineState> resetPSO;
-    void Initialize(ID3D12Device* device){
-        if(tracePSO)return;
+    void Initialize(ID3D12Device* device,int rays){
+        auto& shaders=shaderVariants[rays];
+        if(!shaders[7]){
         const char* files[]={"ProbeBlendingCS.hlsl","ProbeBlendingCS.hlsl","ProbeRelocationCS.hlsl","ProbeRelocationCS.hlsl",
             "ProbeClassificationCS.hlsl","ProbeClassificationCS.hlsl","ReductionCS.hlsl","ReductionCS.hlsl"};
         const wchar_t* entries[]={L"DDGIProbeBlendingCS",L"DDGIProbeBlendingCS",L"DDGIProbeRelocationCS",L"DDGIProbeRelocationResetCS",
             L"DDGIProbeClassificationCS",L"DDGIProbeClassificationResetCS",L"DDGIReductionCS",L"DDGIExtraReductionCS"};
         for(UINT i=0;i<8;++i){
-            auto source=Defines()+"#define RTXGI_DDGI_BLEND_RADIANCE "+std::to_string(i==0?1:0)+"\n"+
+            auto source=Defines(rays)+"#define RTXGI_DDGI_BLEND_RADIANCE "+std::to_string(i==0?1:0)+"\n"+
                 "#define RTXGI_DDGI_PROBE_NUM_TEXELS "+std::to_string(i==1?16:8)+"\n"+
                 "#define RTXGI_DDGI_PROBE_NUM_INTERIOR_TEXELS "+std::to_string(i==1?14:6)+"\n"+
                 "#include \"/RTXGI/shaders/ddgi/"+files[i]+"\"\n";
             shaders[i]=CompileShader(source.c_str(),entries[i],L"cs_6_5");
             if(!shaders[i])throw std::runtime_error("RTXGI SDK shader compilation failed");
         }
+        }
+        if(tracePSO)return;
         D3D12_DESCRIPTOR_RANGE ranges[3]{};
         ranges[0]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,3,20,0,0};
         ranges[1]={D3D12_DESCRIPTOR_RANGE_TYPE_UAV,1,0,0,0};
@@ -97,7 +101,8 @@ struct DX12DDGI::Impl {
         ps.CS={reset->GetBufferPointer(),reset->GetBufferSize()};
         Check(device->CreateComputePipelineState(&ps,IID_PPV_ARGS(&resetPSO)),"DDGI reset PSO creation failed");
     }
-    void Create(ID3D12Device* d,View& v,ID3D12Resource* shadow){
+    void Create(ID3D12Device* d,View& v,ID3D12Resource* shadow,int rays){
+        const auto& shaders=shaderVariants.at(rays);
         D3D12_DESCRIPTOR_HEAP_DESC heap{};heap.Type=D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
         heap.NumDescriptors=HeapSize;heap.Flags=D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
         Check(d->CreateDescriptorHeap(&heap,IID_PPV_ARGS(&v.heap)),"DDGI heap creation failed");
@@ -112,7 +117,7 @@ struct DX12DDGI::Impl {
         srv.Shader4ComponentMapping=D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;srv.Texture2DArray.ArraySize=3;srv.Texture2DArray.MipLevels=1;
         d->CreateShaderResourceView(shadow,&srv,v.CPU(0));
         rtxgi::DDGIVolumeDesc desc{};desc.name=const_cast<char*>("SzEngine RTXGI DDGI");desc.rngSeed=731;
-        desc.probeCounts={16,8,16};desc.probeSpacing={2,2,2};desc.probeNumRays=128;
+        desc.probeCounts={16,8,16};desc.probeSpacing={2,2,2};desc.probeNumRays=rays;
         desc.movementType=rtxgi::EDDGIVolumeMovementType::Scrolling;
         desc.probeNumIrradianceTexels=8;desc.probeNumIrradianceInteriorTexels=6;
         desc.probeNumDistanceTexels=16;desc.probeNumDistanceInteriorTexels=14;
@@ -133,7 +138,7 @@ struct DX12DDGI::Impl {
         r.managed.probeRelocation={byte(2),byte(3)};r.managed.probeClassification={byte(4),byte(5)};
         r.managed.probeVariability={byte(6),byte(7)};
         CheckSDK(v.volume.Create(desc,r),"DDGI volume creation failed");v.ready=true;
-        std::cout<<"[RTXGI] SDK volume ready: 16x8x16 probes, 128 rays/probe, "<<v.volume.GetGPUMemoryUsedInBytes()<<" bytes\n";
+        std::cout<<"[RTXGI] SDK volume ready: 16x8x16 probes, "<<rays<<" rays/probe, "<<v.volume.GetGPUMemoryUsedInBytes()<<" bytes\n";
     }
 };
 DX12DDGI::DX12DDGI():impl(std::make_unique<Impl>()){}
@@ -144,9 +149,10 @@ bool DX12DDGI::Update(ID3D12Device* d,ID3D12GraphicsCommandList* cmd,UINT frame,
 {
     if(!settings.enabled||!tlas){status=settings.enabled?"DXR unavailable or empty scene":"Disabled";return false;}
     if(instances.size()>MeshDescriptors/3){status="DDGI instance descriptor limit exceeded";return false;}
-    impl->Initialize(d);
-    auto& ptr=impl->views[view];if(!ptr)ptr=std::make_unique<Impl::View>();auto& v=*ptr;
-    if(!v.ready)impl->Create(d,v,shadow);
+    const int rays=NormalizeRays(settings.rays);
+    impl->Initialize(d,rays);
+    auto& ptr=impl->views[Impl::Key(view,rays)];if(!ptr)ptr=std::make_unique<Impl::View>();auto& v=*ptr;
+    if(!v.ready)impl->Create(d,v,shadow,rays);
     const float spacing=std::clamp(settings.spacing,.25f,20.0f);
     // SDK scrolling preserves overlapping probes and clears only newly exposed planes.
     const bool move=v.revision!=revision||v.spacing!=spacing;
@@ -199,7 +205,7 @@ bool DX12DDGI::Update(ID3D12Device* d,ID3D12GraphicsCommandList* cmd,UINT frame,
         Barrier(cmd,data,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
         cmd->SetPipelineState(impl->tracePSO.Get());cmd->SetComputeRootDescriptorTable(3,v.GPU(2));
     }
-    cmd->Dispatch(4,2048,1);
+    cmd->Dispatch(UINT(rays/32),2048,1);
     D3D12_RESOURCE_BARRIER uav{};uav.Type=D3D12_RESOURCE_BARRIER_TYPE_UAV;uav.UAV.pResource=v.volume.GetProbeRayData();cmd->ResourceBarrier(1,&uav);
     v.volume.TransitionResources(cmd,rtxgi::d3d12::EDDGIExecutionStage::POST_PROBE_TRACE);
     auto* volume=&v.volume;
@@ -208,17 +214,17 @@ bool DX12DDGI::Update(ID3D12Device* d,ID3D12GraphicsCommandList* cmd,UINT frame,
     CheckSDK(rtxgi::d3d12::ClassifyDDGIVolumeProbes(cmd,1,&volume),"DDGI classification failed");
     v.volume.TransitionResources(cmd,rtxgi::d3d12::EDDGIExecutionStage::PRE_GATHER_PS);
     Barrier(cmd,v.constants.Get(),D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    v.gather=true;++v.updates;status="Active: 2048 probes / 262144 rays per update";return true;
+    v.gather=true;++v.updates;status="Active: 2048 probes / "+std::to_string(2048*rays)+" rays per update";return true;
 }
 void DX12DDGI::Bind(ID3D12GraphicsCommandList* cmd,UINT view)const{
-    auto it=impl->views.find(view);if(it==impl->views.end()||!it->second->gather)return;
+    auto it=impl->views.find(Impl::Key(view,NormalizeRays(settings.rays)));if(it==impl->views.end()||!it->second->gather)return;
     const auto& v=*it->second;auto* heap=v.heap.Get();cmd->SetDescriptorHeaps(1,&heap);
     cmd->SetGraphicsRootDescriptorTable(1,v.GPU(0));cmd->SetGraphicsRootDescriptorTable(8,v.GPU(9));
     cmd->SetGraphicsRootShaderResourceView(9,v.constants->GetGPUVirtualAddress());
-    const glm::vec4 options{std::clamp(settings.intensity,0.0f,4.0f),0,0,0};cmd->SetGraphicsRoot32BitConstants(10,4,&options,0);
+    const glm::vec4 options{std::clamp(settings.intensity,0.0f,4.0f),float(std::clamp(settings.debug,0,4)),0,0};cmd->SetGraphicsRoot32BitConstants(10,4,&options,0);
 }
 void DX12DDGI::End(ID3D12GraphicsCommandList* cmd,UINT view)const{
-    auto it=impl->views.find(view);if(it==impl->views.end()||!it->second->gather)return;
+    auto it=impl->views.find(Impl::Key(view,NormalizeRays(settings.rays)));if(it==impl->views.end()||!it->second->gather)return;
     auto& v=*it->second;v.volume.TransitionResources(cmd,rtxgi::d3d12::EDDGIExecutionStage::POST_GATHER_PS);
     Barrier(cmd,v.constants.Get(),D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);v.gather=false;
 }

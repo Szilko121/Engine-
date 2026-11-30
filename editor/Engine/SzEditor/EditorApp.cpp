@@ -368,6 +368,8 @@ void EditorApp::Frame(const fs::path& capture) {
     };
     std::vector<Graph::Use> compositeReads;
     for (auto& r : m_ctx.viewRequests) {
+        r.view.ddgi=m_ctx.ddgi;
+        if(m_ctx.standaloneGame)r.view.ddgi=DDGIPreviewSettings{};
         r.view.physicalAtmosphere = m_ctx.physicalAtmosphere;
         r.view.atmosphereRayleigh=m_ctx.atmosphereRayleigh;
         r.view.atmosphereMie=m_ctx.atmosphereMie;
@@ -789,11 +791,40 @@ void EditorApp::MainMenu() {
         }
         ImGui::MenuItem("Sun shadows",nullptr,&c.nativeShadows);
         ImGui::MenuItem("GPU instancing",nullptr,&c.nativeInstancing);
+        if(ImGui::BeginMenu("Global Illumination - RTXGI DDGI")){
+            auto& gi=c.ddgi;
+            ImGui::TextWrapped("%s",m_renderer->DDGIStatus().c_str());
+            for(const auto& pass:m_device->GpuPassTimings())
+                if(pass.name.find("RTXGI DDGI")!=std::string::npos)ImGui::Text("%s: %.3f ms",pass.name.c_str(),pass.ms);
+            ImGui::Separator();
+            ImGui::Checkbox("Override scene camera (preview)",&gi.overrideCamera);
+            ImGui::TextDisabled("Off: Camera Inspector settings or scene defaults");
+            ImGui::BeginDisabled(!gi.overrideCamera);
+            ImGui::Checkbox("Enable RTXGI DDGI",&gi.enabled);
+            ImGui::SliderFloat("GI intensity",&gi.intensity,0.0f,4.0f,"%.2f");
+            ImGui::SliderFloat("Probe spacing (m)",&gi.spacing,.25f,20.0f,"%.2f");
+            ImGui::SliderFloat("Hysteresis",&gi.hysteresis,0.0f,.99f,"%.2f");
+            const int rays[]={64,128,256,512};
+            if(ImGui::BeginCombo("Rays per probe",std::to_string(gi.rays).c_str())){
+                for(int n:rays)if(ImGui::Selectable(std::to_string(n).c_str(),gi.rays==n))gi.rays=n;
+                ImGui::EndCombo();
+            }
+            ImGui::Checkbox("Probe relocation",&gi.relocation);
+            ImGui::Checkbox("Probe classification",&gi.classification);
+            ImGui::Text("Requested ray budget: %d",gi.enabled?2048*gi.rays:0);
+            ImGui::EndDisabled();
+            if(ImGui::Combo("Debug view",&gi.debug,"Lit\0GI only\0Irradiance\0Probe distance\0Probe proximity / state\0")){
+                c.nativeMotionDebug=false;c.nativeGBufferDebug=0;
+            }
+            if(ImGui::Button("Reset GI history"))m_renderer->ResetDDGI();
+            if(ImGui::Button("Reset preview settings")){gi=DDGIPreviewSettings{};m_renderer->ResetDDGI();}
+            ImGui::EndMenu();
+        }
         if(ImGui::BeginMenu("Surface debug")){
-            if(ImGui::MenuItem("Lit",nullptr,!c.nativeMotionDebug&&c.nativeGBufferDebug==0)){c.nativeMotionDebug=false;c.nativeGBufferDebug=0;}
-            if(ImGui::MenuItem("Motion vectors",nullptr,c.nativeMotionDebug)){c.nativeMotionDebug=true;c.nativeGBufferDebug=0;}
+            if(ImGui::MenuItem("Lit",nullptr,!c.nativeMotionDebug&&c.nativeGBufferDebug==0)){c.nativeMotionDebug=false;c.nativeGBufferDebug=0;c.ddgi.debug=0;}
+            if(ImGui::MenuItem("Motion vectors",nullptr,c.nativeMotionDebug)){c.nativeMotionDebug=true;c.nativeGBufferDebug=0;c.ddgi.debug=0;}
             const char* modes[]={"Base color","Roughness","Metalness","World normal","Material AO","Log distance","Clear coat"};
-            for(int i=0;i<7;++i)if(ImGui::MenuItem(modes[i],nullptr,c.nativeGBufferDebug==i+2)){c.nativeGBufferDebug=i+2;c.nativeMotionDebug=false;}
+            for(int i=0;i<7;++i)if(ImGui::MenuItem(modes[i],nullptr,c.nativeGBufferDebug==i+2)){c.nativeGBufferDebug=i+2;c.nativeMotionDebug=false;c.ddgi.debug=0;}
             ImGui::EndMenu();
         }
         if(ImGui::BeginMenu("GPU timings")){

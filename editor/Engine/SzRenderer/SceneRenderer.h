@@ -23,7 +23,14 @@ struct ViewTarget {
     bool rendered = false;
 };
 
+// Editor-only override; the scene camera remains authoritative when disabled.
+struct DDGIPreviewSettings {
+    bool overrideCamera=false, enabled=true, relocation=true, classification=true;
+    float spacing=2.0f, intensity=1.0f, hysteresis=.95f;
+    int rays=128, debug=0;
+};
 struct RenderView {
+    DDGIPreviewSettings ddgi;
     Mat4 view = Mat4::Identity(), proj = Mat4::Identity();
     Vec3 cameraPos{};
     bool wireframe = false;
@@ -74,6 +81,8 @@ public:
     void PopulateGTADemo(Scene& scene);
     void ResetTemporalHistory();
     MyEngine::Application* NativeApp() { return m_native.get(); }
+    std::string DDGIStatus() const;
+    void ResetDDGI();
     const RenderStats& Stats() const { return m_stats; }
 private:
     struct GpuMesh {

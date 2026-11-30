@@ -6,11 +6,12 @@ SZ_TEST(DDGI_CameraSettingsSurviveSceneRoundTrip) {
     Scene source(&registry);auto* object=source.Create("GI Camera");
     auto* camera=static_cast<Camera*>(source.AddComponent(object,"Camera"));
     camera->ddgiEnabled=false;camera->ddgiSpacing=.75f;camera->ddgiIntensity=1.25f;
-    camera->ddgiHysteresis=.88f;camera->ddgiRelocation=false;camera->ddgiClassification=false;
+    camera->ddgiRays=256;camera->ddgiHysteresis=.88f;camera->ddgiRelocation=false;camera->ddgiClassification=false;
     Scene restored(&registry);std::vector<std::string> warnings;
     CHECK(SceneFromJson(restored,SceneToJson(source),&warnings).ok());CHECK(warnings.empty());
     auto* result=restored.Find(object->id)->Get<Camera>();CHECK(result);
     CHECK(!result->ddgiEnabled&&!result->ddgiRelocation&&!result->ddgiClassification);
+    CHECK(result->ddgiRays==256);
     CHECK(result->ddgiSpacing==.75f&&result->ddgiIntensity==1.25f&&result->ddgiHysteresis==.88f);
 }
 SZ_TEST(DDGI_OldCameraScenesReceiveUsableDefaults) {
@@ -20,5 +21,6 @@ SZ_TEST(DDGI_OldCameraScenesReceiveUsableDefaults) {
     CHECK(SceneFromJson(scene,json.value(),&warnings).ok());
     auto* camera=scene.Find(1)->Get<Camera>();CHECK(camera);
     CHECK(camera->ddgiEnabled&&camera->ddgiRelocation&&camera->ddgiClassification);
+    CHECK(camera->ddgiRays==128);
     CHECK(camera->ddgiSpacing==2&&camera->ddgiIntensity==1);
 }

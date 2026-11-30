@@ -638,6 +638,9 @@ ViewTarget& SceneRenderer::RenderMaterialSphere(const MyEngine::MaterialAsset& m
     return target;
 }
 void SceneRenderer::ResetTemporalHistory(){if(m_native)m_native->ResetTemporalHistory();}
+std::string SceneRenderer::DDGIStatus() const { return m_native ? m_native->DDGIStatus() : "Waiting for native renderer"; }
+void SceneRenderer::ResetDDGI() { if(m_native)m_native->ResetDDGI(); }
+
 void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, ViewTarget& target)
 {
     if (!m_native) m_native=std::make_unique<MyEngine::Application>(m_dev.Get());
@@ -1000,15 +1003,19 @@ void SceneRenderer::RenderNative(const Scene& scene, const RenderView& view, Vie
         if (foundPhysicalCamera || !object.active) return;
         if (auto* camera=object.Get<Camera>(); camera && camera->enabled) {
             m_native->SetEditorIBL(camera->environmentIntensity,camera->environmentRotation);
-            m_native->SetEditorDDGI(camera->ddgiEnabled,camera->ddgiSpacing,camera->ddgiIntensity,camera->ddgiHysteresis,
-                camera->ddgiRelocation,camera->ddgiClassification);
+            if(!view.ddgi.overrideCamera)m_native->SetEditorDDGI(camera->ddgiEnabled,camera->ddgiSpacing,camera->ddgiIntensity,camera->ddgiHysteresis,
+                camera->ddgiRelocation,camera->ddgiClassification,camera->ddgiRays,view.ddgi.debug);
             m_native->SetPhysicalCamera(camera->physicalExposure,camera->iso,camera->aperture,camera->shutterSeconds,
                 camera->exposureCompensation,camera->whiteBalanceKelvin);
             foundPhysicalCamera=true;
         }
     });
     m_native->SetPhysicalAtmosphere(view.physicalAtmosphere);
-    if(!foundPhysicalCamera)m_native->SetEditorDDGI(true,2,1,.95f,true,true);
+    if(!foundPhysicalCamera&&!view.ddgi.overrideCamera)m_native->SetEditorDDGI(true,2,1,.95f,true,true,128,view.ddgi.debug);
+    if(view.ddgi.overrideCamera) {
+        const auto& gi=view.ddgi;
+        m_native->SetEditorDDGI(gi.enabled,gi.spacing,gi.intensity,gi.hysteresis,gi.relocation,gi.classification,gi.rays,gi.debug);
+    }
     m_native->SetAtmosphereMedium(view.atmosphereRayleigh,view.atmosphereMie,view.atmosphereOzone,view.atmosphereGround);
     m_native->SetSunElevationOverride(view.sunElevationOverride);
     m_native->SetToneMapping(view.toneMapping);

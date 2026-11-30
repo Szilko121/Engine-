@@ -11,7 +11,10 @@ public:
         bool enabled=true;
         float spacing=2.0f, hysteresis=0.95f, intensity=1.0f;
         bool relocation=true, classification=true;
+        int rays=128, debug=0;
     } settings;
+    // 32 fixed diagnostic rays leave no radiance rays at a 32-ray budget.
+    static constexpr int NormalizeRays(int n) { return n<96?64:n<192?128:n<384?256:512; }
     DX12DDGI();
     ~DX12DDGI();
     bool Update(ID3D12Device*,ID3D12GraphicsCommandList*,UINT frame,UINT view,
