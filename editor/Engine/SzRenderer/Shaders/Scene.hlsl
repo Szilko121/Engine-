@@ -2,6 +2,7 @@
 #include "HillaireCommon.hlsli"
 
 #include "AtmosphereV2.hlsli"
+#include "SunsetReference.hlsli"
 #include "DDGICommon.hlsli"
 
 // ============================ HANGOLHATÓ ÁLLANDÓK ============================
@@ -122,6 +123,18 @@ PSInput VSInstanced(VSInput input,InstanceInput instance)
 
 static const float Pi = 3.14159265f;
 
+// AtmosphereControls.x: 0 legacy sky, 1 physical atmosphere, 2 sunset reference.
+bool SzSunsetActive() { return AtmosphereControls.x > 1.5f; }
+// Glossy lookups of the sunset reference use the full-resolution sky and ground;
+// rough ones blend into the prefiltered LUT. Same units as SzAtmoSpec.
+float3 SzSurfaceSpec(float3 ray, float roughness)
+{
+    if (!SzSunsetActive() || roughness >= 0.36f) return SzAtmoSpec(ray, roughness);
+    float3 sharp = SzRefEnvironment(ray, SkySun.xyz, saturate(roughness * 1.8f)) / kSzRefSunIntensity;
+    float blend = smoothstep(0.14f, 0.36f, roughness);
+    return blend <= 0.0f ? sharp : lerp(sharp, SzAtmoSpec(ray, roughness), blend);
+}
+
 #include "SunShadow.hlsli"
 
 float3 LinearToSrgb(float3 color)
@@ -157,6 +170,9 @@ float3 FilmicDisplayColor(float3 radiance)
 
 float3 DisplayTransform(float3 radiance)
 {
+    // The reference colours are authored against this curve; it overrides the
+    // editor tone-mapping selection for the sunset reference scene only.
+    if(SzSunsetActive()) return LinearToSrgb(SzRefTonemapLinear(radiance));
     uint mode=DisplayToneMode();
     if(mode==0u) return FilmicDisplayColor(radiance);
     // UNORM backbuffer, not an sRGB RTV: encode exactly once.
@@ -613,7 +629,7 @@ float3 AutomotiveCoatEnvironment(float3 ray,float roughness,float3 world)
 {
     const float3 environmentRadiance=max(SkyColor.w,0.0f).xxx;
     if(AtmosphereControls.x>.5f)
-        return SzAtmoSpec(ray,roughness)*environmentRadiance*EnvironmentControls.y;
+        return SzSurfaceSpec(ray,roughness)*environmentRadiance*EnvironmentControls.y;
     uint panorama=(uint)ShadowCameraForward.w;
     if(panorama){
         // Near-mirror varnish reflects the same rotated weather panorama
@@ -655,7 +671,9 @@ float4 SkyPS(SkyVertex i) : SV_Target
     // The daylight sky is an independent illuminant; atmospheric wavelength
     // scattering still determines its color and the sun's transmittance.
     const float3 environmentRadiance=max(SkyColor.w,0.0f).xxx;
-    if (SkyEnvironment.z > 0.5f) {
+    if (SkyEnvironment.z > 1.5f) {
+        color = SzRefSky(ray, SkySun.xyz, 0.0f) * (max(SkyColor.w, 0.0f) / kSzRefSunIntensity);
+    } else if (SkyEnvironment.z > 0.5f) {
         float3 solar=SrgbToLinear(saturate(SkyColor.rgb))*max(SkyColor.w,0.0f);
         color=SzAtmoSky(ray)*environmentRadiance;
         float r=SZ_R+SkyObserver.x;
@@ -1482,6 +1500,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     float3 faceNormal = dot(faceCross,faceCross)>1e-16f ? normalize(faceCross) : n;
     if(dot(faceNormal,geometricNormal)<0) faceNormal=-faceNormal;
     float puddleReflection = 0.0f;
+    // Ground of the sunset reference: shaded by SzRefGround further below.
+    const bool sunsetGround = SzSunsetActive() && SurfaceControls.x > 0.5f;
     // Condition the UV Jacobian before testing it: zooming in reduces both
     // derivatives, but must not disable a valid normal map.
     float uvScale = max(max(length(uvDx), length(uvDy)), 1e-20f);
@@ -1753,7 +1773,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     const float3 skyScale = saturate(environmentRadiance) * TwilightWeight(l.y);
     const uint panorama = (uint)ShadowCameraForward.w;
     const float3 reflection = FilamentReflectedVector(n,v,roughness);
-    float3 reflectedSky = physicalAtmosphere ? SzAtmoSpec(reflection,roughness)*environmentRadiance*EnvironmentControls.y :
+    // (the sunset ground evaluates its own reflection: skip the duplicate lookup)
+    float3 reflectedSky = sunsetGround ? 0.0f.xxx : physicalAtmosphere ? SzSurfaceSpec(reflection,roughness)*environmentRadiance*EnvironmentControls.y :
         panorama ? DaylightEnvironment(reflection, roughness, panorama)
         : SkyRadiance(reflection, l, environmentRadiance, 0, roughness, altitudeKm, Material.w, RenderOptions,
             max(length(reflectedDx),length(reflectedDy)));
@@ -1878,7 +1899,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             coatEnvironment=AutomotiveCoatEnvironment(coatReflection,reflectionRoughness,input.WorldPos);
             coatRoughness=reflectionRoughness;
         }else{
-            coatEnvironment=physicalAtmosphere?SzAtmoSpec(coatReflection,coatRoughness)*environmentRadiance*EnvironmentControls.y:
+            coatEnvironment=physicalAtmosphere?SzSurfaceSpec(coatReflection,coatRoughness)*environmentRadiance*EnvironmentControls.y:
                 panorama?DaylightEnvironment(coatReflection,coatRoughness,panorama):
                 SkyRadiance(coatReflection,l,environmentRadiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions,
                     max(length(coatRayDx),length(coatRayDy)));
@@ -1891,12 +1912,12 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             + (packedPbr.r * diffuseFill + specularFill * FilamentSpecularAO(nDotV,packedPbr.r,roughness)) * coatIndirectTransmit
             + coatIndirect * coatStrength;
     }
-    if ((physicalAtmosphere||panorama) && puddleReflection > 0) {
+    if ((physicalAtmosphere||panorama) && puddleReflection > 0 && !sunsetGround) {
         const float3 waterNormal=normalize(lerp(n,faceNormal,.75f));
         const float3 waterRay=reflect(-v,waterNormal);
         const float waterFresnel=F_Schlick(0.0204f.xxx,saturate(dot(waterNormal,v))).r;
         const float skyVis=WaterSkyVisibility(input.WorldPos,waterRay);
-        float3 waterSky=physicalAtmosphere?SzAtmoSpec(waterRay,.045f)*environmentRadiance*EnvironmentControls.y:
+        float3 waterSky=physicalAtmosphere?SzSurfaceSpec(waterRay,.045f)*environmentRadiance*EnvironmentControls.y:
             DaylightEnvironment(waterRay,.045f,panorama);
         waterSky=lerp(waterSky*skyVis,localReflection,saturate(localWeight*.6f));
         // Two dielectric interfaces: attenuate the substrate, then add water
@@ -1907,6 +1928,20 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float3 waterSun=FilamentSurfaceLobe(waterNormal,v,l,0.0f.xxx,0.0204f.xxx,waterRoughness,SkySun.w)*directLight;
         float3 substrate=(direct+transmitted+packedPbr.r*diffuseFill)*(1-waterFresnel)*.78f;
         linearColor=lerp(linearColor,substrate+waterSky*waterFresnel+waterSun,puddleReflection);
+    }
+    if (sunsetGround) {
+        const float3 eyeDelta = input.WorldPos - ShadowCameraPosition.xyz;
+        // geometric mean of the anisotropic pixel footprint on the ground plane
+        const float groundFootprint = 0.8f * sqrt(max(length(worldDx.xz) * length(worldDy.xz), 1e-12f));
+        const float underCar = lerp(0.25f, 1.0f, WaterSkyVisibility(input.WorldPos, float3(0,1,0)));
+        float wetFilmAmount; float3 groundNormal;
+        const float3 ground = SzRefGround(input.WorldPos, v, l, groundFootprint, length(eyeDelta),
+            shadow, underCar, wetFilmAmount, groundNormal);
+        linearColor = ground * (environmentRadiance / kSzRefSunIntensity);
+        // hand the water film to the screen-space pass so the car reflects in it
+        puddleReflection = wetFilmAmount * 0.42f;
+        n = normalize(lerp(groundNormal, float3(0,1,0), wetFilmAmount * 0.8f));
+        roughness = lerp(0.55f, 0.12f, wetFilmAmount);
     }
     float opacity = Color.a < 1.0f ? Color.a * textureAlpha : 1.0f;
     float coverage = opacity;
@@ -1933,7 +1968,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             linearColor=linearColor*airT+max(airL,0.0f)*(1.0f-airT);
         }
     }
-    if(physicalAtmosphere) {
+    // The sunset reference authors its own horizon haze.
+    if(physicalAtmosphere && !SzSunsetActive()) {
         float3 delta=input.WorldPos-ShadowCameraPosition.xyz;
         float distance=length(delta);
         if(distance>0.01f){

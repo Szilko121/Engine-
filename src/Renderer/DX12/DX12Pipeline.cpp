@@ -338,7 +338,7 @@ D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommand
     AtmosphereFrame& frame,glm::vec4 key,glm::vec4 medium,float cloudCoverage) const
 {
     // Match AtmosphereV2.hlsli: one float4 per LUT texel.
-    constexpr UINT64 bytes=16ull*(256*64+32*32+256*144+32*16+64*32*4+2*32*16*24);
+    constexpr UINT64 bytes=16ull*(256*64+32*32+512*288+32*16+64*32*4+2*32*16*24);
     // GPU-only LUT: one cache per view, all updates and reads are submitted
     // to the same direct queue. Do not maintain independently generated
     // copies for alternating CPU frame slots.
@@ -374,7 +374,7 @@ D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommand
     const glm::vec4 cloud{cloudCoverage,0,0,0};
     cmd->SetComputeRoot32BitConstants(0,4,&cloud,8);
     cmd->SetComputeRootUnorderedAccessView(1,frame.buffer->GetGPUVirtualAddress());
-    const UINT groups[6][3]={{32,8,1},{4,4,1},{32,18,1},{4,2,1},{8,4,4},{4,2,24}};
+    const UINT groups[6][3]={{32,8,1},{4,4,1},{64,36,1},{4,2,1},{8,4,4},{4,2,24}};
     D3D12_RESOURCE_BARRIER uav{};uav.Type=D3D12_RESOURCE_BARRIER_TYPE_UAV;uav.UAV.pResource=frame.buffer.Get();
     for(UINT i=rebuildMedium?0u:2u;i<6;++i){
         cmd->SetPipelineState(m_AtmosphereComputePSO[i].Get());

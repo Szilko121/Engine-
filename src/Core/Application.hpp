@@ -95,8 +95,8 @@ public:
         // ContactOcclusion consumes the resolved native geometry buffer.
         m_SSAOEnabled=false;
         m_SkyMode = showroom ? 3 : 0;
-        m_ExposureEV = sunsetReference ? -0.65f : showroom ? -0.4f : 0.0f;
-        m_CloudCoverage = sunsetReference ? 0.68f : showroom ? 0.53f : 0.65f;
+        m_ExposureEV = sunsetReference ? 0.0f : showroom ? -0.4f : 0.0f;
+        m_CloudCoverage = sunsetReference ? 0.53f : showroom ? 0.53f : 0.65f;
     }
     // Dedicated preview context: same PBR pipeline, neutral illumination,
     // no scene-specific atmosphere, temporal effects or expensive scene DXR.
@@ -320,6 +320,7 @@ private:
     UINT m_MaterialDetailOffset = 0;
     UINT m_MaterialNormalOffset = 0;
     UINT m_AsphaltDetailOffset = 0;
+    UINT m_SunsetSkyOffset = 0;
     UINT m_DaylightSkyOffset = 0;
     int m_SkyMode = 0;
     D3D12_RECT   m_SceneRect{};

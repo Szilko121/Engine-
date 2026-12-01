@@ -24,6 +24,9 @@
           "enabled": true,
           "props": {
             "type": "Directional",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [1, 0.84, 0.65, 1],
             "intensity": 5.2,
             "sourceAngleDegrees": 1.6,
@@ -1791,6 +1794,9 @@
           "enabled": true,
           "props": {
             "type": "Point",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [1, 0.74, 0.38, 1],
             "intensity": 15,
             "sourceAngleDegrees": 0.5357,
@@ -1821,6 +1827,9 @@
           "enabled": true,
           "props": {
             "type": "Point",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [1, 0.74, 0.38, 1],
             "intensity": 15,
             "sourceAngleDegrees": 0.5357,
@@ -1851,6 +1860,9 @@
           "enabled": true,
           "props": {
             "type": "Point",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [1, 0.22, 0.65, 1],
             "intensity": 11,
             "sourceAngleDegrees": 0.5357,
@@ -1881,6 +1893,9 @@
           "enabled": true,
           "props": {
             "type": "Point",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [0.14, 0.88, 1, 1],
             "intensity": 11,
             "sourceAngleDegrees": 0.5357,
@@ -1911,6 +1926,9 @@
           "enabled": true,
           "props": {
             "type": "Point",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [1, 0.28, 0.72, 1],
             "intensity": 10,
             "sourceAngleDegrees": 0.5357,
@@ -1941,6 +1959,9 @@
           "enabled": true,
           "props": {
             "type": "Point",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [0.18, 0.92, 0.96, 1],
             "intensity": 10,
             "sourceAngleDegrees": 0.5357,

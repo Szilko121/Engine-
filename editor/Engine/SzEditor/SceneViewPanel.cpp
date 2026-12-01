@@ -114,7 +114,7 @@ void SceneViewPanel::UseBMWSunsetReferenceCamera() {
     // Side profile: the car's -Z nose faces screen left. Camera is slightly
     // above wheel height, with a small upward tilt and a low horizon.
     m_cam.yaw=-90.0f;
-    m_cam.pitch=-1.9f;
+    m_cam.pitch=-1.97f;
     m_cam.fov=30.0f;
     m_cam.dist=6.0f;
     m_cam.ortho=false;

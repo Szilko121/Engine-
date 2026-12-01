@@ -10,7 +10,7 @@ static const float3 SZ_MIE=0.003996f.xxx, SZ_MIE_EXT=0.00444f.xxx;
 static const float3 SZ_OZONE=float3(0.000650f,0.001881f,0.000085f);
 static const float3 SZ_GROUND=0.18f.xxx;
 static const uint SZ_TW=256, SZ_TH=64, SZ_MW=32, SZ_MH=32;
-static const uint SZ_SW=256, SZ_SH=144, SZ_IW=32, SZ_IH=16;
+static const uint SZ_SW=512, SZ_SH=288, SZ_IW=32, SZ_IH=16;
 static const uint SZ_PW=64, SZ_PH=32, SZ_PL=4;
 static const uint SZ_AW=32, SZ_AH=16, SZ_AD=24;
 static const uint SZ_T=0, SZ_M=SZ_T+SZ_TW*SZ_TH;

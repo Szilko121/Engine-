@@ -24,6 +24,9 @@
           "enabled": true,
           "props": {
             "type": "Directional",
+            "physicalUnits": false,
+            "kelvin": 6500,
+            "innerSpotAngle": 20,
             "color": [1, 0.985, 0.955, 1],
             "intensity": 7.4,
             "sourceAngleDegrees": 0.5357,

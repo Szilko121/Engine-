@@ -1146,7 +1146,12 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     }
     // Atmosphere attenuates the authored solar spectrum. Do not silently
     // replace the directional light's color or temperature with white.
-    const bool physicalSky=m_PhysicalAtmosphere && !m_MaterialPreviewLighting;
+    // The sunset reference is built on the atmosphere LUT path, so it does not
+    // depend on the editor's sky checkbox.
+    const bool physicalSky=(m_PhysicalAtmosphere || m_SunsetReferenceLighting) && !m_MaterialPreviewLighting;
+    const bool sunsetReference=physicalSky && m_SunsetReferenceLighting;
+    // Shader mode: 0 legacy sky, 1 physical atmosphere, 2 sunset reference.
+    const float atmosphereMode=sunsetReference ? 2.0f : (physicalSky ? 1.0f : 0.0f);
     // Auxiliary renderers must bind a PSO matching the actual scene targets,
     // including when the editor switches MSAA between views.
     const UINT sceneSamples=m_DX12->GetSceneSampleCount();
@@ -1477,7 +1482,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         // sun direction aligned with direct lighting instead of a fixed zenith.
         !m_MaterialPreviewLighting ? glm::vec4(-lightDir,observerAltitude) : glm::vec4(0,1,0,0.002f),
         physicalSky ? m_AtmosphereMedium : glm::vec4(1,1,1,0.18f),
-        physicalSky?glm::clamp(m_CloudCoverage,0.0f,1.0f):0.0f);
+        physicalSky?glm::clamp(m_CloudCoverage,0.0f,1.0f)+(sunsetReference?2.0f:0.0f):0.0f);
     endGpu(atmosphereTiming);
     const auto skyTiming=beginGpu("Sky");
     auto skyOptions = renderOptions;
@@ -1488,7 +1493,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     // motion vectors and must not oscillate with the Halton sequence.
     m_Pipeline.DrawSky(cmd, glm::inverse(glm::transpose(stableCameraClip)), glm::vec4(-lightDir, sunSinHalfAngle),
         lightColor, {observerAltitude, skyStyle, environment, m_PalmShowcaseMode ? 1.0f : 0.0f},
-        skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,physicalSky ? 1.0f : 0.0f,0}, atmosphere);
+        skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,atmosphereMode,0}, atmosphere);
     endGpu(skyTiming);
     const auto geometryTiming=beginGpu("Surface lighting");
     m_DX12->BindSceneRenderTargets(true);
@@ -1640,7 +1645,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         }
         bool twoSidedMaterial = false;
         constants.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_MaterialPreviewLighting ? 1.0f : (m_LegacyPBR ? -1.0f : 0.0f)};
-        constants.AtmosphereControls={physicalSky ? 1.0f : 0.0f,atmosphereAltitude,observerAltitude,m_SunContactShadows?1.0f:0.0f};
+        constants.AtmosphereControls={atmosphereMode,atmosphereAltitude,observerAltitude,m_SunContactShadows?1.0f:0.0f};
         const int giDebug=m_DDGI.settings.debug;
         constants.DDGIControls={ddgiActive?std::clamp(m_DDGI.settings.intensity,0.0f,4.0f):0.0f,
             ddgiActive&&giDebug>=1&&giDebug<=4?float(giDebug):0.0f,ddgiActive?1.0f:0.0f,ddgiActive?m_DDGI.HistoryConfidence(viewId):0.0f};
@@ -1844,7 +1849,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     postEnvironment.ShadowCameraForward=glm::vec4(cameraForward,environment);
     postEnvironment.Corrosion.y=m_PalmShowcaseMode?1.0f:0.0f;
     postEnvironment.EnvironmentControls={float(m_FilamentSpecularOffset),m_IBLIntensity,m_IBLRotation,m_MaterialPreviewLighting?1.0f:(m_LegacyPBR?-1.0f:0.0f)};
-    postEnvironment.AtmosphereControls={physicalSky?1.0f:0.0f,atmosphereAltitude,observerAltitude,0};
+    postEnvironment.AtmosphereControls={atmosphereMode,atmosphereAltitude,observerAltitude,0};
     m_Pipeline.DrawToneMap(cmd, m_DX12->GetSceneColorSrvHeap(), viewProj,
         {viewport.TopLeftX, viewport.TopLeftY, width, height},
         {m_PhysicalCamera ? m_PhysicalCameraEV : m_ExposureEV,

@@ -1,6 +1,7 @@
 // Independent implementation of the LUT method in Hillaire EGSR 2020.
 #define SZ_ATMO_COMPUTE 1
 #include "AtmosphereV2.hlsli"
+#include "SunsetReference.hlsli"
 
 void Put(uint i,float3 v){SzAtmoData.Store4(i*16u,asuint(float4(max(v,0.0f),1)));}
 float3 IntegrateExt(float3 e,float d)
@@ -159,6 +160,13 @@ void CS_Sky(uint3 p:SV_DispatchThreadID)
     if(p.x>=SZ_SW||p.y>=SZ_SH)return;
     float3 d=SzAtmoDir((float2(p.xy)+0.5f)/float2(SZ_SW,SZ_SH));
     float r=SZ_R+clamp(SunAndAltitude.w,0.002f,99.9f);
+    // CloudControls.x >= 2 selects the sunset reference: diffuse, specular and
+    // GI LUTs are then convolved from the same sky that is drawn on screen.
+    if(CloudControls.x>1.5f){
+        float3 reference=SzRefEnvironment(d,SunAndAltitude.xyz,0.35f)/kSzRefSunIntensity;
+        SzAtmoData.Store4((SZ_S+p.y*SZ_SW+p.x)*16u,asuint(float4(max(reference,0.0f),1.0f)));
+        return;
+    }
     Integral s=March(r,d,SunAndAltitude.xyz,1e9f,32,true,true);
     float4 cloudy=CompositeCloud(r,d,SunAndAltitude.xyz,s.L);
     SzAtmoData.Store4((SZ_S+p.y*SZ_SW+p.x)*16u,asuint(float4(max(cloudy.rgb,0),cloudy.a)));
