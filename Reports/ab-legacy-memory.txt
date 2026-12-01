@@ -1,1 +1,0 @@
-legacy baseline adapter MiB=1789 peak adapter MiB=2991

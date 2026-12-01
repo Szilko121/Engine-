@@ -1,9 +1,0 @@
-﻿{
-    "commit":  "9a8b11c6ef331a86c9b0a98f251035246cf85a21",
-    "sceneHash":  "C31C74F0826DCD5438C9AA1DE51440E3E36C199FA578D99445AC552031FCF1E5",
-    "comparison":  "same executable, only sun projection differs",
-    "samples":  8,
-    "before":  "C:\\Users\\cseke\\Downloads\\MyEngine\\Reports\\BMW-Comparison\\20261130-151425\\before.bmp",
-    "repeatCapture":  "C:\\Users\\cseke\\Downloads\\MyEngine\\Reports\\BMW-Comparison\\20261130-151425\\after-repeat.bmp",
-    "after":  "C:\\Users\\cseke\\Downloads\\MyEngine\\Reports\\BMW-Comparison\\20261130-151425\\after.bmp"
-}

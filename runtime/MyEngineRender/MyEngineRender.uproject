@@ -1,8 +1,0 @@
-{
-    "FileVersion": 3,
-    "EngineAssociation": "5.8",
-    "Modules": [
-        { "Name": "MyEngineRender", "Type": "Runtime", "LoadingPhase": "Default" },
-        { "Name": "TP_ThirdPerson", "Type": "Runtime", "LoadingPhase": "Default" }
-    ]
-}
