@@ -413,6 +413,7 @@ const UINT back=1-v.front;
     const float history=reset?0.0f:std::min(
         std::min(std::clamp(settings.hysteresis,0.0f,.99f),(localLightsChanged||materialsChanged)?.35f:.99f),
         float(v.updates)/float(v.updates+1u));
+    sun.w=float(v.updates&0x00ffffffu);
     const glm::vec4 lighting[]={sun,sunColor,{skyIntensity,float(directions),history,float(phase)}};
     cmd->SetComputeRoot32BitConstants(8,12,lighting,0);
     cmd->Dispatch(ProbeCount,1,1);
@@ -500,7 +501,7 @@ bool DX12DDGI::CompositeGI(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,U
     gather.sunColor=in.sunColor;
     gather.gather={in.traceMax,resetHistory?1.0f:0.0f,in.intensity,1.0f};
     gather.texInfo={float(targetWidth),float(targetHeight),1.0f/float(targetWidth),1.0f/float(targetHeight)};
-    gather.camera={float(v.updates%6),0,0,float(in.msaaSamples)};
+    gather.camera={float(v.updates&0x00ffffffu),NormalizeRays(settings.rays)>=128?2.0f:1.0f,0,float(in.msaaSamples)};
     gather.viewportInfo={float(in.left),float(in.top),float(in.left+in.width),float(in.top+in.height)};
     if(v.uboMapped)std::memcpy(v.uboMapped+frame*256,&gather,sizeof(gather));
 
