@@ -1158,6 +1158,8 @@ struct SceneOutput
     float4 Motion : SV_Target2;
     float4 Albedo : SV_Target3;
     float4 MaterialData : SV_Target4;
+    float4 GIProbeContribution : SV_Target5; // exact forward probe contribution + device depth
+    float4 GIDiffuseResponse : SV_Target6;   // response to E/pi, alpha marks valid surface
 };
 
 
@@ -1907,6 +1909,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         transmitted += Foliage.y * baseColor * packedPbr.r * oppositeSky;
     }
     if (!physicalAtmosphere && ((uint)MaterialFlags.x & 16u) != 0) diffuseFill = max(diffuseFill, baseColor * float3(.25,.27,.30));
+    float3 giProbeContribution=0.0f, giDiffuseResponse=0.0f;
+    bool giReplaceable=DDGIControls.z==1.0f && DDGIControls.x>0 && !thinLeaf && !(automotive&&coatStrength>0);
     if(DDGIControls.z==1.0f && DDGIControls.x>0){
         float3 diffuseBRDF=baseColor*(1-metallic)*(1-environmentFresnel);
         // Blend radiance contributions directly. Dividing by a nearly black
@@ -1916,6 +1920,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         // Exterior paint has an open view of the sky. A newly traced or
         // temporarily classified probe cannot make that stable sky fill black.
         if(automotive)diffuseFill=max(diffuseFill,skyFallback*0.70f);
+        giProbeContribution=packedPbr.r*(diffuseFill-skyFallback);
+        giDiffuseResponse=packedPbr.r*diffuseBRDF*max(DDGIControls.x,0.0f)*saturate(DDGIControls.w);
     }
     float3 linearColor = direct + transmitted + packedPbr.r * diffuseFill
         + specularFill * FilamentSpecularAO(nDotV, packedPbr.r, roughness);
@@ -1943,6 +1949,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         }
         float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV,packedPbr.r,coatRoughness);
         float coatIndirectTransmit = 1.0f - coatStrength * coatFresnel;
+        giProbeContribution*=coatIndirectTransmit;
+        giDiffuseResponse*=coatIndirectTransmit;
         linearColor = direct + transmitted * CoatLightTransmission(v,l,coatStrength)
             + (packedPbr.r * diffuseFill + specularFill * FilamentSpecularAO(nDotV,packedPbr.r,roughness)) * coatIndirectTransmit
             + coatIndirect * coatStrength;
@@ -1951,7 +1959,10 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         // Match the warm, shaded vertical body panels without dimming the
         // sun-facing hood or the roof. Applied after both coat layers.
         float sideShade=1.0f-smoothstep(.15f,.55f,n.y);
-        linearColor*=lerp(1.0f.xxx,float3(.88f,.82f,.75f),sideShade);
+        float3 panelTransmission=lerp(1.0f.xxx,float3(.88f,.82f,.75f),sideShade);
+        linearColor*=panelTransmission;
+        giProbeContribution*=panelTransmission;
+        giDiffuseResponse*=panelTransmission;
     }
     if ((physicalAtmosphere||panorama) && puddleReflection > 0 && !sunsetGround) {
         const float3 waterNormal=normalize(lerp(n,faceNormal,.75f));
@@ -1969,6 +1980,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float3 waterSun=FilamentSurfaceLobe(waterNormal,v,l,0.0f.xxx,0.0204f.xxx,waterRoughness,SkySun.w)*directLight;
         float3 substrate=(direct+transmitted+packedPbr.r*diffuseFill)*(1-waterFresnel)*.78f;
         linearColor=lerp(linearColor,substrate+waterSky*waterFresnel+waterSun,puddleReflection);
+        // Wet-film normal differs from the diffuse normal used by the gather.
+        // Preserve the forward result until a separate layered BSDF is available.
+        giReplaceable=false;
     }
     if (sunsetGround) {
         const float3 eyeDelta = input.WorldPos - ShadowCameraPosition.xyz;
@@ -1981,6 +1995,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         const float3 ground = SzRefGround(input.WorldPos, v, l, groundFootprint, length(eyeDelta),
             shadow * cloudSunVisibility, underCar, SkyOptions.z, asphaltAlbedo, asphaltNormal, wetFilmAmount, groundNormal);
         linearColor = ground * (environmentRadiance / kSzRefSunIntensity);
+        giReplaceable=false; // art-directed ground replaces the original lighting
         // hand the water film to the screen-space pass so the car reflects in it
         puddleReflection = wetFilmAmount * 0.12f;
         n = normalize(lerp(groundNormal, float3(0,1,0), wetFilmAmount * 0.8f));
@@ -1988,6 +2003,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     }
     float opacity = Color.a < 1.0f ? Color.a * textureAlpha : 1.0f;
     float coverage = opacity;
+    if(opacity<1.0f || Color.a<1.0f)giReplaceable=false;
     if (opacity < 1 && metallic < 0.1f) {
         // Thin dielectric panes: preserve reflected energy under alpha-to-coverage.
         float fresnel = F_Schlick(0.043f.xxx, abs(dot(n,v))).r;
@@ -2009,6 +2025,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
                 SkyRadiance(delta/distance,l,environmentRadiance,0,0.25f,altitudeKm,Material.w,RenderOptions,
                     max(length(worldDx),length(worldDy))/max(distance,.01f));
             linearColor=linearColor*airT+max(airL,0.0f)*(1.0f-airT);
+            giProbeContribution*=airT;
+            giDiffuseResponse*=airT;
         }
     }
     // The sunset reference authors its own horizon haze.
@@ -2019,6 +2037,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             float3 inscatter,transmittance;
             SzAtmoAerial(delta/distance,distance*0.001f,inscatter,transmittance);
             linearColor=linearColor*transmittance+inscatter*environmentRadiance;
+            giProbeContribution*=transmittance;
+            giDiffuseResponse*=transmittance;
         }
     }
     if (Color.a < 1.0f && RenderOptions.w <= 1.0f) {
@@ -2039,7 +2059,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     const int giDebug=(DDGIControls.z==1.0f && DDGIControls.y>=1.0f && DDGIControls.y<=4.0f && DDGIControls.y==floor(DDGIControls.y)) ? (int)DDGIControls.y : 0;
     if(giDebug!=0)
         linearColor=SzDDGIDebug(input.WorldPos,faceNormal,v,baseColor*(1-metallic)*(1-environmentFresnel),giDebug,DDGIControls.x);
-    if(!all(isfinite(linearColor)))linearColor=0;
+    if(!all(isfinite(linearColor))){linearColor=0;giReplaceable=false;}
     output.Color = float4(clamp(linearColor,0.0f,64000.0f), coverage * surfaceCoverage);
     float polish = saturate(Finish.y) * (1.0f - smoothstep(0.08f, 0.32f, Finish.z));
     float metalGloss = metallic * (1.0f-smoothstep(0.25f,0.65f,roughness));
@@ -2056,6 +2076,9 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     output.Geometry = float4((automotive&&coatStrength>0.0f?coatNormal:n) * (1.0f+(float)packed),input.Position.z);
     output.Albedo=float4(max(baseColor,0.0f),saturate(metallic));
     output.MaterialData=float4(saturate(roughness),saturate(packedPbr.r),coatStrength,input.Position.z);
+    giReplaceable=giReplaceable&&giDebug==0&&all(isfinite(giProbeContribution))&&all(isfinite(giDiffuseResponse));
+    output.GIProbeContribution=float4(giReplaceable?max(giProbeContribution,0.0f):0.0f,input.Position.z);
+    output.GIDiffuseResponse=float4(giReplaceable?max(giDiffuseResponse,0.0f):0.0f,giReplaceable?1.0f:0.0f);
     output.Motion=0;
     if(input.OldClip.w>0.00001f && input.CurrentClip.w>0.00001f){
         const float2 delta=(input.OldClip.xy/input.OldClip.w-input.CurrentClip.xy/input.CurrentClip.w)*float2(.5f,-.5f);
