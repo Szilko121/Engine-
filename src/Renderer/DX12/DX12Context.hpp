@@ -60,7 +60,7 @@ public:
     void BeginOffscreen(ID3D12GraphicsCommandList* commands, UINT frame, D3D12_CPU_DESCRIPTOR_HANDLE output);
     void BindMainRenderTarget();
     void BindSceneSkyTarget();
-    void BindSceneRenderTargets(bool motion=false);
+    void BindSceneRenderTargets(bool motion=false, bool giTargets=true);
     void ResolveSceneColor();
     // Resource the tone mapper samples after the resolve (resolved MSAA target or
     // the single sample colour target).
@@ -70,6 +70,8 @@ public:
     ID3D12Resource* GetSceneMotion() const { return m_SceneMotion.Get(); }
     ID3D12Resource* GetSceneGeometry() const { return m_SceneGeometry.Get(); }
     ID3D12Resource* GetSceneAlbedo() const { return m_SceneAlbedo.Get(); }
+    ID3D12Resource* GetSceneGIProbe() const { return m_SceneGIProbe.Get(); }
+    ID3D12Resource* GetSceneGIResponse() const { return m_SceneGIResponse.Get(); }
     // Replaces the scene colour with a post-processed image (e.g. TAA history).
     // Source must be a render target of the same size and format.
     void CopyIntoSceneOutput(ID3D12Resource* source);
@@ -102,8 +104,8 @@ private:
     ComPtr<ID3D12Resource>            m_SceneColor;
     ComPtr<ID3D12Resource>            m_ResolvedSceneColor;
     ComPtr<ID3D12DescriptorHeap>      m_SceneColorSrv;
-    ComPtr<ID3D12Resource>            m_SceneGeometry,m_SceneMotion,m_SceneAlbedo,m_SceneMaterial;
-    D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneMotionRtv{},m_SceneAlbedoRtv{},m_SceneMaterialRtv{};
+    ComPtr<ID3D12Resource>            m_SceneGeometry,m_SceneMotion,m_SceneAlbedo,m_SceneMaterial,m_SceneGIProbe,m_SceneGIResponse;
+    D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneMotionRtv{},m_SceneAlbedoRtv{},m_SceneMaterialRtv{},m_SceneGIProbeRtv{},m_SceneGIResponseRtv{};
     D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneGeometryRtv{};
     D3D12_CPU_DESCRIPTOR_HANDLE       m_SceneColorRtv{};
     ComPtr<ID3D12CommandAllocator>    m_CommandAllocators[FrameCount];
@@ -114,8 +116,8 @@ private:
 
     struct OffscreenTargets {
         ComPtr<ID3D12DescriptorHeap> rtv,dsv,srv;
-        ComPtr<ID3D12Resource> depth,color,resolved,geometry,motion,albedo,material;
-        D3D12_CPU_DESCRIPTOR_HANDLE geometryRtv{},colorRtv{},motionRtv{},albedoRtv{},materialRtv{};
+        ComPtr<ID3D12Resource> depth,color,resolved,geometry,motion,albedo,material,giProbe,giResponse;
+        D3D12_CPU_DESCRIPTOR_HANDLE geometryRtv{},colorRtv{},motionRtv{},albedoRtv{},materialRtv{},giProbeRtv{},giResponseRtv{};
         UINT width=0,height=0,samples=0;
     };
     OffscreenTargets TakeOffscreenTargets();
