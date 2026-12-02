@@ -19,9 +19,12 @@ struct TraceInstance {
     float alphaCutoff=0;
     bool twoSided=false;
     // Material records shared by ray tracing passes (legacy reflection ID stays unchanged).
-    enum MapFlag : UINT { AlphaA=1u, AlphaR=2u, MetallicB=4u, AtlasTable=8u };
+    enum MapFlag : UINT { AlphaA=1u, AlphaR=2u, MetallicB=4u, AtlasTable=8u,
+        RoughnessMap=16u, NormalMap=32u, MipChain=64u, NormalAtlas=128u };
     UINT maskOffset=0, mapFlags=0, atlasLayer=0;
     float roughness=.55f, reflectance=.5f, clearCoat=0, coatRoughness=.16f, leafTransmission=0;
+    UINT normalOffset=0,roughnessChannel=0;
+    float roughnessContrast=1,roughnessFloor=.06f,normalStrength=1;
     bool legacyVisible=true;
     // Raw GI fetches require the canonical 36-byte vertex/32-bit index ABI.
     bool ValidGeometry() const {
