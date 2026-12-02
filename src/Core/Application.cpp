@@ -1344,6 +1344,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             item.roughness=material.Roughness;item.reflectance=material.Reflectance;
             item.clearCoat=material.ClearCoat;item.coatRoughness=material.CoatRoughness;
             item.leafTransmission=material.LeafTransmission;
+            // Preserve the old visibility contract for the force-opaque legacy
+            // ray queries while enabling alpha-aware GI for these leaves.
+            item.legacyVisible=material.AlbedoLayer!=65534&&material.AlbedoLayer!=65532&&material.AlbedoLayer!=65529;
             // Match the visible material binding order, including standalone ORM
             // maps even when the user has disabled the albedo texture.
             if(const auto* maps=SurfaceFor(material)){
@@ -1389,6 +1392,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                         instances.push_back({&mesh,transform,mat.Color*entity.Color,
                             mat.Emission*(mat.EmissiveIntensity*.0001f),mat.Metallic});
                         traceMaterial(instances.back(),mat);
+                        instances.back().legacyVisible=true; // existing BMW section behavior
                         if(m_BMWMaterials[slot].Headlight&&(!m_Headlights||m_SunsetReferenceLighting))instances.back().emission={};
                     });
                 }
