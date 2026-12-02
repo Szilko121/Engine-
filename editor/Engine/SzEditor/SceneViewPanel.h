@@ -12,6 +12,7 @@ public:
     void UsePBRLaboratoryCamera();
     void UseBMWCamera();
     void UseGITestCamera();
+    void UseGIWindowRoomCamera();
     void UseBMWPaintCloseupCamera();
     void UseBMWSunsetReferenceCamera();
     void UsePalmShowcaseCamera();

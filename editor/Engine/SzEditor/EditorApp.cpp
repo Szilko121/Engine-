@@ -825,6 +825,9 @@ void EditorApp::MainMenu() {
             m_ctx.scenePath = m_ctx.assets.AbsPath("Assets/Scenes/BMW 2002 - Palm Showcase.szscene");
             SaveScene();
         });
+        if (ImGui::MenuItem("GI Window Room Demo", nullptr, false, c.hasProject)) Guard([this] {
+            OpenSceneFile(m_ctx.assets.AbsPath("Assets/Scenes/GI Window Room.szscene"));
+        });
         if (ImGui::MenuItem("New Scene", "Ctrl+N")) Guard([this] { NewScene(); });
         if (ImGui::MenuItem("Open Scene...", "Ctrl+O", false, c.hasProject)) Guard([this] { if (auto p = dialogs::OpenFile(m_window.Handle(), L"Open Scene", L"SzEngine scene (*.szscene)", L"*.szscene")) OpenSceneFile(*p); });
         ImGui::Separator();
@@ -1305,6 +1308,7 @@ bool EditorApp::OpenSceneFile(const fs::path& abs) {
     else if (m_sceneView && m_ctx.scene->name == "BMW 2002 - Sunset Reference") m_sceneView->UseBMWSunsetReferenceCamera();
     else if (m_sceneView && m_ctx.scene->name == "BMW 2002 - Palm Showcase") m_sceneView->UsePalmShowcaseCamera();
     else if (m_sceneView && m_ctx.scene->name == "RTXGI DDGI Color Bounce") m_sceneView->UseGITestCamera();
+    else if (m_sceneView && m_ctx.scene->name == "GI Window Room") m_sceneView->UseGIWindowRoomCamera();
     m_ctx.undo.Clear(); m_ctx.selection.Clear();
     SZ_INFO("Editor", "Opened scene '{}' ({} objects)", PathToUtf8(abs.filename()), m_ctx.scene->Count());
     return true;

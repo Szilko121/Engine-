@@ -1,0 +1,14 @@
+MYENGINE_MATERIAL_3
+"GI Room Plaster"
+1 1 1
+0.83 0 1
+0 0 0
+0 0.16 0
+0 1.75 1
+1 1 0 0
+0
+0.3333 0 2 1
+0 0
+"" 0 0 0.75 1 0.58
+"Wall_BaseColor.png" "Wall_Normal_DX.png" "Wall_Roughness.png" "" ""
+0

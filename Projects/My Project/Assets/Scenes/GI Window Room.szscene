@@ -1,0 +1,747 @@
+{
+  "name": "GI Window Room",
+  "version": 1,
+  "format": "szscene",
+  "objects": [
+    {
+      "id": 1,
+      "name": "Terracotta floor",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              -0.12,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              6.4,
+              0.24,
+              5.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Terrakotta.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.75,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Ceiling",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              3.17,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              6.4,
+              0.24,
+              5.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Vakolat.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.83,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Left wall",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -3.1,
+              1.525,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.2,
+              3.05,
+              4.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Vakolat.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.83,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Right wall",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              3.1,
+              1.525,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.2,
+              3.05,
+              4.8
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Vakolat.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.83,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Back wall",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              1.525,
+              -2.5
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              6.4,
+              3.05,
+              0.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Vakolat.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.83,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Window left jamb",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.98,
+              1.525,
+              2.5
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              2.44,
+              3.05,
+              0.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Vakolat.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.83,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Window right jamb",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2.06,
+              1.525,
+              2.5
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              2.28,
+              3.05,
+              0.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Vakolat.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.83,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Window parapet",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.08,
+              0.44,
+              2.5
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.68,
+              0.88,
+              0.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Vakolat.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.83,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Window lintel",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.08,
+              2.715,
+              2.5
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.68,
+              0.67,
+              0.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Vakolat.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.83,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Window sill",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.08,
+              0.86,
+              2.46
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.78,
+              0.035,
+              0.41
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Vakolat.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.83,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Bounce and contact test block",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.86,
+              0.29,
+              -0.48
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.64,
+              0.58,
+              0.64
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/GI Window Room/Vakolat.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.83,
+            "textureScale": 1.75
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Sun",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              37,
+              156,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Directional",
+            "color": [
+              1,
+              0.98,
+              0.93,
+              1
+            ],
+            "intensity": 7,
+            "physicalUnits": false,
+            "sourceAngleDegrees": 0.5357
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "GI Camera",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2.43,
+              1.65,
+              -2.2
+            ],
+            "rotation": [
+              6,
+              -33,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Camera",
+          "enabled": true,
+          "props": {
+            "fov": 48,
+            "nearClip": 0.05,
+            "farClip": 200,
+            "physicalExposure": false,
+            "whiteBalanceKelvin": 6500,
+            "environmentIntensity": 0.24,
+            "ddgiEnabled": true,
+            "ddgiSpacing": 0.55,
+            "ddgiHysteresis": 0.94,
+            "ddgiRays": 128,
+            "ddgiClassification": true,
+            "ddgiRelocation": false,
+            "ddgiIntensity": 1
+          }
+        }
+      ]
+    }
+  ]
+}

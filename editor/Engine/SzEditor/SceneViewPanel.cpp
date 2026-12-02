@@ -100,6 +100,11 @@ void SceneViewPanel::UseGITestCamera() {
     m_cam.ortho=false;
     m_cam.pivot=Vec3{0,2.0f,-10.0f}+CamForward()*m_cam.dist;
 }
+void SceneViewPanel::UseGIWindowRoomCamera() {
+    m_cam.yaw=-33.0f; m_cam.pitch=6.0f; m_cam.fov=48.0f; m_cam.dist=1.0f;
+    m_cam.ortho=false;
+    m_cam.pivot=Vec3{2.43f,1.65f,-2.20f}+CamForward()*m_cam.dist;
+}
 void SceneViewPanel::UseBMWCamera() {
     m_cam.yaw = -44;
     m_cam.pitch = 2.75f;
