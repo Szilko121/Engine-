@@ -1,5 +1,6 @@
 #include "Renderer/DX12/PhysicalLighting.hpp"
 #include "Renderer/Lighting/TileLights.hpp"
+#include "Renderer/Lighting/LightAlias.hpp"
 #include "Renderer/Graph/KepkockaGraf.hpp"
 #include "Renderer/Geometry/PaintNormals.hpp"
 #include "Core/PackagedPath.hpp"
@@ -1628,7 +1629,21 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         lightBounds.push_back(bounds);
     }
     const auto grid=Lighting::BuildTileLists(lightWidth,lightHeight,lightBounds);
-    const UINT64 tileOffset=32ull+sizeof(SceneLightRecord)*lights.size();
+    // Global power proxy for secondary ray next-event estimation. Keep the
+    // raster tile lists separate: off-screen lights still affect ray hits.
+    const auto linear=[](float channel){
+        const double x=std::clamp(double(channel),0.0,1.0);
+        return x<=.04045?x/12.92:std::pow((x+.055)/1.055,2.4);
+    };
+    std::vector<double> lightWeights;lightWeights.reserve(lights.size());
+    for(const auto& light:lights){
+        const double luminance=.2126*linear(light.color.x)+.7152*linear(light.color.y)+.0722*linear(light.color.z);
+        const double solidAngle=light.direction.w>0?6.28318530718*(1.0-std::clamp(double(light.spot.y),-1.0,1.0)):12.56637061436;
+        lightWeights.push_back(luminance*std::max(0.0,double(light.position.w))*solidAngle);
+    }
+    const auto alias=Lighting::BuildLightAliasTable(lightWeights);
+    const UINT64 aliasOffset=32ull+sizeof(SceneLightRecord)*lights.size();
+    const UINT64 tileOffset=aliasOffset+sizeof(Lighting::LightAliasEntry)*alias.size();
     const UINT64 indexOffset=tileOffset+sizeof(Lighting::Tile)*grid.tiles.size();
     const UINT64 totalBytes=indexOffset+sizeof(uint32_t)*grid.indices.size();
     if(totalBytes>0xfffffff0ull)throw std::runtime_error("Light buffer exceeds raw GPU address range");
@@ -1650,6 +1665,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     }
     std::memcpy(upload.mapped,lightHeader.data(),sizeof(lightHeader));
     if(!lights.empty())std::memcpy(upload.mapped+32,lights.data(),lights.size()*sizeof(SceneLightRecord));
+    if(!alias.empty())std::memcpy(upload.mapped+aliasOffset,alias.data(),alias.size()*sizeof(Lighting::LightAliasEntry));
     std::memcpy(upload.mapped+tileOffset,grid.tiles.data(),grid.tiles.size()*sizeof(Lighting::Tile));
     if(!grid.indices.empty())std::memcpy(upload.mapped+indexOffset,grid.indices.data(),grid.indices.size()*sizeof(uint32_t));
     cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kSceneLightsRootSlot,upload.buffer->GetGPUVirtualAddress());
