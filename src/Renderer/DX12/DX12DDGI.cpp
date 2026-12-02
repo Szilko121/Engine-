@@ -1,6 +1,7 @@
 #include "Renderer/DX12/DX12DDGI.hpp"
 #include "Renderer/DX12/RendererPipelineDefaults.hpp"
 #include "Renderer/DX12/DX12ShaderCompiler.hpp"
+#include "Renderer/Temporal/ProbeHistory.hpp"
 #include <d3d12.h>
 #include <d3d12sdklayers.h>
 
@@ -311,23 +312,23 @@ bool DX12DDGI::Update(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,UINT f
     const glm::vec3 origin=glm::round(center/spacing)*spacing-
         glm::vec3((ProbeX-1)*.5f,(ProbeY-1)*.5f,(ProbeZ-1)*.5f)*spacing;
     const int directions=NormalizeRays(settings.rays);
-    const bool lightChanged=v.updates>0&&(
-        glm::dot(glm::vec3(v.historySun),glm::vec3(sun))<.99939f ||
-        glm::length(glm::vec3(v.historySunColor-sunColor))>.05f ||
-        std::abs(v.historySunColor.w-sunColor.w)>.1f*std::max(.01f,std::max(v.historySunColor.w,sunColor.w)) ||
-        std::abs(v.historySky-skyIntensity)>.1f*std::max(.01f,std::max(v.historySky,skyIntensity)));
+    const float lightingHistoryCap=v.updates>0?MyEngine::Temporal::ProbeLightingHistoryCap(
+        glm::length(glm::vec3(v.historySun-sun)),
+        glm::length(glm::vec3(v.historySunColor-sunColor)),
+        MyEngine::Temporal::RelativeProbeLightDelta(v.historySunColor.w,sunColor.w),
+        MyEngine::Temporal::RelativeProbeLightDelta(v.historySky,skyIntensity)):.99f;
     glm::ivec3 offset(0);
     if(v.spacing==spacing)offset=glm::ivec3(glm::round((origin-v.origin)/spacing));
     const bool noOverlap=glm::any(glm::greaterThanEqual(glm::abs(offset),glm::ivec3(ProbeX,ProbeY,ProbeZ)));
     const bool reset=v.revision!=revision||v.spacing!=spacing||v.lastRays!=directions||
-        v.lastClassification!=settings.classification||lightChanged||noOverlap;
+        v.lastClassification!=settings.classification||noOverlap;
     const bool localLightsChanged=v.updates>0&&v.lightSignature!=lightSignature;
     if(localLightsChanged)v.screenValid=false;
     v.lightSignature=lightSignature;
     if(reset){
         v.updates=0;offset=glm::ivec3(0);v.screenValid=false;
-        v.historySun=sun;v.historySunColor=sunColor;v.historySky=skyIntensity;
     }
+    v.historySun=sun;v.historySunColor=sunColor;v.historySky=skyIntensity;
     v.origin=origin;v.spacing=spacing;v.revision=revision;v.lastRays=directions;
     v.lastClassification=settings.classification;
     GIVolume volume{{origin,spacing},{ProbeX,ProbeY,ProbeZ,settings.classification?1u:0u},glm::ivec4(offset,0)};
@@ -418,7 +419,7 @@ const UINT back=1-v.front;
     constexpr UINT raysPerProbePerFrame = 32;
     const UINT phase=v.updates%(UINT(directions)/raysPerProbePerFrame);
     const float history=reset?0.0f:std::min(
-        std::min(std::clamp(settings.hysteresis,0.0f,.99f),(localLightsChanged||materialsChanged)?.35f:.99f),
+        std::min(std::clamp(settings.hysteresis,0.0f,.99f),(localLightsChanged||materialsChanged)?.35f:lightingHistoryCap),
         float(v.updates)/float(v.updates+1u));
     sun.w=float(v.updates&0x00ffffffu);
     const glm::vec4 lighting[]={sun,sunColor,{skyIntensity,float(directions),history,float(phase)}};

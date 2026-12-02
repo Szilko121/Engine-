@@ -29,6 +29,11 @@ try {
     if (!(Test-Path -LiteralPath $player -PathType Leaf) -or !(Test-Path -LiteralPath $content -PathType Leaf)) {
         throw 'The packaged executable or content vault was not created.'
     }
+    $photo = Join-Path $project 'References\Reflection Room Reference.jpg'
+    if (!(Test-Path -LiteralPath $photo -PathType Leaf)) { throw 'Reflection room comparison photo is missing.' }
+    $exportedPhoto = Join-Path (Split-Path -Parent $player) 'Reflection Room Reference.jpg'
+    Copy-Item -LiteralPath $photo -Destination $exportedPhoto
+    Write-Host "REFERENCE: $exportedPhoto"
     Write-Host "EDITOR: $editor"
     Write-Host "PLAYER: $player"
     if (!$NoLaunch) { Start-Process -FilePath $player -WorkingDirectory (Split-Path -Parent $player) -ArgumentList '--render-size 1500 800' }

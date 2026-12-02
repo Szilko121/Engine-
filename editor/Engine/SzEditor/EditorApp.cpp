@@ -839,6 +839,17 @@ void EditorApp::MainMenu() {
         if (ImGui::MenuItem("Reflection Room Reference", nullptr, false, c.hasProject)) Guard([this] {
             OpenSceneFile(m_ctx.assets.AbsPath("Assets/Scenes/Reflection Room Reference.szscene"));
         });
+        if (ImGui::MenuItem("Open Reflection Room Reference Photo", nullptr, false, c.hasProject)) Guard([this] {
+            const auto directory = m_ctx.project.root / "References";
+            const auto photo = directory / "Reflection Room Reference.jpg";
+            if (!fs::is_regular_file(photo)) {
+                SZ_ERROR("Editor", "Reflection room reference photo is missing: {}", PathToUtf8(photo));
+                return;
+            }
+            const auto result = reinterpret_cast<INT_PTR>(ShellExecuteW(
+                m_window.Handle(), L"open", photo.c_str(), nullptr, directory.c_str(), SW_SHOWNORMAL));
+            if (result <= 32) SZ_ERROR("Editor", "Could not open the reflection room reference photo ({})", result);
+        });
         if (ImGui::MenuItem("New Scene", "Ctrl+N")) Guard([this] { NewScene(); });
         if (ImGui::MenuItem("Open Scene...", "Ctrl+O", false, c.hasProject)) Guard([this] { if (auto p = dialogs::OpenFile(m_window.Handle(), L"Open Scene", L"SzEngine scene (*.szscene)", L"*.szscene")) OpenSceneFile(*p); });
         ImGui::Separator();

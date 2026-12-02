@@ -2,6 +2,7 @@
 #include "SzRHI/Device.h"
 #include "SzShader/ShaderCompiler.h"
 #include "SzScene/Scene.h"
+#include "SzRenderer/DDGIPreviewSettings.h"
 #include <unordered_map>
 #include <array>
 #include <memory>
@@ -23,12 +24,6 @@ struct ViewTarget {
     bool rendered = false;
 };
 
-// Editor-only override; the scene camera remains authoritative when disabled.
-struct DDGIPreviewSettings {
-    bool overrideCamera=false, enabled=true, relocation=true, classification=true;
-    float spacing=2.0f, intensity=1.0f, hysteresis=.95f;
-    int rays=128, debug=0;
-};
 struct RenderView {
     DDGIPreviewSettings ddgi;
     Mat4 view = Mat4::Identity(), proj = Mat4::Identity();

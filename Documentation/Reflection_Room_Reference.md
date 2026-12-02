@@ -42,3 +42,21 @@ walnut and lighter oak material maps. Graphite panels have shallower offsets,
 a fine matte grain and faint diagonal marks, all reconstructed from the visible
 reference. The diffuser keeps a white core with a cooler light wash. V2 maps
 have new filenames so old generated textures never shadow the revised assets.
+
+## Compare with the original photo
+
+**File > Open Reflection Room Reference Photo** opens the original 1501×800
+JPEG in the system image viewer. The build script copies the same JPEG next
+to the packaged EXE for side-by-side comparison. The photo is not loaded as a
+material or used to produce lighting. The scene and its fixed camera are
+unchanged; no palm has been added.
+
+## Dynamic GI history
+
+The native renderer now reduces the probe radiance history weight smoothly
+when sun direction, color, intensity, or sky intensity changes between renders.
+The probe grid, ray phase and accumulated confidence are no longer reset at
+a fixed sun angle. Explicit resets, grid changes and screen-history rejection
+remain intact. Compare a slow sun sweep through dusk at fixed exposure
+before and after the change; the portable history test does not measure DXR
+flicker or verify that the final scene matches the photo.
