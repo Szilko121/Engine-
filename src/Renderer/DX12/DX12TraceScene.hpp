@@ -3,6 +3,8 @@
 #include "Renderer/DX12/DX12Context.hpp"
 #include <unordered_map>
 #include <array>
+#include <map>
+#include <utility>
 
 namespace MyEngine {
 struct TraceInstance {
@@ -20,13 +22,21 @@ struct TraceInstance {
     enum MapFlag : UINT { AlphaA=1u, AlphaR=2u, MetallicB=4u, AtlasTable=8u };
     UINT maskOffset=0, mapFlags=0, atlasLayer=0;
     float roughness=.55f, reflectance=.5f, clearCoat=0, coatRoughness=.16f, leafTransmission=0;
+    bool legacyVisible=true;
+    // Raw GI fetches require the canonical 36-byte vertex/32-bit index ABI.
+    bool ValidGeometry() const {
+        return mesh&&mesh->Vertices().BufferLocation&&mesh->Indices().BufferLocation&&
+            mesh->Vertices().StrideInBytes==sizeof(DX12Vertex)&&
+            mesh->Indices().Format==DXGI_FORMAT_R32_UINT&&mesh->GetIndexCount()>=3&&
+            mesh->VertexResource()&&mesh->IndexResource();
+    }
 };
 class DX12TraceScene {
     struct Buffers {
         ComPtr<ID3D12Resource> result, scratch, instances;
     };
     struct BottomLevel : Buffers { ComPtr<ID3D12Resource> vertices, indices; };
-    std::unordered_map<UINT64,BottomLevel> meshes;
+    std::map<std::pair<UINT64,UINT64>,BottomLevel> meshes;
     struct TopLevel : Buffers { std::vector<D3D12_RAYTRACING_INSTANCE_DESC> previous; };
     std::unordered_map<UINT,std::array<TopLevel,DX12Context::FrameCount>> views;
 public:
