@@ -105,6 +105,11 @@ void SceneViewPanel::UseGIWindowRoomCamera() {
     m_cam.ortho=false;
     m_cam.pivot=Vec3{2.43f,1.65f,-2.20f}+CamForward()*m_cam.dist;
 }
+void SceneViewPanel::UseReflectionRoomCamera() {
+    m_cam.yaw=-33.0f; m_cam.pitch=9.4f; m_cam.fov=43.21f; m_cam.dist=1.0f;
+    m_cam.ortho=false;
+    m_cam.pivot=Vec3{2.0f,0.80901f,-3.6f}+CamForward()*m_cam.dist;
+}
 void SceneViewPanel::UseBMWCamera() {
     m_cam.yaw = -44;
     m_cam.pitch = 2.75f;
@@ -621,7 +626,8 @@ void SceneViewPanel::OnGui(EditorContext& c) {
             m_lookSensitivity=settings->look;
             c.gameCameraPosition=c.renderer->MovePlayer({},false,false,0);
         }
-        if ((!m_playerActive || (player && (!settings || settings->enabled))) && c.playState == PlayState::Playing && hovered && !io.WantTextInput) {
+        const bool fixedReference = c.scene && c.scene->name == "Reflection Room Reference";
+        if (!fixedReference && (!m_playerActive || (player && (!settings || settings->enabled))) && c.playState == PlayState::Playing && hovered && !io.WantTextInput) {
             const float dt = Clamp(io.DeltaTime, 0.0f, 0.05f);
             if (m_playerActive || ImGui::IsMouseDown(ImGuiMouseButton_Right)) {
                 c.gameCameraYaw += io.MouseDelta.x * m_lookSensitivity;

@@ -1,0 +1,4434 @@
+{
+  "name": "Reflection Room Reference",
+  "version": 1,
+  "format": "szscene",
+  "objects": [
+    {
+      "id": 1,
+      "name": "Finished oak planks and clear varnish",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/PlankFloor.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/OakFloor.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.22,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Dark layered backing",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.625,
+              1.9,
+              0.225
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              9.25,
+              3.8,
+              0.25
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Recess.mat",
+            "baseColor": [
+              0.019,
+              0.015,
+              0.013,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Boundary left",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -5.325,
+              1.9,
+              -2.575
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.19,
+              3.8,
+              5.85
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Recess.mat",
+            "baseColor": [
+              0.019,
+              0.015,
+              0.013,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Boundary right",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              4.095,
+              1.9,
+              -2.575
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.21,
+              3.8,
+              5.85
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Recess.mat",
+            "baseColor": [
+              0.019,
+              0.015,
+              0.013,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Boundary rear",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.625,
+              1.9,
+              -5.6
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              9.25,
+              3.8,
+              0.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Recess.mat",
+            "baseColor": [
+              0.019,
+              0.015,
+              0.013,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Ceiling",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.625,
+              3.84,
+              -2.575
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              9.25,
+              0.18,
+              5.85
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Recess.mat",
+            "baseColor": [
+              0.019,
+              0.015,
+              0.013,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Black opening inset",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4.815,
+              1.915,
+              0.0165
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.81,
+              3.77,
+              0.057
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Recess.mat",
+            "baseColor": [
+              0.019,
+              0.015,
+              0.013,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Door jamb",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4.43,
+              1.9,
+              -0.02
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.08,
+              3.8,
+              0.12
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Door threshold",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -4.815,
+              0.013,
+              -0.025
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.87,
+              0.026,
+              0.13
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Walnut entry lining",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -3.8,
+              1.9,
+              0.055
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.22,
+              3.8,
+              0.1
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Graphite panel 1.1",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.92,
+              0.225,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.604,
+              0.434,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Graphite panel 1.2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.35,
+              0.225,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.504,
+              0.434,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Amber recess 1.3",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.89,
+              0.225,
+              0.0345
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.384,
+              0.434,
+              0.103
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Warm.mat",
+            "baseColor": [
+              1,
+              0.57,
+              0.23,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Amber 1.3",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.89,
+              0.225,
+              -0.25
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "range": 2.9,
+            "physicalUnits": true,
+            "intensity": 360,
+            "color": [
+              1,
+              0.57,
+              0.24,
+              1
+            ],
+            "kelvin": 6500,
+            "castShadows": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Graphite panel 1.4",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.445,
+              0.225,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.474,
+              0.434,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Graphite panel 1.5",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.965,
+              0.225,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.454,
+              0.434,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Graphite panel 1.6",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.485,
+              0.225,
+              -0.0445
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.474,
+              0.434,
+              0.261
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Graphite panel 1.7",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              0.225,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.464,
+              0.434,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Graphite panel 2.1",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -3.07,
+              0.685,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.224,
+              0.454,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Amber recess 2.2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.775,
+              0.685,
+              0.0345
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.334,
+              0.454,
+              0.103
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Warm.mat",
+            "baseColor": [
+              1,
+              0.57,
+              0.23,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Amber 2.2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.7750000000000004,
+              0.685,
+              -0.25
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "range": 2.9,
+            "physicalUnits": true,
+            "intensity": 360,
+            "color": [
+              1,
+              0.57,
+              0.24,
+              1
+            ],
+            "kelvin": 6500,
+            "castShadows": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Graphite panel 2.3",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.125,
+              0.685,
+              -0.0445
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.934,
+              0.454,
+              0.261
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Graphite panel 2.4",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.43,
+              0.685,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.424,
+              0.454,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Amber recess 2.5",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.96,
+              0.685,
+              0.0345
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.484,
+              0.454,
+              0.103
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Warm.mat",
+            "baseColor": [
+              1,
+              0.57,
+              0.23,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Amber 2.5",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.96,
+              0.685,
+              -0.25
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "range": 2.9,
+            "physicalUnits": true,
+            "intensity": 360,
+            "color": [
+              1,
+              0.57,
+              0.24,
+              1
+            ],
+            "kelvin": 6500,
+            "castShadows": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Graphite panel 2.6",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.48,
+              0.685,
+              -0.0445
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.444,
+              0.454,
+              0.261
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Graphite panel 2.7",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              0.685,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.484,
+              0.454,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Graphite panel 3.1",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.885,
+              1.155,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.474,
+              0.454,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Graphite panel 3.2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.48,
+              1.155,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.304,
+              0.454,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Amber recess 3.3",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.15,
+              1.155,
+              0.0345
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.324,
+              0.454,
+              0.103
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Warm.mat",
+            "baseColor": [
+              1,
+              0.57,
+              0.23,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Amber 3.3",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.15,
+              1.155,
+              -0.25
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "range": 2.9,
+            "physicalUnits": true,
+            "intensity": 360,
+            "color": [
+              1,
+              0.57,
+              0.24,
+              1
+            ],
+            "kelvin": 6500,
+            "castShadows": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Graphite panel 3.4",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.795,
+              1.155,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.354,
+              0.454,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Graphite panel 3.5",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.4,
+              1.155,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.404,
+              0.454,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Graphite panel 3.6",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.95,
+              1.155,
+              -0.0445
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.464,
+              0.454,
+              0.261
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Amber recess 3.7",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.465,
+              1.155,
+              0.0345
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.474,
+              0.454,
+              0.103
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Warm.mat",
+            "baseColor": [
+              1,
+              0.57,
+              0.23,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Amber 3.7",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.46499999999999997,
+              1.155,
+              -0.25
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "range": 2.9,
+            "physicalUnits": true,
+            "intensity": 360,
+            "color": [
+              1,
+              0.57,
+              0.24,
+              1
+            ],
+            "kelvin": 6500,
+            "castShadows": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Graphite panel 3.8",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.015,
+              1.155,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.454,
+              0.454,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "Graphite panel 4.1",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.92,
+              1.625,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.424,
+              0.454,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Graphite panel 4.2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.515,
+              1.625,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.354,
+              0.454,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Graphite panel 4.3",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.145,
+              1.625,
+              -0.0445
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.354,
+              0.454,
+              0.261
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Amber recess 4.4",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.79,
+              1.625,
+              0.0345
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.324,
+              0.454,
+              0.103
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Warm.mat",
+            "baseColor": [
+              1,
+              0.57,
+              0.23,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Amber 4.4",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.79,
+              1.625,
+              -0.25
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "range": 2.9,
+            "physicalUnits": true,
+            "intensity": 360,
+            "color": [
+              1,
+              0.57,
+              0.24,
+              1
+            ],
+            "kelvin": 6500,
+            "castShadows": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Graphite panel 4.5",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.405,
+              1.625,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.414,
+              0.454,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Graphite panel 4.6",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.945,
+              1.625,
+              -0.0445
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.474,
+              0.454,
+              0.261
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Graphite panel 4.7",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.46,
+              1.625,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.464,
+              0.454,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Graphite panel 4.8",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.01,
+              1.625,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.444,
+              0.454,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Graphite panel 5.1",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.87,
+              2.13,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.504,
+              0.524,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "Graphite panel 5.2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.45,
+              2.13,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.304,
+              0.524,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "Graphite panel 5.3",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -2.105,
+              2.13,
+              -0.0445
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.354,
+              0.524,
+              0.261
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "Graphite panel 5.4",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.755,
+              2.13,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.314,
+              0.524,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "Graphite panel 5.5",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -1.38,
+              2.13,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.404,
+              0.524,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "Graphite panel 5.6",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.935,
+              2.13,
+              -0.0445
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.454,
+              0.524,
+              0.261
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "Graphite panel 5.7",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              -0.46,
+              2.13,
+              -0.0095
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.464,
+              0.524,
+              0.191
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "Graphite panel 5.8",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.01,
+              2.13,
+              -0.027
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.444,
+              0.524,
+              0.226
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Slate.mat",
+            "baseColor": [
+              0.14,
+              0.18,
+              0.22,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "Column plinth",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.7475,
+              0.0225,
+              -0.3325
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.565,
+              0.045,
+              0.555
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Steel.mat",
+            "baseColor": [
+              0.035,
+              0.044,
+              0.052,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "Cool light diffuser 1",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.7525,
+              0.511,
+              -0.325
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.445,
+              0.938,
+              0.45
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Cool.mat",
+            "baseColor": [
+              0.56,
+              0.84,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "Cool light 1",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.8,
+              0.511,
+              -0.68
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "range": 4.2,
+            "physicalUnits": true,
+            "intensity": 950,
+            "color": [
+              0.5,
+              0.79,
+              1,
+              1
+            ],
+            "kelvin": 6500,
+            "castShadows": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "Cool light diffuser 2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.7525,
+              1.774,
+              -0.325
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.445,
+              1.512,
+              0.45
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Cool.mat",
+            "baseColor": [
+              0.56,
+              0.84,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "Cool light 2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.8,
+              1.774,
+              -0.68
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Light",
+          "enabled": true,
+          "props": {
+            "type": "Point",
+            "range": 4.2,
+            "physicalUnits": true,
+            "intensity": 730,
+            "color": [
+              0.5,
+              0.79,
+              1,
+              1
+            ],
+            "kelvin": 6500,
+            "castShadows": true
+          }
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "Column post 11",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.53,
+              1.3075,
+              -0.55
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.036,
+              2.545,
+              0.03
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Steel.mat",
+            "baseColor": [
+              0.035,
+              0.044,
+              0.052,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "Column post 12",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.53,
+              1.3075,
+              -0.1
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.036,
+              2.545,
+              0.03
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Steel.mat",
+            "baseColor": [
+              0.035,
+              0.044,
+              0.052,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "Column post 21",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.975,
+              1.3075,
+              -0.55
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.036,
+              2.545,
+              0.03
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Steel.mat",
+            "baseColor": [
+              0.035,
+              0.044,
+              0.052,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "Column post 22",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.975,
+              1.3075,
+              -0.1
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.036,
+              2.545,
+              0.03
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Steel.mat",
+            "baseColor": [
+              0.035,
+              0.044,
+              0.052,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "Column front band",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.7535,
+              1.001,
+              -0.551
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.517,
+              0.052,
+              0.052
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Steel.mat",
+            "baseColor": [
+              0.035,
+              0.044,
+              0.052,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "name": "Column right band",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.9835,
+              1.001,
+              -0.312
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.057,
+              0.052,
+              0.476
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Steel.mat",
+            "baseColor": [
+              0.035,
+              0.044,
+              0.052,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "name": "Column rear band",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.7535,
+              1.001,
+              -0.099
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.517,
+              0.052,
+              0.052
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Steel.mat",
+            "baseColor": [
+              0.035,
+              0.044,
+              0.052,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "name": "Staggered oak block 1",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              1.11,
+              0.111,
+              0.0125
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.5,
+              0.198,
+              0.175
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "name": "Staggered oak block 2",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              1.205,
+              0.331,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.69,
+              0.198,
+              0.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "name": "Staggered oak block 3",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0.975,
+              0.551,
+              -0.0125
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.23,
+              0.198,
+              0.225
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "name": "Staggered oak block 4",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              1.055,
+              0.771,
+              0.0125
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.39,
+              0.198,
+              0.175
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "name": "Staggered oak block 5",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              1.225,
+              0.991,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.73,
+              0.198,
+              0.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "name": "Staggered oak block 6",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              1.375,
+              1.211,
+              -0.0125
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.03,
+              0.198,
+              0.225
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "name": "Staggered oak block 7",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              1.22,
+              1.431,
+              0.0125
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.72,
+              0.198,
+              0.175
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "name": "Staggered oak block 8",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              1.385,
+              1.651,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1.05,
+              0.198,
+              0.2
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "name": "Staggered oak block 9",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              1.21,
+              1.871,
+              -0.0125
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.7,
+              0.198,
+              0.225
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "name": "Staggered oak block 10",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              1.33,
+              2.091,
+              0.0125
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              0.94,
+              0.198,
+              0.175
+            ]
+          }
+        },
+        {
+          "type": "MeshFilter",
+          "enabled": true,
+          "props": {
+            "meshAsset": "Assets/Reflection Reference/BevelPanel.szmesh",
+            "mesh": "Cube"
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "enabled": true,
+          "props": {
+            "materialAsset": "Assets/Reflection Reference/Walnut.mat",
+            "baseColor": [
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "NativeSurface",
+          "enabled": true,
+          "props": {
+            "mesh": "Standard",
+            "metallic": 0,
+            "roughness": 0.6,
+            "textureScale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "name": "Reference Camera (fixed)",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              2,
+              0.80901,
+              -3.6
+            ],
+            "rotation": [
+              9.4,
+              -33,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "type": "Camera",
+          "enabled": true,
+          "props": {
+            "fov": 43.21,
+            "nearClip": 0.035,
+            "farClip": 50,
+            "physicalExposure": false,
+            "whiteBalanceKelvin": 6500,
+            "environmentIntensity": 0.018,
+            "ddgiEnabled": true,
+            "ddgiSpacing": 0.55,
+            "ddgiHysteresis": 0.94,
+            "ddgiRays": 128,
+            "ddgiClassification": true,
+            "ddgiRelocation": false,
+            "ddgiIntensity": 1
+          }
+        }
+      ]
+    }
+  ]
+}

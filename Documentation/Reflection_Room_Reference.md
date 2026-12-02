@@ -1,0 +1,35 @@
+# Reflection Room Reference
+
+Open **File > Reflection Room Reference**. The first run of `setup.bat`
+expands the two bundled model archives and prepares the six 4K material maps; for a direct CMake build run
+`tools/PrepareReflectionRoom.ps1` once first.
+
+The fixed camera is fitted to the visible reference frame; launch the
+standalone at 1500x800. It is a reconstruction from a single view, not an
+asset extraction or a verified pixel match. Models are Blender-generated
+native MEM1 meshes: individual beveled boards and modular beveled wall
+panels, recesses, column diffusers, frames and plinth. The 4K maps describe
+wood color, roughness and micro-normal, without baked lighting or
+reflections. Warm recesses and the cooler column use separate emissive
+materials and real editable point lights. The existing screen-space
+reflection path supplies the glossy reflection; it can miss off-screen
+sources and is not full ray-traced specular.
+
+`tools/BuildReflectionRoom.ps1` prepares assets, builds the editor, exports
+the current demo scene via `--export-windows` and verifies the resulting
+player and content vault exist. It then starts the player unless
+`-NoLaunch` is set. Requires Git LFS assets, CMake, VS 2022 and the Windows SDK.
+The directory printed as PLAYER contains the EXE, DXC DLLs and SzContent;
+keep them together. Existing exports are not overwritten. The editor's
+export now copies map dependencies inside project Assets without reaching
+outside that tree.
+
+Comparison: preserve framing/exposure; toggle the warm or cool light group
+and check that its floor highlight changes. To remove an entire source,
+toggle both the light entity and its emissive mesh. No Windows/DX12 viewer
+or packaging execution was available when authoring this scene.
+
+Material controls: select a dedicated material in Project > Assets > Reflection Reference.
+Base color, normal strength, roughness floor/contrast, clear coat,
+coat roughness and emission remain editable. Tint white on the two wood
+materials means that their base-color textures supply the initial color.

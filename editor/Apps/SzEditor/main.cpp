@@ -15,6 +15,7 @@ int main(int argc, char** argv) {
         else if (a == "--render-size" && i+2<argc) { o.renderWidth=std::clamp(std::atoi(argv[++i]),16,8192); o.renderHeight=std::clamp(std::atoi(argv[++i]),16,8192); }
         else if (a == "--preview-material" && i+1<argc) o.previewMaterial=argv[++i];
         else if (a == "--scene" && i + 1 < argc) o.startupScene = sz::PathFromUtf8(argv[++i]);
+        else if (a == "--export-windows" && i + 1 < argc) o.exportWindowsDirectory = sz::PathFromUtf8(argv[++i]);
         else if (a == "--debug-layer") o.debugLayer = true;
         else if (a == "--no-debug-layer") o.debugLayer = false;
         else if (a == "--gpu-validation") { o.debugLayer = true; o.gpuValidation = true; }

@@ -23,3 +23,8 @@
 # Local NVIDIA RTXPT SDK and generated reference captures (not vendored)
 /ThirdParty/RTXPT/
 /Reports/RTXPT/
+
+# First-run generated demo assets (sources remain checked in)
+/Projects/My Project/Assets/Reflection Reference/*.png
+/Projects/My Project/Assets/Reflection Reference/*.szmesh
+/Projects/My Project/Assets/GI Window Room/*.png
