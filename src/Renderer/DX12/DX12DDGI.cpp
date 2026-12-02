@@ -336,7 +336,7 @@ bool DX12DDGI::Update(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,UINT f
     auto& retained=v.meshLifetime[frame];retained.clear();
     UINT descriptor=32+frame*MeshDescriptors;
     for(const auto& item:instances){
-        if(!item.mesh->Vertices().BufferLocation||!item.mesh->GetIndexCount())continue;
+        if(!item.ValidGeometry())continue;
         for(auto* resource:{item.mesh->VertexResource(),item.mesh->IndexResource(),item.albedoMap}){
             D3D12_SHADER_RESOURCE_VIEW_DESC srv{};srv.Format=DXGI_FORMAT_R32_TYPELESS;
             srv.ViewDimension=D3D12_SRV_DIMENSION_BUFFER;srv.Shader4ComponentMapping=D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
@@ -375,7 +375,7 @@ bool DX12DDGI::Update(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,UINT f
     };
     hashBytes(materials.data(),materials.size()*sizeof(GIMaterial));
     for(const auto& item:instances){
-        if(!item.mesh->Vertices().BufferLocation||!item.mesh->GetIndexCount())continue;
+        if(!item.ValidGeometry())continue;
         const UINT64 identity[]={item.mesh->Vertices().BufferLocation,item.mesh->Indices().BufferLocation,
             item.albedoMap?item.albedoMap->GetGPUVirtualAddress():0ull};
         hashBytes(identity,sizeof(identity));
