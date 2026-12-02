@@ -1345,6 +1345,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             item.roughness=material.Roughness;item.reflectance=material.Reflectance;
             item.clearCoat=material.ClearCoat;item.coatRoughness=material.CoatRoughness;
             item.leafTransmission=material.LeafTransmission;
+            item.roughnessChannel=static_cast<UINT>(std::clamp(material.RoughnessChannel,0,4));
+            item.roughnessContrast=material.roughnessContrast;item.roughnessFloor=material.roughnessFloor;
+            item.normalStrength=material.normalStrength;
             // Preserve the old visibility contract for the force-opaque legacy
             // ray queries while enabling alpha-aware GI for these leaves.
             item.legacyVisible=material.AlbedoLayer!=65534&&material.AlbedoLayer!=65532&&material.AlbedoLayer!=65529;
@@ -1355,6 +1358,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                 const UINT stride=maps->size==1024u?5592448u:
                     static_cast<UINT>((16ull*(UINT64(maps->size)*maps->size-1u)/3u+19u)&~15ull);
                 item.maskOffset=maps->offset+2u*stride;
+                item.normalOffset=maps->offset+stride;
+                item.mapFlags|=TraceInstance::NormalMap|TraceInstance::MipChain;
+                if(item.roughnessChannel)item.mapFlags|=TraceInstance::RoughnessMap;
                 if(material.AlphaCutoff>0){item.mapFlags|=TraceInstance::AlphaA;item.alphaCutoff=material.AlphaCutoff;}
                 if(!material.metallicTexture.empty())item.mapFlags|=TraceInstance::MetallicB;
             }else if(material.UseAlbedo){
@@ -1365,20 +1371,32 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                     item.albedoSize=m_HornbeamResolution;
                     item.albedoOffset=m_HornbeamSurfaceOffset+(65532u-layer)*3u*stride;
                     item.maskOffset=item.albedoOffset+2u*stride;
+                    item.normalOffset=item.albedoOffset+stride;
+                    item.mapFlags|=TraceInstance::NormalMap;
+                    if(m_HornbeamHD)item.mapFlags|=TraceInstance::MipChain;
+                    if(item.roughnessChannel)item.mapFlags|=TraceInstance::RoughnessMap;
                     item.mapFlags|=TraceInstance::AlphaR;item.alphaCutoff=material.AlphaCutoff;
                 }else if(m_PineSurfaceOffset&&(layer==65534||layer==65533)){
                     item.albedoMap=m_MaterialTexels.Get();item.albedoSize=512;
                     item.albedoOffset=m_PineSurfaceOffset+(layer==65534?0u:2097152u);
+                    item.normalOffset=item.albedoOffset+1048576u;
+                    item.mapFlags|=TraceInstance::NormalMap;item.normalStrength=.55f;
                     if(layer==65534){item.mapFlags|=TraceInstance::AlphaA;item.alphaCutoff=.3333f;}
                 }else if(layer==65535&&m_ForestGroundOffset){
                     item.albedoMap=m_MaterialTexels.Get();item.albedoSize=512;
                     item.albedoOffset=m_ForestGroundOffset;
+                    item.normalOffset=item.albedoOffset+1048576u;
+                    item.mapFlags|=TraceInstance::NormalMap;item.normalStrength=.55f;
                 }else if(layer>0&&layer<=m_AlbedoLayerCount){
                     item.albedoMap=m_MaterialTexels.Get();item.albedoSize=128;
                     item.albedoOffset=1572864u+(layer-1u)*65536u;
                     if(m_MaterialDetailOffset){
                         item.mapFlags|=TraceInstance::AtlasTable;item.maskOffset=m_MaterialDetailOffset;
                         item.atlasLayer=layer-1u;
+                    }
+                    if(m_MaterialNormalOffset){
+                        item.mapFlags|=TraceInstance::NormalAtlas;
+                        item.normalOffset=m_MaterialNormalOffset;item.atlasLayer=layer-1u;item.normalStrength=.55f;
                     }
                 }
             }
