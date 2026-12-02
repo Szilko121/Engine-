@@ -47,8 +47,8 @@ void Upload(ID3D12Resource* resource,const void* source,size_t size){
     std::memcpy(dest,source,size);resource->Unmap(0,nullptr);
 }
 struct GIVolume {glm::vec4 originSpacing;glm::uvec4 counts;glm::ivec4 previousOffset;};
-struct GIMaterial {glm::vec4 albedo,emission;glm::uvec4 map;glm::vec4 uv,surface,extra;};
-static_assert(sizeof(GIMaterial)==96,"GI material GPU ABI mismatch");
+struct GIMaterial {glm::vec4 albedo,emission;glm::uvec4 map;glm::vec4 uv,surface,extra;glm::uvec4 detailMap;glm::vec4 mapControls;};
+static_assert(sizeof(GIMaterial)==128,"GI material GPU ABI mismatch");
 // Must match GatherCB in shaders/GIScreen.hlsl.
 struct ScreenGather {
     glm::mat4 clipToWorld;
@@ -353,18 +353,25 @@ bool DX12DDGI::Update(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,UINT f
         if(!size||size>4096||(size&(size-1u))||UINT64(item.albedoOffset)+4ull*size*size>capacity){
             size=0;flags=0;
         }
-        if((flags&(TraceInstance::AlphaR|TraceInstance::MetallicB))&&
+        if((flags&(TraceInstance::AlphaR|TraceInstance::MetallicB|TraceInstance::RoughnessMap))&&
             UINT64(item.maskOffset)+4ull*size*size>capacity)
-            flags&=~(TraceInstance::AlphaR|TraceInstance::MetallicB);
+            flags&=~(TraceInstance::AlphaR|TraceInstance::MetallicB|TraceInstance::RoughnessMap);
         if((flags&TraceInstance::AtlasTable)&&UINT64(item.maskOffset)+8ull*(item.atlasLayer+1ull)>capacity)
             flags&=~TraceInstance::AtlasTable;
+        if((flags&TraceInstance::NormalMap)&&UINT64(item.normalOffset)+4ull*size*size>capacity)
+            flags&=~TraceInstance::NormalMap;
+        if((flags&TraceInstance::NormalAtlas)&&UINT64(item.normalOffset)+8ull*(item.atlasLayer+1ull)>capacity)
+            flags&=~TraceInstance::NormalAtlas;
         materials.push_back({glm::vec4(color,std::clamp(item.alphaCutoff,0.0f,1.0f)),
             glm::vec4(glm::max(item.emission,glm::vec3(0)),item.twoSided?1.0f:0.0f),
             {item.albedoOffset,size,item.maskOffset,flags},item.uvTransform,
             {std::clamp(item.metallic,0.0f,1.0f),std::clamp(item.roughness,.035f,1.0f),
              std::clamp(item.reflectance,0.0f,1.0f),std::clamp(item.clearCoat,0.0f,1.0f)},
             {std::clamp(item.coatRoughness,.035f,1.0f),std::clamp(item.leafTransmission,0.0f,1.0f),
-             float(item.atlasLayer),0.0f}});
+             float(item.atlasLayer),0.0f},
+            {item.normalOffset,item.roughnessChannel,0u,0u},
+            {std::clamp(item.roughnessContrast,0.0f,4.0f),std::clamp(item.roughnessFloor,.035f,1.0f),
+             std::clamp(item.normalStrength,0.0f,4.0f),0.0f}});
     }
     // Invalidate material edits, topology changes and texture replacement;
     // do not hash transforms here (animated objects would reset every frame).
