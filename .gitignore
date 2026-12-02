@@ -19,3 +19,7 @@
 .env.*
 *.key
 *.pem
+
+# Local NVIDIA RTXPT SDK and generated reference captures (not vendored)
+/ThirdParty/RTXPT/
+/Reports/RTXPT/
