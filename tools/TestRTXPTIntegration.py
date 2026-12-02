@@ -78,7 +78,7 @@ class IntegrationContract(unittest.TestCase):
         host = read("src/Renderer/DX12/DX12DDGI.cpp")
         trace = read("src/Renderer/DX12/DX12TraceScene.cpp")
         shader = read("shaders/GITraceCommon.hlsli")
-        self.assertIn("sizeof(GIMaterial)==96", host)
+        self.assertIn("sizeof(GIMaterial)==128", host)
         self.assertIn("float4 surface;", shader)
         self.assertIn("float4 extra;", shader)
         self.assertEqual(shader, read("editor/Engine/SzRenderer/Shaders/GITraceCommon.hlsli"))
@@ -100,6 +100,24 @@ class IntegrationContract(unittest.TestCase):
         self.assertIn("Load(aliasBase+16u*i+8u)", shader)
         self.assertIn("budget=min(count,8u)", shader)
         self.assertIn("sizeof(LightAliasEntry)==16", read("src/Renderer/Lighting/LightAlias.hpp"))
+
+    def test_layered_bsdf_and_texture_contract(self):
+        host = read("src/Renderer/DX12/DX12DDGI.cpp")
+        trace = read("shaders/GITraceCommon.hlsli")
+        self.assertIn("uint4 detailMap;", trace)
+        self.assertIn("float4 mapControls;", trace)
+        self.assertIn("GI_ROUGHNESS_MAP=16u", trace)
+        self.assertIn("GIHitTextureFrame", trace)
+        self.assertIn("GISampleFilteredMap", trace)
+        self.assertIn("GISampleBSDF(h.material", trace)
+        self.assertIn("throughput/=survival", trace)
+        self.assertIn("clamp(bounces,1,4)", trace)
+        self.assertIn("sun.w=float(v.updates&0x00ffffffu)", host)
+        self.assertIn("NormalizeRays(settings.rays)>=128?2.0f:1.0f", host)
+        for name in ("GIBSDF.hlsli", "GITraceCommon.hlsli", "DDGITrace.hlsl", "GIScreen.hlsl"):
+            shader = read("shaders/" + name)
+            self.assertEqual(shader, read("editor/Engine/SzRenderer/Shaders/" + name))
+            self.assertEqual(shader, read("Projects/My Project/Assets/Shaders/" + name))
 
     def test_reference_scene(self):
         g = json.loads(read("tools/RTXPTDemo/SzEngine-Cornell.gltf"))
