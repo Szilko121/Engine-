@@ -1,0 +1,55 @@
+{
+  "models": [
+    "SzEngine-Cornell.gltf"
+  ],
+  "graph": [
+    {
+      "name": "SzEngine Cornell geometry",
+      "model": 0
+    },
+    {
+      "name": "Interior area approximation",
+      "type": "PointLight",
+      "translation": [
+        0,
+        3.3,
+        0
+      ],
+      "color": [
+        1,
+        0.7220850399364082,
+        0.46916683271847753
+      ],
+      "intensity": 11936.620731892152,
+      "range": 20,
+      "radius": 0
+    },
+    {
+      "name": "SzEngine Cornell camera",
+      "type": "PerspectiveCameraEx",
+      "translation": [
+        0,
+        2,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "verticalFov": 1.0471975511965976,
+      "zNear": 0.1,
+      "enableAutoExposure": false,
+      "exposureCompensation": 0,
+      "exposureValue": 8.643856189774725
+    },
+    {
+      "name": "SampleSettings",
+      "type": "SampleSettings",
+      "realtimeMode": true,
+      "enableAnimations": false,
+      "startingCamera": 0
+    }
+  ]
+}
