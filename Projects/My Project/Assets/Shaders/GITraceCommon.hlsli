@@ -145,7 +145,7 @@ bool GITraceShadow(float3 origin, float3 direction, float distance)
     ray.TMin = 0.005f;
     ray.TMax = distance;
     RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> q;
-    q.TraceRayInline(GITraceScene, 0, 255, ray);
+    q.TraceRayInline(GITraceScene, 0, 1, ray);
     while (q.Proceed())
     {
         if (q.CandidateType() == CANDIDATE_NON_OPAQUE_TRIANGLE)
@@ -232,7 +232,7 @@ float3 GITraceSurfaceRadianceCore(float3 origin, float3 direction, float3 sunDir
     ray.TMin = tMin;
     ray.TMax = tMax;
     RayQuery<RAY_FLAG_NONE> q;
-    q.TraceRayInline(GITraceScene, 0, 255, ray);
+    q.TraceRayInline(GITraceScene, 0, 1, ray);
     while (q.Proceed())
     {
         if (q.CandidateType() == CANDIDATE_NON_OPAQUE_TRIANGLE)
