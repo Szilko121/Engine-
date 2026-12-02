@@ -118,22 +118,38 @@ float3 GITraceAlbedo(uint instance,uint primitive,float2 bary)
     return saturate(rgb)*(1-saturate(metallic))*(1-saturate(dielectric))*(1-.04f*mat.surface.w);
 }
 
-// Encode a world-space normal of a committed triangle hit, flipped so it
-// always faces the incoming direction.
-float3 GITraceHitNormal(uint instance,uint primitive,float3x4 worldToObject,float3 direction)
+// Derive the outward geometric normal from triangle positions, oriented by
+// the authored vertex normals rather than assuming a DXR winding convention.
+// Use geometric normals for ray origins/hemisphere sampling, smooth normals
+// for direct shading only. Inverse transpose handles non-uniform transforms.
+float3 GITraceHitNormal(uint instance,uint primitive,float2 bary,float3x4 worldToObject,
+    float3 direction,out float3 shadingNormal,out bool backFace)
 {
     uint3 idx=GITraceMeshes[NonUniformResourceIndex(instance*3+1)].Load3(primitive*12);
     float3 a=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.x*36));
     float3 b=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.y*36));
     float3 c=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.z*36));
-    // The cross product is an object-space geometric normal, not a row
-    // of the instance matrix. Row multiplication by world-to-object
-    // applies the inverse transpose, including non-uniform scale.
-    float3 n=mul(cross(b-a,c-a),(float3x3)worldToObject);
+    float3 na=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.x*36+12));
+    float3 nb=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.y*36+12));
+    float3 nc=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.z*36+12));
+    float3 face=cross(b-a,c-a);
+    float3 reference=na+nb+nc;
+    if(all(isfinite(reference))&&dot(face,reference)<0.0f)face=-face;
+    float3 n=mul(face,(float3x3)worldToObject);
     float len2=dot(n,n);
-    if(!isfinite(len2)||len2<1e-16f)return -direction;
+    if(!isfinite(len2)||len2<1e-16f){shadingNormal=-direction;backFace=false;return -direction;}
     n*=rsqrt(len2);
-    return dot(n,direction)>0?-n:n;
+    backFace=dot(n,direction)>0.0f;
+    if(backFace)n=-n;
+    float3 sn=mul(na*(1-bary.x-bary.y)+nb*bary.x+nc*bary.y,(float3x3)worldToObject);
+    float sn2=dot(sn,sn);
+    shadingNormal=n;
+    if(isfinite(sn2)&&sn2>1e-16f){
+        sn*=rsqrt(sn2);
+        if(backFace)sn=-sn;
+        if(dot(sn,n)>.01f&&dot(sn,direction)<0.0f)shadingNormal=sn;
+    }
+    return n;
 }
 
 // Shadow ray against the TLAS with masked-hit support.
@@ -166,11 +182,11 @@ uint GIHash(uint x)
 {
     x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);
 }
-float3 GITraceIncident(float3 surfacePoint, float3 normal, float3 sunDir, float3 sunRadiance, bool shadows,uint sampleSeed)
+float3 GITraceIncident(float3 surfacePoint,float3 normal,float3 geometricNormal,float3 sunDir,float3 sunRadiance,bool shadows,uint sampleSeed)
 {
     float3 incident = 0.0f;
     float ndl = saturate(dot(normal, sunDir));
-    if (ndl > 0.0f && (!shadows || !GITraceShadow(surfacePoint, sunDir, 150.0f)))
+    if (ndl > 0.0f && dot(geometricNormal,sunDir)>0.0f && (!shadows || !GITraceShadow(surfacePoint, sunDir, 150.0f)))
         incident += sunRadiance * ndl;
     // All lights remain eligible. For many lights use a global power-weighted
     // alias table with 10% uniform support. This is a bounded baseline NEE
@@ -203,7 +219,7 @@ float3 GITraceIncident(float3 surfacePoint, float3 normal, float3 sunDir, float3
         if (color.w > 0.0f) attenuation *= pow(saturate(1 - pow(d / color.w, 4.0f)), 2.0f);
         if (axis.w > 0.0f) attenuation *= pow(saturate((dot(-l, axis.xyz) - spot.y) / max(spot.x - spot.y, 0.0001f)), 2.0f);
         float cosine = saturate(dot(normal, l));
-        if (attenuation * cosine > 0.0f && !GITraceShadow(surfacePoint, l, max(0.006f, d - 0.02f)))
+        if (attenuation * cosine > 0.0f && dot(geometricNormal,l)>0.0f && !GITraceShadow(surfacePoint, l, max(0.006f, d - 0.02f)))
             incident += GITraceLinear(color.rgb) * (attenuation * cosine * invPdf);
     }
     return incident;
@@ -252,16 +268,17 @@ float3 GITraceSurfaceRadianceCore(float3 origin, float3 direction, float3 sunDir
     uint instance = q.CommittedInstanceIndex();
     ScreenGIMaterial mat = GITraceMaterials[instance];
     hitDistance=q.CommittedRayT();
-    if (!q.CommittedTriangleFrontFace() && mat.emission.w == 0.0f){
-        hitDistance=-max(hitDistance,.0001f);return missFill;
+    float3 shadingNormal;bool backFace;
+    normal=GITraceHitNormal(instance,q.CommittedPrimitiveIndex(),q.CommittedTriangleBarycentrics(),
+        q.CommittedWorldToObject3x4(),direction,shadingNormal,backFace);
+    if(backFace&&mat.emission.w==0.0f){
+        normal=0.0f;hitDistance=-max(hitDistance,.0001f);return missFill;
     }
-    normal=GITraceHitNormal(instance,q.CommittedPrimitiveIndex(),q.CommittedWorldToObject3x4(),direction);
-    if (dot(normal, direction) > 0.0f) normal = -normal;
     float3 hit = origin + direction * q.CommittedRayT();
     surfacePoint = hit + normal * 0.012f;
     albedo = GITraceAlbedo(instance,q.CommittedPrimitiveIndex(),q.CommittedTriangleBarycentrics());
     return max(0.0f, mat.emission.rgb + min(albedo, 0.95f) *
-        GITraceIncident(surfacePoint,normal,sunDir,sunRadiance,shadows,
+        GITraceIncident(surfacePoint,shadingNormal,normal,sunDir,sunRadiance,shadows,
             GIHash(asuint(surfacePoint.x)^GIHash(asuint(surfacePoint.y))^GIHash(asuint(surfacePoint.z))^
                    GIHash(asuint(direction.x))^GIHash(asuint(direction.y))^GIHash(asuint(direction.z)))) / 3.14159265359f);
 }
