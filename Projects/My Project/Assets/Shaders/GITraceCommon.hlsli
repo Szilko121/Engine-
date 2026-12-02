@@ -15,6 +15,7 @@
 // ---------------------------------------------------------------------------
 
 #include "AtmosphereV2.hlsli"
+#include "GIBSDF.hlsli"
 
 #ifndef GI_MATERIALS_REGISTER
 #define GI_MATERIALS_REGISTER t24
@@ -99,23 +100,30 @@ float GITraceAlpha(uint instance,uint primitive,float2 bary)
         return GISampleMap(instance,uv,mat.map.y,mat.map.z,false).r;
     return GISampleMap(instance,uv,mat.map.y,mat.map.x,false).a;
 }
-// Diffuse-only response at secondary hits, with metallic maps and a
-// conservative dielectric/clearcoat energy allowance. This is not yet a
-// full sampled layered BSDF; specular/transmission paths are future work.
-float3 GITraceAlbedo(uint instance,uint primitive,float2 bary)
+// Construct one linear material for both direct and continuation BSDFs.
+GIBSDF GITraceMaterial(uint instance,uint primitive,float2 bary)
 {
     ScreenGIMaterial mat=GITraceMaterials[instance];
-    float3 rgb=mat.albedo.rgb;
-    float metallic=mat.surface.x;
+    GIBSDF m;
+    m.baseColor=mat.albedo.rgb;
+    m.metallic=mat.surface.x;
+    m.roughness=mat.surface.y;
+    m.coat=mat.surface.w;
+    m.coatRoughness=mat.extra.x;
     if(mat.map.y>0){
         float2 uv=GIHitUV(instance,primitive,bary,mat);
         uint size,offset;GIResolveAlbedoMap(instance,mat,size,offset);
-        rgb*=GISampleMap(instance,uv,size,offset,true).rgb;
+        m.baseColor*=GISampleMap(instance,uv,size,offset,true).rgb;
         if((mat.map.w&GI_METALLIC_B)!=0)
-            metallic=GISampleMap(instance,uv,mat.map.y,mat.map.z,false).b;
+            m.metallic=GISampleMap(instance,uv,mat.map.y,mat.map.z,false).b;
     }
+    m.baseColor=saturate(m.baseColor);
+    m.metallic=saturate(m.metallic);
     float dielectric=lerp(.16f*mat.surface.z*mat.surface.z,.025f,saturate(mat.extra.y*3.0f));
-    return saturate(rgb)*(1-saturate(metallic))*(1-saturate(dielectric))*(1-.04f*mat.surface.w);
+    m.f0=lerp(dielectric.xxx,m.baseColor,m.metallic);
+    float3 coated=saturate(m.f0*(m.f0*(.941892f-.263008f*m.f0)+.346479f)-.0285998f);
+    m.f0=lerp(m.f0,coated,m.coat);
+    return m;
 }
 
 // Derive the outward geometric normal from triangle positions, oriented by
@@ -182,12 +190,15 @@ uint GIHash(uint x)
 {
     x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);
 }
-float3 GITraceIncident(float3 surfacePoint,float3 normal,float3 geometricNormal,float3 sunDir,float3 sunRadiance,bool shadows,uint sampleSeed)
+float3 GITraceIncident(float3 surfacePoint,float3 normal,float3 geometricNormal,float3 v,GIBSDF material,float3 sunDir,float3 sunRadiance,bool shadows,uint sampleSeed)
 {
     float3 incident = 0.0f;
     float ndl = saturate(dot(normal, sunDir));
     if (ndl > 0.0f && dot(geometricNormal,sunDir)>0.0f && (!shadows || !GITraceShadow(surfacePoint, sunDir, 150.0f)))
-        incident += sunRadiance * ndl;
+    {
+        float pdf;
+        incident+=sunRadiance*GIEvalBSDF(material,normal,v,sunDir,pdf);
+    }
     // All lights remain eligible. For many lights use a global power-weighted
     // alias table with 10% uniform support. This is a bounded baseline NEE
     // estimator, not ReSTIR/NEE-AT; the selected light's inverse PMF is used.
@@ -219,8 +230,12 @@ float3 GITraceIncident(float3 surfacePoint,float3 normal,float3 geometricNormal,
         if (color.w > 0.0f) attenuation *= pow(saturate(1 - pow(d / color.w, 4.0f)), 2.0f);
         if (axis.w > 0.0f) attenuation *= pow(saturate((dot(-l, axis.xyz) - spot.y) / max(spot.x - spot.y, 0.0001f)), 2.0f);
         float cosine = saturate(dot(normal, l));
-        if (attenuation * cosine > 0.0f && dot(geometricNormal,l)>0.0f && !GITraceShadow(surfacePoint, l, max(0.006f, d - 0.02f)))
-            incident += GITraceLinear(color.rgb) * (attenuation * cosine * invPdf);
+        if(attenuation*cosine>0.0f&&dot(geometricNormal,l)>0.0f&&
+           (!shadows||!GITraceShadow(surfacePoint,l,max(.006f,d-.02f))))
+        {
+            float pdf;
+            incident+=GITraceLinear(color.rgb)*(attenuation*invPdf)*GIEvalBSDF(material,normal,v,l,pdf);
+        }
     }
     return incident;
 }
@@ -237,73 +252,87 @@ float3 GICosineHemisphere(float3 normal, float2 xi)
     return normalize(normal*sqrt(max(0.0f,1.0f-xi.y)) + (tx * cos(a) + ty * sin(a)) * r);
 }
 
-// Single ray evaluation. HLSL does not allow recursion, so the second bounce is
-// expanded in GITraceSurfaceRadiance below. Outputs carry the hit data needed
-// to continue the path. Misses report a zero normal.
-float3 GITraceSurfaceRadianceCore(float3 origin, float3 direction, float3 sunDir, float3 sunRadiance,
-    float3 missFill, float tMin, float tMax, bool shadows, out float3 surfacePoint, out float3 normal, out float3 albedo,out float hitDistance)
+struct GIPathHit {
+    float3 position;
+    float3 geometricNormal;
+    float3 shadingNormal;
+    float3 emission;
+    GIBSDF material;
+    float distance;
+    uint kind; // 0 miss; 1 usable hit; 2 backface of closed surface
+};
+GIPathHit GITracePathHit(float3 origin,float3 direction,float tMin,float tMax)
 {
-    hitDistance=tMax;
-    surfacePoint = float3(0, 0, 0);
-    normal = float3(0, 0, 0);
-    albedo = float3(0, 0, 0);
+    GIPathHit h=(GIPathHit)0;
+    h.distance=tMax;
     RayDesc ray;
-    ray.Origin = origin;
-    ray.Direction = direction;
-    ray.TMin = tMin;
-    ray.TMax = tMax;
+    ray.Origin=origin;ray.Direction=direction;ray.TMin=tMin;ray.TMax=tMax;
     RayQuery<RAY_FLAG_NONE> q;
-    q.TraceRayInline(GITraceScene, 0, 1, ray);
-    while (q.Proceed())
-    {
-        if (q.CandidateType() == CANDIDATE_NON_OPAQUE_TRIANGLE)
-        {
-            uint instance = q.CandidateInstanceIndex();
-            float alpha = GITraceAlpha(instance, q.CandidatePrimitiveIndex(), q.CandidateTriangleBarycentrics());
-            if (alpha >= GITraceMaterials[instance].albedo.a)
-                q.CommitNonOpaqueTriangleHit();
+    q.TraceRayInline(GITraceScene,0,1,ray);
+    while(q.Proceed()){
+        if(q.CandidateType()==CANDIDATE_NON_OPAQUE_TRIANGLE){
+            uint instance=q.CandidateInstanceIndex();
+            if(GITraceAlpha(instance,q.CandidatePrimitiveIndex(),q.CandidateTriangleBarycentrics())>=
+                GITraceMaterials[instance].albedo.a)q.CommitNonOpaqueTriangleHit();
         }
     }
-    if (q.CommittedStatus() == COMMITTED_NOTHING) return missFill;
-    uint instance = q.CommittedInstanceIndex();
-    ScreenGIMaterial mat = GITraceMaterials[instance];
-    hitDistance=q.CommittedRayT();
-    float3 shadingNormal;bool backFace;
-    normal=GITraceHitNormal(instance,q.CommittedPrimitiveIndex(),q.CommittedTriangleBarycentrics(),
-        q.CommittedWorldToObject3x4(),direction,shadingNormal,backFace);
-    if(backFace&&mat.emission.w==0.0f){
-        normal=0.0f;hitDistance=-max(hitDistance,.0001f);return missFill;
+    if(q.CommittedStatus()==COMMITTED_NOTHING)return h;
+    uint instance=q.CommittedInstanceIndex(),primitive=q.CommittedPrimitiveIndex();
+    float2 bary=q.CommittedTriangleBarycentrics();
+    ScreenGIMaterial mat=GITraceMaterials[instance];
+    h.distance=q.CommittedRayT();
+    bool backFace;
+    h.geometricNormal=GITraceHitNormal(instance,primitive,bary,q.CommittedWorldToObject3x4(),
+        direction,h.shadingNormal,backFace);
+    if(backFace&&mat.emission.w==0){
+        h.kind=2;h.distance=-max(h.distance,.0001f);return h;
     }
-    float3 hit = origin + direction * q.CommittedRayT();
-    surfacePoint = hit + normal * 0.012f;
-    albedo = GITraceAlbedo(instance,q.CommittedPrimitiveIndex(),q.CommittedTriangleBarycentrics());
-    return max(0.0f, mat.emission.rgb + min(albedo, 0.95f) *
-        GITraceIncident(surfacePoint,shadingNormal,normal,sunDir,sunRadiance,shadows,
-            GIHash(asuint(surfacePoint.x)^GIHash(asuint(surfacePoint.y))^GIHash(asuint(surfacePoint.z))^
-                   GIHash(asuint(direction.x))^GIHash(asuint(direction.y))^GIHash(asuint(direction.z)))) / 3.14159265359f);
+    h.kind=1;
+    h.position=origin+direction*h.distance;
+    h.material=GITraceMaterial(instance,primitive,bary);
+    h.emission=max(mat.emission.rgb,0.0f);
+    return h;
 }
-
-// One short ray: returns the radiance a diffuse probe would observe. Misses
-// return the caller supplied environment fill (sky), never black. With
-// bounces > 1 one cosine weighted secondary ray adds the second bounce so
-// light bleeding through doorways and corners is visible in the GI.
-float3 GITraceSurfaceRadiance(float3 origin, float3 direction, float3 sunDir, float3 sunRadiance, float3 missFill,
-    float tMin, float tMax, bool shadows, int bounces,out float hitDistance)
+float GINextRandom(inout uint seed){
+    seed=GIHash(seed+0x9e3779b9u);
+    return float(seed>>8)*(1.0f/16777216.0f);
+}
+// Iterative opaque-surface path transport. Point/spot and directional
+// lights are sampled by NEE; their delta distributions cannot be hit by a
+// BSDF sample. Emissive geometry is visible through path hits. Analytic sky
+// is still composed by the raster renderer: callers pass zero on a miss.
+float3 GITraceSurfaceRadiance(float3 origin,float3 direction,float3 sunDir,float3 sunRadiance,float3 missFill,
+    float tMin,float tMax,bool shadows,int bounces,uint seed,out float hitDistance)
 {
-    float3 surfacePoint, normal, albedo;
-    float3 radiance = GITraceSurfaceRadianceCore(origin, direction, sunDir, sunRadiance, missFill,
-        tMin, tMax, shadows, surfacePoint, normal, albedo,hitDistance);
-    if (bounces > 1 && dot(normal, normal) > 0.0f)
-    {
-        float seed = frac(dot(surfacePoint, float3(0.6181f, 0.7549f, 0.4397f)) + 17.0f);
-        float2 xi = frac(float2(seed * 9.0f + 0.0131f, seed * 5.0f + 0.0173f));
-        float3 bouncePoint, bounceNormal, bounceAlbedo;float bounceDistance;
-        float3 bounce = GITraceSurfaceRadianceCore(surfacePoint, GICosineHemisphere(normal, xi),
-            sunDir, sunRadiance, missFill, 0.03f, 40.0f, shadows, bouncePoint, bounceNormal, bounceAlbedo,bounceDistance);
-        // Cosine PDF = cos(theta)/pi cancels the Lambert cos/pi factor.
-        radiance += min(albedo, 0.95f) * bounce;
+    float3 radiance=0,throughput=1;
+    hitDistance=tMax;
+    seed=GIHash(seed^asuint(origin.x)^GIHash(asuint(origin.y))^GIHash(asuint(origin.z)));
+    [loop]for(int bounce=0;bounce<clamp(bounces,1,4);++bounce){
+        GIPathHit h=GITracePathHit(origin,direction,tMin,tMax);
+        if(bounce==0)hitDistance=h.distance;
+        if(h.kind==0){radiance+=throughput*missFill;break;}
+        if(h.kind==2)break;
+        float3 v=-direction;
+        float3 point=h.position+h.geometricNormal*.012f;
+        radiance+=throughput*(h.emission+GITraceIncident(point,h.shadingNormal,h.geometricNormal,
+            v,h.material,sunDir,sunRadiance,shadows,GIHash(seed+uint(bounce))));
+        if(bounce+1>=bounces)break;
+        float3 xi;
+        xi.x=GINextRandom(seed);xi.y=GINextRandom(seed);xi.z=GINextRandom(seed);
+        float3 nextDirection,weight;
+        if(!GISampleBSDF(h.material,h.shadingNormal,v,xi,nextDirection,weight)||
+           dot(nextDirection,h.geometricNormal)<=0.0f)break;
+        throughput*=weight;
+        if(!all(isfinite(throughput)))break;
+        float peak=max(throughput.x,max(throughput.y,throughput.z));
+        if(peak<=1e-6f)break;
+        if(bounce>=1){
+            float survival=clamp(peak,.05f,.95f);
+            if(GINextRandom(seed)>=survival)break;
+            throughput/=survival;
+        }
+        origin=point;direction=nextDirection;tMin=.005f;tMax=40.0f;
     }
-    return radiance;
+    return all(isfinite(radiance))?max(radiance,0.0f):0.0f;
 }
-
 #endif // SZ_GI_TRACE_COMMON
