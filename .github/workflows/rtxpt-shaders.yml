@@ -1,0 +1,51 @@
+name: RTXPT native shader checks
+on:
+  push:
+    branches: [feature/rtxpt-renderer]
+    paths:
+      - 'shaders/**'
+      - 'editor/Engine/SzRenderer/Shaders/**'
+      - 'Projects/My Project/Assets/Shaders/**'
+      - 'src/Renderer/**'
+      - 'src/Core/Application.cpp'
+      - 'tools/Test*.py'
+      - 'tools/ValidateRTXPTShaders.ps1'
+      - '.github/workflows/rtxpt-shaders.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shader-check:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+          sparse-checkout: |
+            shaders
+            editor/Engine/SzRenderer/Shaders
+            Projects/My Project/Assets/Shaders
+            src/Renderer
+            src/Core
+            tools
+      - name: Portable lighting equation and ABI checks
+        shell: pwsh
+        run: |
+          python tools/TestGIMath.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/TestGIBSDF.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/TestRTXPTIntegration.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compile native GI DXIL permutations
+        shell: pwsh
+        run: ./tools/ValidateRTXPTShaders.ps1
+      - name: Retain compiler diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtxpt-dxil-diagnostics
+          path: Reports/RTXPT/ShaderValidation
+          if-no-files-found: warn
+          retention-days: 7
