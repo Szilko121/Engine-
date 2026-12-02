@@ -1340,9 +1340,43 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         if (m_Pipeline.SupportsTrace && m_EnableTracing) {
         const auto traceMaterial=[&](TraceInstance& item,const MaterialAsset& material){
             item.emission=material.Emission*(material.EmissiveIntensity*.0001f);item.metallic=material.Metallic;
-            item.uvTransform=material.UVTransform;item.alphaCutoff=material.AlphaCutoff;item.twoSided=material.TwoSided;
-            if(material.UseAlbedo)if(const auto* maps=SurfaceFor(material)){
+            item.uvTransform=material.UVTransform;item.alphaCutoff=0;item.twoSided=material.TwoSided;
+            item.roughness=material.Roughness;item.reflectance=material.Reflectance;
+            item.clearCoat=material.ClearCoat;item.coatRoughness=material.CoatRoughness;
+            item.leafTransmission=material.LeafTransmission;
+            // Match the visible material binding order, including standalone ORM
+            // maps even when the user has disabled the albedo texture.
+            if(const auto* maps=SurfaceFor(material)){
                 item.albedoMap=maps->resource.Get();item.albedoOffset=maps->offset;item.albedoSize=maps->size;
+                const UINT stride=maps->size==1024u?5592448u:
+                    static_cast<UINT>((16ull*(UINT64(maps->size)*maps->size-1u)/3u+19u)&~15ull);
+                item.maskOffset=maps->offset+2u*stride;
+                if(material.AlphaCutoff>0){item.mapFlags|=TraceInstance::AlphaA;item.alphaCutoff=material.AlphaCutoff;}
+                if(!material.metallicTexture.empty())item.mapFlags|=TraceInstance::MetallicB;
+            }else if(material.UseAlbedo){
+                const UINT layer=material.AlbedoLayer;
+                if(m_HornbeamSurfaceOffset&&m_HornbeamResolution&&layer>=65529&&layer<=65532){
+                    const UINT stride=m_HornbeamMapStrideBytes;
+                    item.albedoMap=m_MaterialTexels.Get();
+                    item.albedoSize=m_HornbeamResolution;
+                    item.albedoOffset=m_HornbeamSurfaceOffset+(65532u-layer)*3u*stride;
+                    item.maskOffset=item.albedoOffset+2u*stride;
+                    item.mapFlags|=TraceInstance::AlphaR;item.alphaCutoff=material.AlphaCutoff;
+                }else if(m_PineSurfaceOffset&&(layer==65534||layer==65533)){
+                    item.albedoMap=m_MaterialTexels.Get();item.albedoSize=512;
+                    item.albedoOffset=m_PineSurfaceOffset+(layer==65534?0u:2097152u);
+                    if(layer==65534){item.mapFlags|=TraceInstance::AlphaA;item.alphaCutoff=.3333f;}
+                }else if(layer==65535&&m_ForestGroundOffset){
+                    item.albedoMap=m_MaterialTexels.Get();item.albedoSize=512;
+                    item.albedoOffset=m_ForestGroundOffset;
+                }else if(layer>0&&layer<=m_AlbedoLayerCount){
+                    item.albedoMap=m_MaterialTexels.Get();item.albedoSize=128;
+                    item.albedoOffset=1572864u+(layer-1u)*65536u;
+                    if(m_MaterialDetailOffset){
+                        item.mapFlags|=TraceInstance::AtlasTable;item.maskOffset=m_MaterialDetailOffset;
+                        item.atlasLayer=layer-1u;
+                    }
+                }
             }
         };
         for (const auto& item : items) {
@@ -1355,12 +1389,13 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                         instances.push_back({&mesh,transform,mat.Color*entity.Color,
                             mat.Emission*(mat.EmissiveIntensity*.0001f),mat.Metallic});
                         traceMaterial(instances.back(),mat);
-                        if(m_BMWMaterials[slot].Headlight&&!m_Headlights)instances.back().emission={};
+                        if(m_BMWMaterials[slot].Headlight&&(!m_Headlights||m_SunsetReferenceLighting))instances.back().emission={};
                     });
                 }
-            } else if (entity.Material < 0 || (m_Materials[entity.Material].Opacity >= 1 && m_Materials[entity.Material].AlbedoLayer != 65534 && m_Materials[entity.Material].AlbedoLayer != 65532 && m_Materials[entity.Material].AlbedoLayer != 65529)) {
+            } else if (entity.Material < 0 || m_Materials[entity.Material].Opacity >= 1) {
                 instances.push_back({&meshFor(entity),transform,entity.Material < 0 ? entity.Color : m_Materials[entity.Material].Color});
                 if(entity.Material>=0)traceMaterial(instances.back(),m_Materials[entity.Material]);
+                else {instances.back().roughness=entity.Roughness;instances.back().metallic=entity.Metallic;}
             }
         }
         m_renderCounters.rayInstances=instances.size();
