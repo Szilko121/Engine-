@@ -164,7 +164,9 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     psoDesc.DSVFormat = DXGI_FORMAT_D32_FLOAT;
     psoDesc.InputLayout = { inputLayout, _countof(inputLayout) };
     psoDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-    psoDesc.NumRenderTargets = 5;
+    psoDesc.NumRenderTargets = 7;
+    psoDesc.RTVFormats[5] = DXGI_FORMAT_R32G32B32A32_FLOAT;
+    psoDesc.RTVFormats[6] = DX12Context::SceneColorFormat;
     psoDesc.RTVFormats[3] = DX12Context::SceneColorFormat;
     psoDesc.RTVFormats[4] = DXGI_FORMAT_R32G32B32A32_FLOAT;
     psoDesc.RTVFormats[1] = DXGI_FORMAT_R32G32B32A32_FLOAT;
@@ -225,6 +227,8 @@ bool DX12Pipeline::Create(ID3D12Device* device, UINT sampleCount)
     psoDesc.RTVFormats[2] = DXGI_FORMAT_UNKNOWN;
     psoDesc.RTVFormats[3] = DXGI_FORMAT_UNKNOWN;
     psoDesc.RTVFormats[4] = DXGI_FORMAT_UNKNOWN;
+    psoDesc.RTVFormats[5] = DXGI_FORMAT_UNKNOWN;
+    psoDesc.RTVFormats[6] = DXGI_FORMAT_UNKNOWN;
     psoDesc.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
     psoDesc.RasterizerState.DepthBias = D3D12_DEFAULT_DEPTH_BIAS;
     psoDesc.RasterizerState.DepthBiasClamp = D3D12_DEFAULT_DEPTH_BIAS_CLAMP;
