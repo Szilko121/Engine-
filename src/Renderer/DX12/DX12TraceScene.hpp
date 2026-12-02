@@ -16,6 +16,10 @@ struct TraceInstance {
     glm::vec4 uvTransform{1,1,0,0};
     float alphaCutoff=0;
     bool twoSided=false;
+    // Material records shared by ray tracing passes (legacy reflection ID stays unchanged).
+    enum MapFlag : UINT { AlphaA=1u, AlphaR=2u, MetallicB=4u, AtlasTable=8u };
+    UINT maskOffset=0, mapFlags=0, atlasLayer=0;
+    float roughness=.55f, reflectance=.5f, clearCoat=0, coatRoughness=.16f, leafTransmission=0;
 };
 class DX12TraceScene {
     struct Buffers {
