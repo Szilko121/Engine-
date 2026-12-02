@@ -1339,7 +1339,7 @@ bool TraceOpaque(float3 origin,float3 direction,float limit,out uint color,out f
     RayDesc ray;
     ray.Origin=origin; ray.Direction=direction; ray.TMin=0.002f; ray.TMax=limit;
     RayQuery<RAY_FLAG_FORCE_OPAQUE> query;
-    query.TraceRayInline(SceneAcceleration,0,255,ray);
+    query.TraceRayInline(SceneAcceleration,0,2,ray);
     while (query.Proceed()) {}
     bool hit = query.CommittedStatus()==COMMITTED_TRIANGLE_HIT;
     color=0; distance=limit;
