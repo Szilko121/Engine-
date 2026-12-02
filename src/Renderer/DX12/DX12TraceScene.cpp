@@ -58,9 +58,9 @@ UINT64 DX12TraceScene::Build(ID3D12Device* device, ID3D12GraphicsCommandList* co
     std::vector<D3D12_RAYTRACING_INSTANCE_DESC> instances;
     instances.reserve(items.size());
     for (const auto& item : items) {
+        if(!item.ValidGeometry())continue;
         const auto& vb = item.mesh->Vertices();
-        if (!vb.BufferLocation || !item.mesh->GetIndexCount()) continue;
-        auto& bottom = meshes[vb.BufferLocation];
+        auto& bottom = meshes[{vb.BufferLocation,item.mesh->Indices().BufferLocation}];
         if (!bottom.result) {
             bottom.vertices=item.mesh->VertexResource();bottom.indices=item.mesh->IndexResource();
             D3D12_RAYTRACING_GEOMETRY_DESC geometry{};
@@ -86,7 +86,8 @@ UINT64 DX12TraceScene::Build(ID3D12Device* device, ID3D12GraphicsCommandList* co
         std::memcpy(instance.Transform,&transform,48);
         glm::uvec3 rgb = glm::clamp(item.color,0.0f,1.0f)*255.0f;
         instance.InstanceID = rgb.r | (rgb.g<<8) | (rgb.b<<16);
-        instance.InstanceMask = 255;
+        // Bit 0: alpha-aware GI; bit 1: legacy FORCE_OPAQUE reflection/contact queries.
+        instance.InstanceMask = item.legacyVisible ? 3u : 1u;
         instance.AccelerationStructure = bottom.result->GetGPUVirtualAddress();
         instances.push_back(instance);
     }
