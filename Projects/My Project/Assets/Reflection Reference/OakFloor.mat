@@ -3,13 +3,13 @@ MYENGINE_MATERIAL_3
 1 1 1
 0.22 0 1
 0 0 0
-0.38 0.19 0
+0.38 0.23 0
 0 1 1
 1 1 0 0
 0
 0.3333 0 2 1
 0 0
-"" 0 0 0.53 1 0.22
-"OakFloor_BaseColor.png" "OakFloor_Normal_DX.png" "OakFloor_Roughness.png" "" ""
+"" 0 0 0.15 0.88 0.22
+"OakFloor_V2_BaseColor.png" "OakFloor_V2_Normal_DX.png" "OakFloor_V2_Roughness.png" "" ""
 0
 FILAMENT_PBR_1 0.5 1 10000 0 0 1 0 0 1 "" "" ""

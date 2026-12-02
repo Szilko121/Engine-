@@ -9,7 +9,7 @@ MYENGINE_MATERIAL_3
 0
 0.3333 0 2 1
 0 0
-"" 0 0 0.53 1 0.49
-"Walnut_BaseColor.png" "Walnut_Normal_DX.png" "Walnut_Roughness.png" "" ""
+"" 0 0 0.23 1 0.41
+"Walnut_V2_BaseColor.png" "Walnut_V2_Normal_DX.png" "Walnut_V2_Roughness.png" "" ""
 0
 FILAMENT_PBR_1 0.5 1 10000 0 0 1 0 0 1 "" "" ""

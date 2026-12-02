@@ -1,7 +1,7 @@
 # Reflection Room Reference
 
 Open **File > Reflection Room Reference**. The first run of `setup.bat`
-expands the two bundled model archives and prepares the six 4K material maps; for a direct CMake build run
+expands the two bundled model archives and prepares the twelve 4K material maps; for a direct CMake build run
 `tools/PrepareReflectionRoom.ps1` once first.
 
 The fixed camera is fitted to the visible reference frame; launch the
@@ -33,3 +33,12 @@ Material controls: select a dedicated material in Project > Assets > Reflection 
 Base color, normal strength, roughness floor/contrast, clear coat,
 coat roughness and emission remain editable. Tint white on the two wood
 materials means that their base-color textures supply the initial color.
+
+## Materials pass 2
+
+The new floor maps use longitudinal grain and a quieter independent normal and
+roughness response. The entry and staggered cladding have separate dark
+walnut and lighter oak material maps. Graphite panels have shallower offsets,
+a fine matte grain and faint diagonal marks, all reconstructed from the visible
+reference. The diffuser keeps a white core with a cooler light wash. V2 maps
+have new filenames so old generated textures never shadow the revised assets.

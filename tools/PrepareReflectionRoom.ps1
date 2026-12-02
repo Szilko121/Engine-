@@ -16,7 +16,7 @@ foreach ($mesh in 'BevelPanel','PlankFloor') {
     } finally { $stream.Dispose(); $inputFile.Dispose() }
     [IO.File]::Move("$model.tmp", $model)
 }
-$names = foreach ($p in 'OakFloor','Walnut') { foreach($s in 'BaseColor','Normal_DX','Roughness') { "$($p)_$s.png" } }
+$names = foreach ($p in 'OakFloor_V2','Walnut_V2','Cladding_V2','Graphite_V2') { foreach($s in 'BaseColor','Normal_DX','Roughness') { "$($p)_$s.png" } }
 if (@($names | Where-Object { !(Test-Path -LiteralPath (Join-Path $folder $_) -PathType Leaf) }).Count -eq 0) { return }
 Add-Type -ReferencedAssemblies System.Drawing,System.Core -TypeDefinition @'
 using System;
@@ -25,7 +25,7 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
-public static class SzReflectionWood {
+public static class SzReflectionMaterials {
   const int N=4096,Mask=N-1;
   static float Field(int x,int y,int sx,int sy,int seed) {
     int a=x/sx,b=y/sy; float u=(float)(x%sx)/sx,v=(float)(y%sy)/sy;
@@ -40,34 +40,53 @@ public static class SzReflectionWood {
       v=(v^(v>>13))*1274126177u;return (int)((v^(v>>16))&255); }
   }
   static byte B(float value){return (byte)Math.Max(0,Math.Min(255,(int)Math.Round(value)));}
-  public static void Bake(string dir,string prefix,bool floor) {
-    int seed=floor?331:679, r=floor?138:123,g=floor?91:76,b=floor?55:48;
+  static float TorusLine(float x,float period,float width) {
+    float q=x-(float)Math.Floor(x/period+.5f)*period;
+    float t=Math.Max(0,1-Math.Abs(q)/width);return t*t;
+  }
+  public static void Bake(string dir,string prefix,int kind) {
+    bool floor=kind==0, graphite=kind==3;
+    int seed=new int[]{331,679,491,172}[kind];
+    int r=new int[]{139,104,121,55}[kind],g=new int[]{91,59,96,63}[kind],b=new int[]{52,34,72,72}[kind];
     var height=new float[N*N]; var color=new byte[3*N*N]; var rough=new byte[3*N*N]; var normal=new byte[3*N*N];
     Parallel.For(0,N,y=>{
       for(int x=0;x<N;x++){
         int i=y*N+x,j=i*3;
-        float drift=Field(x,y,128,512,seed);
-        int warp=(x+(int)(drift*.51f))&Mask;
-        float fine=Field(warp,y,4,256,seed+1);
-        float mid=Field(warp,y,16,512,seed+2);
-        float bands=(float)Math.Sin((x+drift*.66f)*(2*Math.PI*128/N));
-        float patch=Field(x,y,128,128,seed+3);
-        float m=.16f*mid+.075f*fine+4.4f*bands+.15f*patch;
-        if(!floor) {
-           int row=y/256, seam=y%256;
-           m+=.18f*(Hash(21,row,seed)-128);
-           if(seam<3 || seam>252)m-=27;
+        float m,rv;
+        if(graphite) {
+          float slow=Field(x,y,128,128,seed)*.021f;
+          float finer=Field(x,y,16,16,seed+1)*.008f;
+          float traces=(TorusLine(x+2*y+80,2048,5)+TorusLine(2*x-y+270,4096,4));
+          m=slow+finer-3.7f*traces; rv=163+slow; height[i]=.02f*slow-.018f*traces;
+        } else {
+          // Grain stretches lengthwise. Only the color carries the strongest
+          // growth rings; the lacquer and relief remain much smoother.
+          int u=floor?x:y,v=floor?y:x;
+          float drift=Field(u,v,256,512,seed);
+          int warp=(u+(int)(drift*1.52f))&Mask;
+          float early=Field(warp,v,128,1024,seed+1);
+          float detail=Field(warp,v,16,1024,seed+2);
+          float fiber=Field(warp,v,4,512,seed+3);
+          float phase=(u+drift*1.45f+early*.82f)*(float)(2*Math.PI*48/N);
+          float line=(float)Math.Pow(Math.Max(0,Math.Cos(phase)),6);
+          float ribbon=Field(u,v,512,512,seed+4);
+          m=.14f*early+.175f*detail+.07f*fiber+.135f*ribbon-14*line;
+          if(!floor) {
+            float seam=TorusLine(u+15,384,4);
+            m-=12*seam;
+          }
+          rv=(floor?61:117)+.030f*detail+.035f*ribbon+1.6f*line;
+          height[i]=.0028f*fiber+.0040f*detail-.035f*line;
         }
-        height[i]=.015f*fine+.013f*mid+.085f*bands;
         color[j]=B(b+.71f*m);color[j+1]=B(g+.88f*m);color[j+2]=B(r+m);
-        rough[j]=rough[j+1]=rough[j+2]=B((floor?56:125)+.09f*mid+.06f*fine);
+        rough[j]=rough[j+1]=rough[j+2]=B(rv);
       }
     });
     Parallel.For(0,N,y=>{
       for(int x=0;x<N;x++){
         int j=(y*N+x)*3;
-        float dx=-.15f*(height[y*N+((x+1)&Mask)]-height[y*N+((x-1)&Mask)]);
-        float dy=-.15f*(height[((y+1)&Mask)*N+x]-height[((y-1)&Mask)*N+x]);
+        float dx=-.10f*(height[y*N+((x+1)&Mask)]-height[y*N+((x-1)&Mask)]);
+        float dy=-.10f*(height[((y+1)&Mask)*N+x]-height[((y-1)&Mask)*N+x]);
         float n=(float)(1/Math.Sqrt(1+dx*dx+dy*dy));
         normal[j]=B(127.5f*(1+n));normal[j+1]=B(127.5f*(1+dy*n));normal[j+2]=B(127.5f*(1+dx*n));
       }
@@ -87,5 +106,7 @@ public static class SzReflectionWood {
   }
 }
 '@
-[SzReflectionWood]::Bake($folder, 'OakFloor', $true)
-[SzReflectionWood]::Bake($folder, 'Walnut', $false)
+[SzReflectionMaterials]::Bake($folder, 'OakFloor_V2', 0)
+[SzReflectionMaterials]::Bake($folder, 'Walnut_V2', 1)
+[SzReflectionMaterials]::Bake($folder, 'Cladding_V2', 2)
+[SzReflectionMaterials]::Bake($folder, 'Graphite_V2', 3)
