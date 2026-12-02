@@ -9,12 +9,11 @@ namespace MyEngine {
 // SzEngine dynamic global illumination (Lumen-derived design).
 //
 // Pass 1 - irradiance probe volume (DDGITrace.hlsl): a camera-attached grid of
-//   second order SH probes that trace the TLAS, lay themselves onto surfaces
-//   and gather sun, local lights and one secondary bounce.
+//   first-order directional radiance probes with six directional distance
+//   moments; trace the TLAS and gather shadowed sun, local lights and bounce.
 // Pass 2 - screen-space gather (GIScreen.hlsl): short-range hemisphere rays
-//   per pixel from the G-buffer, blended against the probe volume, temporally
-//   denoised with motion vectors, and additively composited into the resolved
-//   scene colour.
+//   per 2x2 pixel tile from the G-buffer, motion/depth/normal history and
+//   a bilateral full-resolution resolve into the scene colour.
 // ---------------------------------------------------------------------------
 class DX12DDGI {
 public:
@@ -31,7 +30,7 @@ public:
     bool Update(ID3D12Device*,ID3D12GraphicsCommandList*,UINT frame,UINT view,
         UINT64 tlas,const std::vector<TraceInstance>&,glm::vec3 center,
         glm::vec4 sun,glm::vec4 sunColor,float skyIntensity,UINT64 atmosphere,UINT64 lights,
-        ID3D12Resource* shadow);
+        ID3D12Resource* shadow,UINT64 lightSignature);
     void Bind(ID3D12GraphicsCommandList*,UINT view) const;
     void End(ID3D12GraphicsCommandList*,UINT view) const;
     void Reset() { ++revision; }

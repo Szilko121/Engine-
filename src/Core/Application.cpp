@@ -1617,10 +1617,34 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     m_renderCounters.activeLights=lights.size();m_renderCounters.lightReferences=grid.indices.size();
     m_renderCounters.lightGridFullScan=grid.fullScan?1:0;
     const auto ddgiTiming=beginGpu("GI irradiance probes");
-    // Debug is opt-in per draw, never inferred from an SDK root constant or a descriptor.
+    // A compact room/test scene can fit completely inside one GI volume.
+    // In that case anchor to its bounds, even if the viewer stands outside.
+    // Large scenes retain camera-relative coverage.
+    glm::vec3 giCenter=cameraPosition;
+    if(m_DDGI.settings.enabled && traceAddress && !items.empty()){
+        glm::vec3 lo(1e20f),hi(-1e20f);
+        bool compact=true;
+        for(const auto& item:items){
+            if(item.bounds.alwaysVisible){compact=false;break;}
+            lo=glm::min(lo,item.bounds.min);hi=glm::max(hi,item.bounds.max);
+        }
+        const float spacing=std::clamp(m_DDGI.settings.spacing,.25f,20.0f);
+        const glm::vec3 span=glm::vec3(15,7,15)*spacing;
+        if(compact&&glm::all(glm::greaterThanEqual(hi,lo))&&
+            glm::all(glm::lessThanEqual(hi-lo,span-glm::vec3(spacing*.5f))))
+            giCenter=(lo+hi)*.5f;
+    }
+    // A moving or edited local light must not leave the old irradiance
+    // history alive for dozens of frames. A stable signature is independent
+    // of camera-dependent tile list construction.
+    uint64_t giLightSignature=14695981039346656037ull;
+    const auto* lightBytes=reinterpret_cast<const unsigned char*>(lights.data());
+    for(size_t i=0;i<lights.size()*sizeof(SceneLightRecord);++i){
+        giLightSignature^=lightBytes[i];giLightSignature*=1099511628211ull;
+    }
     const bool ddgiActive=m_DDGI.Update(m_DX12->GetDevice(),cmd,m_DX12->GetFrameIndex(),viewId,
-        traceAddress,instances,cameraPosition,glm::vec4(-lightDir,0),lightColor,m_IBLIntensity,atmosphere,
-        upload.buffer->GetGPUVirtualAddress(),m_Shadows.GetShadowResource());
+        traceAddress,instances,giCenter,glm::vec4(-lightDir,0),lightColor,m_IBLIntensity,atmosphere,
+        upload.buffer->GetGPUVirtualAddress(),m_Shadows.GetShadowResource(),giLightSignature);
     if(ddgiActive){
         m_Pipeline.Bind(cmd);m_DDGI.Bind(cmd,viewId);
         cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kAtmosphereRootSlot,atmosphere);

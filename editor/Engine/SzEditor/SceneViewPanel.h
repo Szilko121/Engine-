@@ -11,6 +11,7 @@ public:
     void OnGui(EditorContext& c) override;
     void UsePBRLaboratoryCamera();
     void UseBMWCamera();
+    void UseGITestCamera();
     void UseBMWPaintCloseupCamera();
     void UseBMWSunsetReferenceCamera();
     void UsePalmShowcaseCamera();

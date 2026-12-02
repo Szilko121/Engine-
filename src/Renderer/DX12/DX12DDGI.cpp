@@ -72,6 +72,7 @@ struct DX12DDGI::Impl {
         bool lastClassification=true;
         glm::vec4 historySun{},historySunColor{};
         float historySky=-1.0f;
+        UINT64 lightSignature=0;
         UINT lastScreenUpdate=0;
         struct RetiredScreen {
             std::array<ComPtr<ID3D12Resource>,6> resources;
@@ -135,7 +136,7 @@ struct DX12DDGI::Impl {
         std::cout<<"[Local GI] 2048 ray-traced probes initialized\n";
     }
     bool InitializeScreenPass(ID3D12Device* device){
-        if(screenPso)return true;
+        if(screenPso&&screenPsoMs&&compositePso&&compositePsoMs)return true;
         if(screenTried)return false;
         screenTried=true;
         auto vs=CompileShaderFile(MYENGINE_SHADER_DIR L"/GIScreen.hlsl",L"ScreenVS",L"vs_6_5");
@@ -289,7 +290,7 @@ struct DX12DDGI::Impl {
 // ---- Probe volume pass ----------------------------------------------------
 bool DX12DDGI::Update(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,UINT frame,UINT view,UINT64 tlas,
     const std::vector<TraceInstance>& instances,glm::vec3 center,glm::vec4 sun,glm::vec4 sunColor,
-    float skyIntensity,UINT64 atmosphere,UINT64 lights,ID3D12Resource* shadow)
+    float skyIntensity,UINT64 atmosphere,UINT64 lights,ID3D12Resource* shadow,UINT64 lightSignature)
 {
     if(!settings.enabled||!tlas){
         auto it=impl->views.find(view);
@@ -302,7 +303,7 @@ bool DX12DDGI::Update(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,UINT f
     auto& v=impl->ViewFor(view);
     if(!v.heap)impl->CreateProbeVolume(device,v,shadow);
     const float spacing=std::clamp(settings.spacing,.25f,20.0f);
-    const glm::vec3 origin=glm::floor(center/spacing)*spacing-
+    const glm::vec3 origin=glm::round(center/spacing)*spacing-
         glm::vec3((ProbeX-1)*.5f,(ProbeY-1)*.5f,(ProbeZ-1)*.5f)*spacing;
     const int directions=NormalizeRays(settings.rays);
     const bool lightChanged=v.updates>0&&(
@@ -315,8 +316,11 @@ bool DX12DDGI::Update(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,UINT f
     const bool noOverlap=glm::any(glm::greaterThanEqual(glm::abs(offset),glm::ivec3(ProbeX,ProbeY,ProbeZ)));
     const bool reset=v.revision!=revision||v.spacing!=spacing||v.lastRays!=directions||
         v.lastClassification!=settings.classification||lightChanged||noOverlap;
+    const bool localLightsChanged=v.updates>0&&v.lightSignature!=lightSignature;
+    if(localLightsChanged)v.screenValid=false;
+    v.lightSignature=lightSignature;
     if(reset){
-        v.updates=0;offset={0,0,0};v.screenValid=false;
+        v.updates=0;offset=glm::ivec3(0);v.screenValid=false;
         v.historySun=sun;v.historySunColor=sunColor;v.historySky=skyIntensity;
     }
     v.origin=origin;v.spacing=spacing;v.revision=revision;v.lastRays=directions;
@@ -368,7 +372,8 @@ const UINT back=1-v.front;
     cmd->SetComputeRootShaderResourceView(7,lights);
     constexpr UINT raysPerProbePerFrame = 32;
     const UINT phase=v.updates%(UINT(directions)/raysPerProbePerFrame);
-    const float history=reset?0.0f:std::min(std::clamp(settings.hysteresis,0.0f,.99f),
+    const float history=reset?0.0f:std::min(
+        std::min(std::clamp(settings.hysteresis,0.0f,.99f),localLightsChanged?.35f:.99f),
         float(v.updates)/float(v.updates+1u));
     const glm::vec4 lighting[]={sun,sunColor,{skyIntensity,float(directions),history,float(phase)}};
     cmd->SetComputeRoot32BitConstants(8,12,lighting,0);

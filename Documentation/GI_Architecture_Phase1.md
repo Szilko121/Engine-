@@ -48,3 +48,16 @@ positive-only residual remains an approximation. At 1920x1080 this reduces
 the screen gather's maximum primary ray count from 4,147,200 to 1,036,800;
 the probe pass adds 65,536 primary rays, and shadow/bounce rays are additional.
 These are mathematical counts, not measured GPU timings.
+
+## Compact-scene coverage and validation
+
+The existing Cornell-style room spans about 8x4x10 m and uses 0.75 m probe
+spacing. Its camera is outside the opening; a camera-centred 11.25x5.25x11.25 m
+volume can miss the room. When drawable bounds fit one grid, the host now
+anchors the grid to their center; large worlds remain camera-relative.
+Local-light data changes shorten probe history and invalidate screen history.
+The test scene opens with a fixed front camera, and ValidateGI compares
+matched viewport GI-on/off captures, reporting a pixel difference heuristic.
+The scene still uses a point-light area approximation, not a true sampled
+rectangular emitter. A nonzero difference does not prove physically correct
+color bleeding; inspect the red/green reflection on neutral surfaces.

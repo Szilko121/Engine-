@@ -1304,6 +1304,7 @@ bool EditorApp::OpenSceneFile(const fs::path& abs) {
     else if (m_sceneView && m_ctx.scene->name == "GraphicsFeaturesDemo") m_sceneView->UseGraphicsCamera();
     else if (m_sceneView && m_ctx.scene->name == "BMW 2002 - Sunset Reference") m_sceneView->UseBMWSunsetReferenceCamera();
     else if (m_sceneView && m_ctx.scene->name == "BMW 2002 - Palm Showcase") m_sceneView->UsePalmShowcaseCamera();
+    else if (m_sceneView && m_ctx.scene->name == "RTXGI DDGI Color Bounce") m_sceneView->UseGITestCamera();
     m_ctx.undo.Clear(); m_ctx.selection.Clear();
     SZ_INFO("Editor", "Opened scene '{}' ({} objects)", PathToUtf8(abs.filename()), m_ctx.scene->Count());
     return true;

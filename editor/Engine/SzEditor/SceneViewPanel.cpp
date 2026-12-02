@@ -95,6 +95,11 @@ void SceneViewPanel::UseGraphicsCamera() {
     m_cam.yaw=0; m_cam.pitch=12; m_cam.fov=60; m_cam.dist=1; m_cam.ortho=false;
     m_cam.pivot=Vec3{0,7,-30}+CamForward();
 }
+void SceneViewPanel::UseGITestCamera() {
+    m_cam.yaw=0;m_cam.pitch=0;m_cam.fov=45;m_cam.dist=13;
+    m_cam.ortho=false;
+    m_cam.pivot=Vec3{0,2.0f,-10.0f}+CamForward()*m_cam.dist;
+}
 void SceneViewPanel::UseBMWCamera() {
     m_cam.yaw = -44;
     m_cam.pitch = 2.75f;

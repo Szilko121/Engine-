@@ -20,7 +20,7 @@ function Capture([string]$scene,[string]$label,[string]$options,[int]$expectedRa
     $log=Join-Path $reports "$label.log"
     $err=Join-Path $reports "$label.stderr.log"
     Remove-Item -LiteralPath $image -ErrorAction SilentlyContinue
-    $args='--project "'+$project+'" --scene "'+$project+'/Assets/Scenes/'+$scene+'.szscene" --gpu-validation --msaa '+$samples+' --frames '+$frames+' --capture "'+$image+'" '+$options
+    $args='--project "'+$project+'" --scene "'+$project+'/Assets/Scenes/'+$scene+'.szscene" --gpu-validation --capture-viewport --freeze-render-time --msaa '+$samples+' --frames '+$frames+' --capture "'+$image+'" '+$options
     $p=Start-Process -FilePath $exe -ArgumentList $args -WorkingDirectory $root -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -Wait
     $p.WaitForExit()
     if($p.ExitCode -ne 0){throw "$label failed: $($p.ExitCode). See $log and $err"}
@@ -65,3 +65,26 @@ foreach($samples in 1,2,4,8){foreach($frames in 12,60){
     if($on -gt ($off+.05)){throw "Unexpected neon-green diagnostic colors in Lit BMW ($samples x MSAA, $frames frames): $on vs $off"}
 }}
 Write-Host 'Lit diagnostic-color guard passed (heuristic; visual review still required).'
+if(!$CoastalOnly){
+    # A passing validation layer does not prove that bounced illumination is
+    # actually visible. Compare matching GI-on/off viewport captures.
+    $offImg=New-Object System.Drawing.Bitmap((Join-Path $reports 'bounce-off.bmp'))
+    $onImg=New-Object System.Drawing.Bitmap((Join-Path $reports 'bounce-128.bmp'))
+    try{
+        if($offImg.Width -ne $onImg.Width -or $offImg.Height -ne $onImg.Height){throw 'Bounce capture size mismatch'}
+        $changed=0;$count=0;$difference=0.0
+        for($y=0;$y -lt $offImg.Height;$y+=4){for($x=0;$x -lt $offImg.Width;$x+=4){
+            $a=$offImg.GetPixel($x,$y);$b=$onImg.GetPixel($x,$y)
+            $dr=[Math]::Abs([int]$a.R-[int]$b.R);$dg=[Math]::Abs([int]$a.G-[int]$b.G);$db=[Math]::Abs([int]$a.B-[int]$b.B)
+            $difference+=($dr+$dg+$db)/3.0
+            if([Math]::Max($dr,[Math]::Max($dg,$db)) -gt 3){$changed++}
+            $count++
+        }}
+        $mean=$difference/[Math]::Max(1,$count)
+        $fraction=$changed/[Math]::Max(1,$count)
+        $stats=[pscustomobject]@{meanRgbDifference=$mean;changedPixelFraction=$fraction;width=$offImg.Width;height=$offImg.Height}
+        $stats|ConvertTo-Json|Set-Content -Encoding UTF8 (Join-Path $reports 'bounce-comparison.json')
+        if($fraction -lt .001){throw 'GI-on/off Cornell captures are effectively identical; investigate the GI contribution'}
+        Write-Host "Bounce difference: $mean / 255 mean; changed fraction $fraction"
+    }finally{$offImg.Dispose();$onImg.Dispose()}
+}
