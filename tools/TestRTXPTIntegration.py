@@ -74,6 +74,33 @@ class IntegrationContract(unittest.TestCase):
         self.assertIn("original.rgb-oldProbe+replacement", shader)
         self.assertIn("abs(g.w-p.a)>1e-6f", shader)
 
+    def test_ray_material_abi(self):
+        host = read("src/Renderer/DX12/DX12DDGI.cpp")
+        trace = read("src/Renderer/DX12/DX12TraceScene.cpp")
+        shader = read("shaders/GITraceCommon.hlsli")
+        self.assertIn("sizeof(GIMaterial)==96", host)
+        self.assertIn("float4 surface;", shader)
+        self.assertIn("float4 extra;", shader)
+        self.assertEqual(shader, read("editor/Engine/SzRenderer/Shaders/GITraceCommon.hlsli"))
+        self.assertEqual(shader, read("Projects/My Project/Assets/Shaders/GITraceCommon.hlsli"))
+        self.assertIn("item.ValidGeometry()", trace)
+        self.assertEqual(host.count("item.ValidGeometry()"), 2)
+        self.assertIn("item.legacyVisible ? 3u : 1u", trace)
+        self.assertIn("TraceRayInline(GITraceScene, 0, 1, ray)", shader)
+        self.assertIn("TraceRayInline(SceneAcceleration,0,2,ray)", read("shaders/Scene.hlsl"))
+        self.assertIn("materialsChanged", host)
+
+    def test_light_alias_contract(self):
+        host = read("src/Core/Application.cpp")
+        shader = read("shaders/GITraceCommon.hlsli")
+        self.assertIn("aliasOffset=32ull+sizeof(SceneLightRecord)*lights.size()", host)
+        self.assertIn("tileOffset=aliasOffset+sizeof(Lighting::LightAliasEntry)*alias.size()", host)
+        self.assertIn("aliasBase=32u+64u*count", shader)
+        self.assertIn("Load4(aliasBase+16u*column)", shader)
+        self.assertIn("Load(aliasBase+16u*i+8u)", shader)
+        self.assertIn("budget=min(count,8u)", shader)
+        self.assertIn("sizeof(LightAliasEntry)==16", read("src/Renderer/Lighting/LightAlias.hpp"))
+
     def test_reference_scene(self):
         g = json.loads(read("tools/RTXPTDemo/SzEngine-Cornell.gltf"))
         s = json.loads(read("tools/RTXPTDemo/SzEngine-Cornell.scene.json"))
