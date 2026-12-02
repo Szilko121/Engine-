@@ -42,6 +42,8 @@ public:
         ID3D12Resource* geometry=nullptr;
         ID3D12Resource* motion=nullptr;
         ID3D12Resource* albedo=nullptr;
+        ID3D12Resource* probeContribution=nullptr;
+        ID3D12Resource* diffuseResponse=nullptr;
         UINT64 tlas=0;
         D3D12_GPU_VIRTUAL_ADDRESS materials=0,lights=0,atmosphere=0;
         glm::vec4 sun{0,0,1,0};        // xyz = direction toward the sun, w = jitter seed
