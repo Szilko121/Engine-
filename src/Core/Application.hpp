@@ -169,6 +169,7 @@ public:
         m_AtmosphereMedium={glm::clamp(rayleigh,0.0f,4.0f),glm::clamp(mie,0.0f,8.0f),glm::clamp(ozone,0.0f,4.0f),glm::clamp(ground,0.0f,0.9f)};
     }
     void SetSunElevationOverride(float degrees) { m_SunElevationOverride=degrees; }
+    void SetEditorRenderTime(float seconds) { m_EditorRenderTime = seconds >= 0.0f ? seconds : 0.0f; m_HasEditorRenderTime = true; }
     void SetToneMapping(int mode) { m_ToneMapping = mode >= 0 && mode <= 3 ? mode : 1; }
     // Editor viewport controls (offscreen path only).
     void SetEditorSampleCount(UINT count);
@@ -299,6 +300,8 @@ private:
     float m_CloudCoverage = 0.65f;
     float m_FrameRate = 0;
     float m_RenderTime = 0.0f;
+    float m_EditorRenderTime = 0.0f;
+    bool m_HasEditorRenderTime = false;
     int m_GraphicsProfile = 1;
     int m_TimePreset = 3;
     bool m_AnimateSun = false;
@@ -353,6 +356,8 @@ private:
     // Camera yaw per frame for capture-based ghosting tests (degrees, 0 = off).
     float m_CaptureOrbitStep = 0.0f;
     float m_CaptureOrbitYaw = 0.0f;
+    float m_CapturePitchStep = 0.0f;
+    float m_CapturePitch = 0.0f;
     bool m_ShowDemoWindow = false;
     bool m_PlayMode = false;
     bool m_Benchmark = false;

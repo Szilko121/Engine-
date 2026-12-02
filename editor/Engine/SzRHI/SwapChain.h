@@ -13,6 +13,7 @@ public:
     ID3D12Resource* BackBuffer() const { return m_buffers[m_swap->GetCurrentBackBufferIndex()].Get(); }
     D3D12_CPU_DESCRIPTOR_HANDLE BackBufferRtv() const { return m_rtvs[m_swap->GetCurrentBackBufferIndex()].cpu; }
     void Transition(ID3D12GraphicsCommandList* cmd, D3D12_RESOURCE_STATES newState);   // tracks the state of the current back buffer
+    void Transition(ID3D12GraphicsCommandList* cmd, ResourceState newState);
     void TransitionToRenderTarget(ID3D12GraphicsCommandList* cmd) { Transition(cmd, D3D12_RESOURCE_STATE_RENDER_TARGET); }
     void TransitionToPresent(ID3D12GraphicsCommandList* cmd) { Transition(cmd, D3D12_RESOURCE_STATE_PRESENT); }
     void Present(bool vsync);

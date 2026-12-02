@@ -163,8 +163,11 @@ void CS_Sky(uint3 p:SV_DispatchThreadID)
     // CloudControls.x >= 2 selects the sunset reference: diffuse, specular and
     // GI LUTs are then convolved from the same sky that is drawn on screen.
     if(CloudControls.x>1.5f){
-        float3 reference=SzRefEnvironment(d,SunAndAltitude.xyz,0.35f)/kSzRefSunIntensity;
-        SzAtmoData.Store4((SZ_S+p.y*SZ_SW+p.x)*16u,asuint(float4(max(reference,0.0f),1.0f)));
+        float transmission=1.0f;
+        float3 reference=d.y>=0.0f
+            ? SzRefSky(d,SunAndAltitude.xyz,0.35f,CloudControls.y,transmission)
+            : SzRefEnvironment(d,SunAndAltitude.xyz,0.35f,CloudControls.y);
+        SzAtmoData.Store4((SZ_S+p.y*SZ_SW+p.x)*16u,asuint(float4(max(reference/kSzRefSunIntensity,0.0f),transmission)));
         return;
     }
     Integral s=March(r,d,SunAndAltitude.xyz,1e9f,32,true,true);

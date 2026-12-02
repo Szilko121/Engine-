@@ -38,7 +38,19 @@ int main(int argc, char** argv) {
         }
         else if (a == "--paint-closeup") o.paintCloseup=true;
         else if (a == "--red-sun-test") o.redSunTest=true;
+        else if (a == "--animate-sun") o.animateSun=true;
+        else if (a == "--sun-cycle-minutes" && i+1<argc) o.sunCycleMinutes=std::clamp(float(std::atof(argv[++i])),2.0f,60.0f);
+        else if (a == "--render-time-offset" && i+1<argc) o.renderTimeOffset=std::clamp(float(std::atof(argv[++i])),0.0f,86400.0f);
         else if (a == "--sun-elevation" && i+1<argc) o.sunElevationOverride=std::clamp(float(std::atof(argv[++i])),-90.0f,90.0f);
+        else if (a == "--sun-sweep" && i+2<argc) {
+            o.sunSweepStart=std::clamp(float(std::atof(argv[++i])),-90.0f,90.0f);
+            o.sunSweepEnd=std::clamp(float(std::atof(argv[++i])),-90.0f,90.0f);
+        }
+        else if (a == "--sun-transform-sweep" && i+2<argc) {
+            o.sunSweepStart=std::clamp(float(std::atof(argv[++i])),-90.0f,90.0f);
+            o.sunSweepEnd=std::clamp(float(std::atof(argv[++i])),-90.0f,90.0f);
+            o.sunTransformSweep=true;
+        }
         else if (a == "--tonemap" && i + 1 < argc) {
             const std::string mode=argv[++i];
             if(mode=="legacy") o.toneMapping=0;
@@ -59,14 +71,14 @@ int main(int argc, char** argv) {
         else if (a == "--no-shadows") { o.shadows = false; o.shadowsExplicit = true; }
         else if (a == "--no-instancing") o.instancing=false;
         else if (a == "--motion-debug") o.motionDebug=true;
-        else if (a == "--ddgi-off"){o.ddgi.overrideCamera=true;o.ddgi.enabled=false;}
-        else if (a == "--ddgi-on"){o.ddgi.overrideCamera=true;o.ddgi.enabled=true;}
-        else if (a == "--ddgi-rays" && i+1<argc){
+        else if (a == "--gi-off"){o.ddgi.overrideCamera=true;o.ddgi.enabled=false;}
+        else if (a == "--gi-on"){o.ddgi.overrideCamera=true;o.ddgi.enabled=true;}
+        else if (a == "--gi-rays" && i+1<argc){
             const int rays=std::atoi(argv[++i]);
             if(rays!=64&&rays!=128&&rays!=256&&rays!=512){CoUninitialize();return 2;}
             o.ddgi.overrideCamera=true;o.ddgi.rays=rays;
         }
-        else if (a == "--ddgi-debug" && i+1<argc){
+        else if (a == "--gi-debug" && i+1<argc){
             o.ddgi.debug=std::atoi(argv[++i]);if(o.ddgi.debug<0||o.ddgi.debug>4){CoUninitialize();return 2;}
         }
         else if (a == "--gbuffer-debug" && i+1<argc){o.gBufferDebug=std::atoi(argv[++i]);if(o.gBufferDebug<2||o.gBufferDebug>8){CoUninitialize();return 2;}}

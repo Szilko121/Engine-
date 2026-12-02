@@ -20,7 +20,7 @@ foreach($sky in @('legacy','physical')){
         $bmp=Join-Path $report "$name.bmp"
         $log=Join-Path $report "$name.log"
         $err=Join-Path $report "$name.stderr.log"
-        $args='--project "'+$project+'" --scene "'+$scene+'" --gpu-validation --no-vsync --msaa '+$Samples+' --atmosphere '+$sky+' --tonemap agx --taa --ddgi-on --render-size 1920 1080 --frames 180 --capture-viewport --capture "'+$bmp+'"'
+        $args='--project "'+$project+'" --scene "'+$scene+'" --gpu-validation --no-vsync --msaa '+$Samples+' --atmosphere '+$sky+' --tonemap agx --taa --gi-on --render-size 1920 1080 --frames 180 --capture-viewport --capture "'+$bmp+'"'
         if($angle -eq 'closeup'){$args+=' --paint-closeup'}
         $p=Start-Process -FilePath $exe -WorkingDirectory $root -ArgumentList $args -RedirectStandardOutput $log -RedirectStandardError $err -Wait -PassThru
         $p.WaitForExit()

@@ -1,0 +1,226 @@
+#ifndef SZ_GI_TRACE_COMMON
+#define SZ_GI_TRACE_COMMON
+// ---------------------------------------------------------------------------
+// Shared low-level helpers for the SzEngine dynamic global illumination.
+//
+// Two passes consume this header:
+//   * DDGITrace.hlsl  - irradiance probe volume tracing (camera-attached grid),
+//   * GIScreen.hlsl   - Lumen-style screen-space gather around the viewsurfacePoint.
+//
+// The helpers only touch resources that exist in both passes:
+//   t5                  - ray tracing TLAS (root SRV in the pass root signature)
+//   t0, space2          - per-instance mesh vertex/index/albedo descriptor table
+//   t24/t6              - per-instance GI material records
+//   t11/t9              - raw light records (header, lights, tile lists)
+// ---------------------------------------------------------------------------
+
+#include "AtmosphereV2.hlsli"
+
+#ifndef GI_MATERIALS_REGISTER
+#define GI_MATERIALS_REGISTER t24
+#endif
+#ifndef GI_LIGHTS_REGISTER
+#define GI_LIGHTS_REGISTER t11
+#endif
+
+// One material record per TLAS instance. Matches the layout uploaded by
+// DX12DDGI::Update from src/Renderer/DX12/DX12DDGI.cpp.
+struct ScreenGIMaterial
+{
+    float4 albedo;    // rgb = base colour, a = alpha cutoff
+    float4 emission;  // rgb = emission,    w = two sided flag
+    uint4  map;       // x = albedo table offset, y = width, zw = unused
+    float4 uv;        // xy = uv scale,     zw = uv offset
+};
+
+RaytracingAccelerationStructure GITraceScene : register(t5);
+#ifndef GI_SKIP_MESH_TEXTURES
+ByteAddressBuffer GITraceMeshes[] : register(t0, space2);
+#endif
+StructuredBuffer<ScreenGIMaterial> GITraceMaterials : register(GI_MATERIALS_REGISTER);
+ByteAddressBuffer GITraceLights : register(GI_LIGHTS_REGISTER);
+
+// sRGB texture samples arrive as stored; the GI buffer needs linear values.
+float3 GITraceLinear(float3 c)
+{
+    c = saturate(c);
+    return lerp(c / 12.92f, pow((c + .055f) / 1.055f, 2.4f), step(.04045f, c));
+}
+
+// Fetch the sampled texel alpha of a candidate hit (1.0f without a texture).
+float GITraceAlpha(uint instance, uint primitive, float2 bary)
+{
+#ifdef GI_SKIP_MESH_TEXTURES
+    return 1.0f;
+#else
+    ScreenGIMaterial mat = GITraceMaterials[instance];
+    if (mat.map.y == 0) return 1.0f;
+    uint3 indices = GITraceMeshes[NonUniformResourceIndex(instance * 3 + 1)].Load3(primitive * 12);
+    float2 a = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.x * 36 + 24));
+    float2 b = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.y * 36 + 24));
+    float2 c = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.z * 36 + 24));
+    float2 uv = (a * (1 - bary.x - bary.y) + b * bary.x + c * bary.y) * mat.uv.xy + mat.uv.zw;
+    uint2 p = uint2(frac(uv) * mat.map.y);
+    uint packed = GITraceMeshes[NonUniformResourceIndex(instance * 3 + 2)].Load(mat.map.x + 4 * (p.y * mat.map.y + p.x));
+        return ((packed >> 24) & 255u) / 255.0f;
+#endif
+}
+
+// Linear albedo of a committed triangle hit, base colour times texture.
+float3 GITraceAlbedo(uint instance, uint primitive, float2 bary)
+{
+    float3 rgb = GITraceMaterials[instance].albedo.rgb;
+#ifndef GI_SKIP_MESH_TEXTURES
+    ScreenGIMaterial mat = GITraceMaterials[instance];
+    if (mat.map.y > 0)
+    {
+        uint3 indices = GITraceMeshes[NonUniformResourceIndex(instance * 3 + 1)].Load3(primitive * 12);
+        float2 a = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.x * 36 + 24));
+        float2 b = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.y * 36 + 24));
+        float2 c = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.z * 36 + 24));
+        float2 uv = (a * (1 - bary.x - bary.y) + b * bary.x + c * bary.y) * mat.uv.xy + mat.uv.zw;
+        uint2 p = uint2(frac(uv) * mat.map.y);
+        uint packed = GITraceMeshes[NonUniformResourceIndex(instance * 3 + 2)].Load(mat.map.x + 4 * (p.y * mat.map.y + p.x));
+        rgb *= GITraceLinear(float3((packed >> 16) & 255u, (packed >> 8) & 255u, packed & 255u) / 255.0f);
+    }
+#endif
+    return rgb;
+}
+
+// Encode a world-space normal of a committed triangle hit, flipped so it
+// always faces the incoming direction.
+float3 GITraceHitNormal(RayQuery<RAY_FLAG_NONE> q, float3 direction)
+{
+    float3x3 toWorld = (float3x3)q.CommittedWorldToObject3x4();
+    return -normalize(mul(cross(toWorld[0], toWorld[1]), toWorld[2]));
+}
+
+// Shadow ray against the TLAS with masked-hit support.
+bool GITraceShadow(float3 origin, float3 direction, float distance)
+{
+    RayDesc ray;
+    ray.Origin = origin;
+    ray.Direction = direction;
+    ray.TMin = 0.005f;
+    ray.TMax = distance;
+    RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> q;
+    q.TraceRayInline(GITraceScene, 0, 255, ray);
+    while (q.Proceed())
+    {
+        if (q.CandidateType() == CANDIDATE_NON_OPAQUE_TRIANGLE)
+        {
+            uint instance = q.CandidateInstanceIndex();
+            float alpha = GITraceAlpha(instance, q.CandidatePrimitiveIndex(), q.CandidateTriangleBarycentrics());
+            if (alpha >= GITraceMaterials[instance].albedo.a)
+                q.CommitNonOpaqueTriangleHit();
+        }
+    }
+    return q.CommittedStatus() != COMMITTED_NOTHING;
+}
+
+// Direct illumination at a surface surfacePoint: sun (with shadows) plus surfacePoint and
+// spot lights. sunColor carries the solar radiance in xyz. The shadows flag
+// allows the second indirect bounce to skip the extra shadow rays.
+float3 GITraceIncident(float3 surfacePoint, float3 normal, float3 sunDir, float3 sunRadiance, bool shadows)
+{
+    float3 incident = 0.0f;
+    float ndl = saturate(dot(normal, sunDir));
+    if (ndl > 0.0f && (!shadows || !GITraceShadow(surfacePoint, sunDir, 150.0f)))
+        incident += sunRadiance * ndl;
+    uint count = min(GITraceLights.Load(0), 64);
+    for (uint i = 0; i < count; ++i)
+    {
+        uint addr = 32 + i * 64;
+        float4 pos = asfloat(GITraceLights.Load4(addr));
+        float4 color = asfloat(GITraceLights.Load4(addr + 16));
+        float4 axis = asfloat(GITraceLights.Load4(addr + 32));
+        float4 spot = asfloat(GITraceLights.Load4(addr + 48));
+        float3 delta = pos.xyz - surfacePoint;
+        float d2 = max(dot(delta, delta), 0.0001f);
+        float d = sqrt(d2);
+        float3 l = delta / d;
+        float attenuation = pos.w / max(d2, 0.04f);
+        if (color.w > 0.0f) attenuation *= pow(saturate(1 - pow(d / color.w, 4.0f)), 2.0f);
+        if (axis.w > 0.0f) attenuation *= pow(saturate((dot(-l, axis.xyz) - spot.y) / max(spot.x - spot.y, 0.0001f)), 2.0f);
+        float cosine = saturate(dot(normal, l));
+        if (attenuation * cosine > 0.0f && !GITraceShadow(surfacePoint, l, max(0.006f, d - 0.02f)))
+            incident += color.rgb * (attenuation * cosine);
+    }
+    return incident;
+}
+
+// Cosine-weighted direction around a normal, matching the Unreal
+// Lumen/LightTracing cosine hemisphere sampling helpers.
+float3 GICosineHemisphere(float3 normal, float2 xi)
+{
+    float a = 6.2831853f * xi.x;
+    float r = sqrt(xi.y);
+    float3 up = abs(normal.z) < 0.999f ? float3(0, 0, 1) : float3(1, 0, 0);
+    float3 tx = normalize(cross(up, normal));
+    float3 ty = cross(normal, tx);
+    return normalize(normal + (tx * cos(a) + ty * sin(a)) * r);
+}
+
+// Single ray evaluation. HLSL does not allow recursion, so the second bounce is
+// expanded in GITraceSurfaceRadiance below. Outputs carry the hit data needed
+// to continue the path. Misses report a zero normal.
+float3 GITraceSurfaceRadianceCore(float3 origin, float3 direction, float3 sunDir, float3 sunRadiance,
+    float3 missFill, float tMin, float tMax, bool shadows, out float3 surfacePoint, out float3 normal, out float3 albedo)
+{
+    surfacePoint = float3(0, 0, 0);
+    normal = float3(0, 0, 0);
+    albedo = float3(0, 0, 0);
+    RayDesc ray;
+    ray.Origin = origin;
+    ray.Direction = direction;
+    ray.TMin = tMin;
+    ray.TMax = tMax;
+    RayQuery<RAY_FLAG_NONE> q;
+    q.TraceRayInline(GITraceScene, 0, 255, ray);
+    while (q.Proceed())
+    {
+        if (q.CandidateType() == CANDIDATE_NON_OPAQUE_TRIANGLE)
+        {
+            uint instance = q.CandidateInstanceIndex();
+            float alpha = GITraceAlpha(instance, q.CandidatePrimitiveIndex(), q.CandidateTriangleBarycentrics());
+            if (alpha >= GITraceMaterials[instance].albedo.a)
+                q.CommitNonOpaqueTriangleHit();
+        }
+    }
+    if (q.CommittedStatus() == COMMITTED_NOTHING) return missFill;
+    uint instance = q.CommittedInstanceIndex();
+    ScreenGIMaterial mat = GITraceMaterials[instance];
+    if (!q.CommittedTriangleFrontFace() && mat.emission.w == 0.0f) return missFill;
+    normal = GITraceHitNormal(q, direction);
+    if (dot(normal, direction) > 0.0f) normal = -normal;
+    float3 hit = origin + direction * q.CommittedRayT();
+    surfacePoint = hit + normal * 0.012f;
+    albedo = mat.albedo.rgb * GITraceAlbedo(instance, q.CommittedPrimitiveIndex(),
+        q.CommittedTriangleBarycentrics()).rgb;
+    return max(0.0f, mat.emission.rgb + min(albedo, 0.95f) *
+        GITraceIncident(surfacePoint, normal, sunDir, sunRadiance, shadows) / 3.14159265359f);
+}
+
+// One short ray: returns the radiance a diffuse probe would observe. Misses
+// return the caller supplied environment fill (sky), never black. With
+// bounces > 1 one cosine weighted secondary ray adds the second bounce so
+// light bleeding through doorways and corners is visible in the GI.
+float3 GITraceSurfaceRadiance(float3 origin, float3 direction, float3 sunDir, float3 sunRadiance, float3 missFill,
+    float tMin, float tMax, bool shadows, int bounces)
+{
+    float3 surfacePoint, normal, albedo;
+    float3 radiance = GITraceSurfaceRadianceCore(origin, direction, sunDir, sunRadiance, missFill,
+        tMin, tMax, shadows, surfacePoint, normal, albedo);
+    if (bounces > 1 && dot(normal, normal) > 0.0f)
+    {
+        float seed = frac(dot(surfacePoint, float3(0.6181f, 0.7549f, 0.4397f)) + 17.0f);
+        float2 xi = frac(float2(seed * 9.0f + 0.0131f, seed * 5.0f + 0.0173f));
+        float3 bouncePoint, bounceNormal, bounceAlbedo;
+        float3 bounce = GITraceSurfaceRadianceCore(surfacePoint, GICosineHemisphere(normal, xi),
+            sunDir, sunRadiance, missFill, 0.03f, 40.0f, false, bouncePoint, bounceNormal, bounceAlbedo);
+        radiance += min(albedo, 0.95f) * bounce / 3.14159265359f;
+    }
+    return radiance;
+}
+
+#endif // SZ_GI_TRACE_COMMON

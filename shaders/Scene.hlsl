@@ -130,7 +130,7 @@ bool SzSunsetActive() { return AtmosphereControls.x > 1.5f; }
 float3 SzSurfaceSpec(float3 ray, float roughness)
 {
     if (!SzSunsetActive() || roughness >= 0.36f) return SzAtmoSpec(ray, roughness);
-    float3 sharp = SzRefEnvironment(ray, SkySun.xyz, saturate(roughness * 1.8f)) / kSzRefSunIntensity;
+    float3 sharp = SzRefEnvironment(ray, SkySun.xyz, saturate(roughness * 1.8f), SkyOptions.z) / kSzRefSunIntensity;
     float blend = smoothstep(0.14f, 0.36f, roughness);
     return blend <= 0.0f ? sharp : lerp(sharp, SzAtmoSpec(ray, roughness), blend);
 }
@@ -628,8 +628,24 @@ float3 DaylightIrradiance(float3 normal, uint baseByte, bool sunset)
 float3 AutomotiveCoatEnvironment(float3 ray,float roughness,float3 world)
 {
     const float3 environmentRadiance=max(SkyColor.w,0.0f).xxx;
-    if(AtmosphereControls.x>.5f)
-        return SzSurfaceSpec(ray,roughness)*environmentRadiance*EnvironmentControls.y;
+    if(AtmosphereControls.x>.5f) {
+        float3 sampleRay=ray;
+        if(SzSunsetActive()) {
+            // The BMW mesh has almost planar doors. Its unmodified coat normal
+            // sends the whole side into the asphalt hemisphere, so no cloud
+            // structure can appear on the paint. Approximate the broad panel
+            // curvature in the environment lookup while preserving the GGX
+            // roughness, Fresnel and direct-light evaluation.
+            float sidePanel=smoothstep(.35f,.52f,world.y)*(1.0f-smoothstep(1.05f,1.30f,world.y));
+            // The panel curvature belongs to the car, not to the camera ray.
+            // A view-angle fade made cloud reflections vanish when the editor
+            // camera pitched slightly while the sun and material stayed fixed.
+            float3 curvedRay=normalize(ray+float3(0.0f,.42f+.12f*sin(world.z*1.3f+world.y*2.0f),world.z*.10f));
+            sampleRay=normalize(lerp(ray,curvedRay,sidePanel*.72f));
+        }
+        float3 environment=SzSurfaceSpec(sampleRay,roughness)*environmentRadiance*EnvironmentControls.y;
+        return SzSunsetActive() ? environment*1.85f : environment;
+    }
     uint panorama=(uint)ShadowCameraForward.w;
     if(panorama){
         // Near-mirror varnish reflects the same rotated weather panorama
@@ -672,7 +688,10 @@ float4 SkyPS(SkyVertex i) : SV_Target
     // scattering still determines its color and the sun's transmittance.
     const float3 environmentRadiance=max(SkyColor.w,0.0f).xxx;
     if (SkyEnvironment.z > 1.5f) {
-        color = SzRefSky(ray, SkySun.xyz, 0.0f) * (max(SkyColor.w, 0.0f) / kSzRefSunIntensity);
+        // The procedural cloud detail must be filtered to the pixel's angular
+        // footprint. A zero-blur lookup aliases while the camera or clouds move.
+        const float cloudBlur=saturate(rayFootprint*kSzRefFocal*0.055f);
+        color = SzRefSky(ray, SkySun.xyz, cloudBlur, SkyOptions.z) * (max(SkyColor.w, 0.0f) / kSzRefSunIntensity);
     } else if (SkyEnvironment.z > 0.5f) {
         float3 solar=SrgbToLinear(saturate(SkyColor.rgb))*max(SkyColor.w,0.0f);
         color=SzAtmoSky(ray)*environmentRadiance;
@@ -995,8 +1014,13 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
             }
         }
     }
-    float3 bounce;
-    float occlusion = ContactOcclusion(input.position.xy, multisampled, bounce);
+    // The paint is already shaded by the scene shadow map and DDGI. This
+    // screen-space AO runs after temporal resolve; depth samples from the
+    // windows, trim and ground can jump between pixels as the camera moves.
+    const uint surfaceTag=(uint)max(0.0f,round(length(surface.xyz))-1.0f);
+    const bool sunsetPaint=SzSunsetActive() && (surfaceTag&16384u)!=0;
+    float3 bounce=0;
+    float occlusion=sunsetPaint?0.0f:ContactOcclusion(input.position.xy,multisampled,bounce);
     hdr = hdr * (1.0f - occlusion * DisplayOptions.z * coverageConfidence)
         + bounce * saturate(hdr) * (0.45f * coverageConfidence);
     if (DisplayStyle() > 0.5f) {
@@ -1709,7 +1733,8 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     // blue/green channels at grazing horizon angles.
     if (!physicalAtmosphere && Corrosion.y > 0.5f && EnvironmentControls.w < 0.0f)
         sunlight = max(sunlight, float3(0.32f, 0.26f, 0.20f) * saturate(l.y * 6.0f + 0.45f));
-    float3 directLight = radiance * sunlight * shadow;
+    const float cloudSunVisibility = SzSunsetActive() ? SzAtmoCloudTransmission(l) : 1.0f;
+    float3 directLight = radiance * sunlight * shadow * cloudSunVisibility;
     const float coatStrength = saturate(Finish.y) * (1.0f - saturate(rust));
     float coatRoughness = FilterSurfaceRoughness(clamp(Finish.z, 0.042f, 1.0f), ddx(coatNormal), ddy(coatNormal), kCoatVarianceCap);
     float3 coatRay = reflect(-v,coatNormal);
@@ -1824,6 +1849,12 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     if (physicalAtmosphere) {
         diffuseFill=baseColor*(1.0f-metallic)*(1.0f-environmentFresnel)
             *SzAtmoDiffuse(n)*environmentRadiance*EnvironmentControls.y;
+        if(automotive && SzSunsetActive()) {
+            // The low sun leaves the camera-facing doors in shade. Keep the
+            // roof's sky illumination while warming and dimming vertical paint.
+            float sideShade=1.0f-smoothstep(.15f,.55f,n.y);
+            diffuseFill*=lerp(1.0f.xxx,float3(.90f,.82f,.72f),sideShade);
+        }
         specularFill=reflectedSky*FilamentEnvironmentWeight(f0,roughness,nDotV);
     } else if (panorama) {
         diffuseFill = baseColor * (1.0f - metallic) * (1.0f - environmentFresnel)
@@ -1880,7 +1911,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         float3 diffuseBRDF=baseColor*(1-metallic)*(1-environmentFresnel);
         // Blend radiance contributions directly. Dividing by a nearly black
         // diffuse BRDF corrupts the fallback on dark and metallic surfaces.
+        float3 skyFallback=diffuseFill;
         diffuseFill=SzDDGIBlendDiffuse(input.WorldPos,faceNormal,v,diffuseFill,diffuseBRDF,DDGIControls.x,DDGIControls.w);
+        // Exterior paint has an open view of the sky. A newly traced or
+        // temporarily classified probe cannot make that stable sky fill black.
+        if(automotive)diffuseFill=max(diffuseFill,skyFallback*0.70f);
     }
     float3 linearColor = direct + transmitted + packedPbr.r * diffuseFill
         + specularFill * FilamentSpecularAO(nDotV, packedPbr.r, roughness);
@@ -1912,6 +1947,12 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             + (packedPbr.r * diffuseFill + specularFill * FilamentSpecularAO(nDotV,packedPbr.r,roughness)) * coatIndirectTransmit
             + coatIndirect * coatStrength;
     }
+    if(automotive && SzSunsetActive()) {
+        // Match the warm, shaded vertical body panels without dimming the
+        // sun-facing hood or the roof. Applied after both coat layers.
+        float sideShade=1.0f-smoothstep(.15f,.55f,n.y);
+        linearColor*=lerp(1.0f.xxx,float3(.88f,.82f,.75f),sideShade);
+    }
     if ((physicalAtmosphere||panorama) && puddleReflection > 0 && !sunsetGround) {
         const float3 waterNormal=normalize(lerp(n,faceNormal,.75f));
         const float3 waterRay=reflect(-v,waterNormal);
@@ -1935,13 +1976,15 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         const float groundFootprint = 0.8f * sqrt(max(length(worldDx.xz) * length(worldDy.xz), 1e-12f));
         const float underCar = lerp(0.25f, 1.0f, WaterSkyVisibility(input.WorldPos, float3(0,1,0)));
         float wetFilmAmount; float3 groundNormal;
+        const float3 asphaltAlbedo = SampleMaterial(asphaltUV, 256u, 262144u);
+        const float3 asphaltNormal = SampleMaterial(asphaltUV, 256u, 524288u, false) * 2.0f - 1.0f;
         const float3 ground = SzRefGround(input.WorldPos, v, l, groundFootprint, length(eyeDelta),
-            shadow, underCar, wetFilmAmount, groundNormal);
+            shadow * cloudSunVisibility, underCar, SkyOptions.z, asphaltAlbedo, asphaltNormal, wetFilmAmount, groundNormal);
         linearColor = ground * (environmentRadiance / kSzRefSunIntensity);
         // hand the water film to the screen-space pass so the car reflects in it
-        puddleReflection = wetFilmAmount * 0.42f;
+        puddleReflection = wetFilmAmount * 0.12f;
         n = normalize(lerp(groundNormal, float3(0,1,0), wetFilmAmount * 0.8f));
-        roughness = lerp(0.55f, 0.12f, wetFilmAmount);
+        roughness = lerp(0.72f, 0.30f, wetFilmAmount);
     }
     float opacity = Color.a < 1.0f ? Color.a * textureAlpha : 1.0f;
     float coverage = opacity;

@@ -1,6 +1,6 @@
 #include "SzEditor/EditorApp.h"
 #include "../../../src/Core/Application.hpp"
-#include "../../../src/Renderer/Graph/FrameGraph.hpp"
+#include "../../../src/Renderer/Graph/KepkockaGraf.hpp"
 #include <unordered_map>
 #include <shellapi.h>
 #include "SzEditor/GamePackage.h"
@@ -85,6 +85,18 @@ int EditorApp::Run(const EditorOptions& o) {
             if (m_window.CloseRequested()) { m_window.ClearCloseRequest(); Guard([this] { m_window.Quit(); }); }
             if (m_window.IsMinimized()) { Sleep(30); continue; }
             fs::path capture;
+            if(o.sunSweepStart>=-90.0f && o.sunSweepEnd>=-90.0f && o.maxFrames>0){
+                const int sweepFrames=std::max(o.captureSequence,1);
+                const int sweepStart=std::max(o.maxFrames-sweepFrames,0);
+                const float t=std::clamp(float(frames-sweepStart)/float(std::max(sweepFrames-1,1)),0.0f,1.0f);
+                const float elevation=o.sunSweepStart+(o.sunSweepEnd-o.sunSweepStart)*t;
+                if(o.sunTransformSweep){
+                    m_ctx.sunElevationOverride=-999.0f;
+                    m_ctx.scene->ForEach([&](GameObject& object){
+                        if(object.name=="Sun") if(auto* transform=object.Get<Transform>()) transform->localEuler.x=elevation;
+                    });
+                }else m_ctx.sunElevationOverride=elevation;
+            }
             const int remaining=o.maxFrames-frames;
             if(remaining==1)capture=o.capturePath;
             else if(o.captureSequence>0&&remaining>1&&remaining<=o.captureSequence)
@@ -118,6 +130,11 @@ void EditorApp::Initialize(const EditorOptions& o) {
     SZ_INFO("Editor", "SzEngine Next editor (F1) starting. Log: {}", m_logFile);
     m_vsync = o.vsync;
     m_automationRun = o.maxFrames>=0 || !o.capturePath.empty();
+    m_forceSunAnimation = o.animateSun;
+    m_ctx.animateSun = o.animateSun;
+    m_ctx.sunCycleMinutes = std::clamp(o.sunCycleMinutes,2.0f,60.0f);
+    m_environmentTimeOffset = std::clamp(double(o.renderTimeOffset),0.0,86400.0);
+    m_environmentAnimationSeconds = m_environmentTimeOffset;
     m_ctx.physicalAtmosphere = o.atmosphereMode != 0;
     m_ctx.sunElevationOverride = o.sunElevationOverride;
     m_ctx.toneMapping = o.toneMapping >= 0 ? o.toneMapping : 1;
@@ -372,6 +389,23 @@ void EditorApp::Frame(const fs::path& capture) {
     const auto frameStart = std::chrono::steady_clock::now();
     for (auto& fn : m_deferred) fn();                      // actions requested by the previous frame's UI (scene/project swaps)
     m_deferred.clear();
+    if (m_ctx.animateClouds && m_lastEnvironmentAnimationTick.time_since_epoch().count()) {
+        const double dt = std::chrono::duration<double>(frameStart - m_lastEnvironmentAnimationTick).count();
+        m_environmentAnimationSeconds += std::clamp(dt, 0.0, 0.1);
+    }
+    m_lastEnvironmentAnimationTick = frameStart;
+    if (m_ctx.animateSun) {
+        if (m_lastSunAnimationTick.time_since_epoch().count()) {
+            const double dt = std::chrono::duration<double>(frameStart - m_lastSunAnimationTick).count();
+            m_sunAnimationSeconds += std::clamp(dt, 0.0, 0.1);
+        }
+        m_lastSunAnimationTick = frameStart;
+        const double cycleSeconds = std::max(double(m_ctx.sunCycleMinutes) * 60.0, 60.0);
+        const double phase = 3.335 + m_sunAnimationSeconds * (6.283185307179586 / cycleSeconds);
+        m_ctx.sunElevationOverride = static_cast<float>(15.0 + 40.0 * std::sin(phase));
+    } else {
+        m_lastSunAnimationTick = {};
+    }
     if (!m_pendingLayoutLoad.empty()) { m_imgui.LoadIni(LayoutsDir() / PathFromUtf8(m_pendingLayoutLoad + ".ini")); m_pendingLayoutLoad.clear(); m_hasSavedLayout = true; }
     if ((UINT)m_window.Width() != m_swap->Width() || (UINT)m_window.Height() != m_swap->Height()) m_swap->Resize(m_window.Width(), m_window.Height());
 
@@ -401,15 +435,29 @@ void EditorApp::Frame(const fs::path& capture) {
     const auto uiEnd = std::chrono::steady_clock::now();
 
     ID3D12GraphicsCommandList* cmd = m_device->Cmd();
-    using Graph=MyEngine::RenderGraph::FrameGraph;
+    using Graph=MyEngine::Grafika::KepkockaGraf;
     Graph graph;
-    std::unordered_map<rhi::Texture*,Graph::Resource> imported;
+    std::unordered_map<rhi::Texture*,Graph::Eroforras> imported;
+    auto toRhiState=[](Graph::Allapot state){
+        switch(state){
+        case Graph::Allapot::Kozos:return rhi::ResourceState::Kozos;
+        case Graph::Allapot::RenderCel:return rhi::ResourceState::RenderCel;
+        case Graph::Allapot::MelysegIras:return rhi::ResourceState::MelysegIras;
+        case Graph::Allapot::PixelShaderOlvasas:return rhi::ResourceState::PixelShaderOlvasas;
+        case Graph::Allapot::ComputeShaderOlvasas:return rhi::ResourceState::ComputeShaderOlvasas;
+        case Graph::Allapot::NemRaszterIras:return rhi::ResourceState::NemRaszterIras;
+        case Graph::Allapot::MasolasiForras:return rhi::ResourceState::MasolasiForras;
+        case Graph::Allapot::MasolasiCel:return rhi::ResourceState::MasolasiCel;
+        case Graph::Allapot::Megjelenites:return rhi::ResourceState::Megjelenites;
+        }
+        throw std::invalid_argument("Unsupported render graph resource state");
+    };
     auto importTexture=[&](rhi::Texture* texture,const std::string& name){
         if(auto it=imported.find(texture);it!=imported.end())return it->second;
-        auto id=graph.Import(name,[texture,cmd](Graph::State state){texture->Transition(cmd,static_cast<D3D12_RESOURCE_STATES>(state));});
+        auto id=graph.Importal(name,[texture,cmd,&toRhiState](Graph::Allapot state){texture->Transition(cmd,toRhiState(state));});
         imported.emplace(texture,id);return id;
     };
-    std::vector<Graph::Use> compositeReads;
+    std::vector<Graph::Hasznalat> compositeReads;
     for (auto& r : m_ctx.viewRequests) {
         r.view.ddgi=m_ctx.ddgi;
         r.view.sunContactShadows=m_ctx.sunContactShadows;
@@ -423,25 +471,26 @@ void EditorApp::Frame(const fs::path& capture) {
         r.view.atmosphereOzone=m_ctx.atmosphereOzone;
         r.view.atmosphereGround=m_ctx.atmosphereGround;
         r.view.sunElevationOverride = m_ctx.sunElevationOverride;
+        r.view.renderTime = static_cast<float>(m_environmentAnimationSeconds);
         r.view.toneMapping = m_ctx.toneMapping;
         r.view.lines = &r.lines;
         r.view.selected = r.useSelection ? &m_ctx.selection.ids : nullptr;
         if(m_captureViewport){r.view.grid.enabled=false;r.view.lines=nullptr;r.view.selected=nullptr;}
         auto* request=&r;
-        const auto color=importTexture(r.target->color.get(),"View color");
-        const auto depth=importTexture(r.target->depth.get(),"View depth");
-        if(std::none_of(compositeReads.begin(),compositeReads.end(),[&](const Graph::Use& u){return u.resource==color;}))
-            compositeReads.push_back({color,Graph::Access::Read,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE});
-        graph.AddPass("Viewport "+std::to_string(r.target->id),
-            {{color,Graph::Access::Write,D3D12_RESOURCE_STATE_RENDER_TARGET},{depth,Graph::Access::Write,D3D12_RESOURCE_STATE_DEPTH_WRITE}},
+        const auto color=importTexture(r.target->color.get(),"Nezet szin");
+        const auto depth=importTexture(r.target->depth.get(),"Nezet melyseg");
+        if(std::none_of(compositeReads.begin(),compositeReads.end(),[&](const Graph::Hasznalat& h){return h.eroforras==color;}))
+            compositeReads.push_back({color,Graph::Hozzaferes::Olvas,Graph::Allapot::PixelShaderOlvasas});
+        graph.MenetetHozzaad("Nezet "+std::to_string(r.target->id),
+            {{color,Graph::Hozzaferes::Iras,Graph::Allapot::RenderCel},{depth,Graph::Hozzaferes::Iras,Graph::Allapot::MelysegIras}},
             [this,request]{
                 m_renderer->Render(request->scene ? *request->scene : *m_ctx.scene, request->view, *request->target);
                 if(request->gameView)m_ctx.RecordGameFrame();
             });
     }
-    const auto back=graph.Import("Swapchain",[this,cmd](Graph::State state){m_swap->Transition(cmd,static_cast<D3D12_RESOURCE_STATES>(state));});
-    compositeReads.push_back({back,Graph::Access::Write,D3D12_RESOURCE_STATE_RENDER_TARGET});
-    graph.AddPass("UI composite",std::move(compositeReads),[&]{
+    const auto back=graph.Importal("Kepcsere",[this,cmd,&toRhiState](Graph::Allapot state){m_swap->Transition(cmd,toRhiState(state));});
+    compositeReads.push_back({back,Graph::Hozzaferes::Iras,Graph::Allapot::RenderCel});
+    graph.MenetetHozzaad("Felhasznaloi felulet kompozit",std::move(compositeReads),[&]{
     m_swap->TransitionToRenderTarget(cmd);
     D3D12_CPU_DESCRIPTOR_HANDLE rtv = m_swap->BackBufferRtv();
     const float clear[4] = {0.09f, 0.09f, 0.10f, 1.0f};
@@ -454,7 +503,7 @@ void EditorApp::Frame(const fs::path& capture) {
     m_imgui.RenderDrawData(cmd);
     });
     UINT graphTiming=0;
-    graph.Run([&](const std::string& name,bool begin){
+    graph.Futtat([&](const std::string& name,bool begin){
         if(begin)graphTiming=m_device->BeginGpuPass(name);
         else m_device->EndGpuPass(graphTiming);
     });
@@ -879,16 +928,18 @@ void EditorApp::MainMenu() {
         ImGui::MenuItem("Sun shadows",nullptr,&c.nativeShadows);
         ImGui::MenuItem("DXR sun contact shadows (experimental)",nullptr,&c.sunContactShadows,c.nativeShadows);
         ImGui::MenuItem("GPU instancing",nullptr,&c.nativeInstancing);
-        if(ImGui::BeginMenu("Global Illumination - RTXGI DDGI")){
+        if(ImGui::BeginMenu("Global Illumination - Lumen-style GI")){
             auto& gi=c.ddgi;
             ImGui::TextWrapped("%s",m_renderer->DDGIStatus().c_str());
             for(const auto& pass:m_device->GpuPassTimings())
-                if(pass.name.find("RTXGI DDGI")!=std::string::npos)ImGui::Text("%s: %.3f ms",pass.name.c_str(),pass.ms);
+                if(pass.name.find("GI irradiance probes")!=std::string::npos||
+                   pass.name.find("GI screen gather")!=std::string::npos)
+                    ImGui::Text("%s: %.3f ms",pass.name.c_str(),pass.ms);
             ImGui::Separator();
             ImGui::Checkbox("Override scene camera (preview)",&gi.overrideCamera);
             ImGui::TextDisabled("Off: Camera Inspector settings or scene defaults");
             ImGui::BeginDisabled(!gi.overrideCamera);
-            ImGui::Checkbox("Enable RTXGI DDGI",&gi.enabled);
+            ImGui::Checkbox("Enable dynamic GI",&gi.enabled);
             ImGui::SliderFloat("GI intensity",&gi.intensity,0.0f,4.0f,"%.2f");
             ImGui::SliderFloat("Probe spacing (m)",&gi.spacing,.25f,20.0f,"%.2f");
             ImGui::SliderFloat("Hysteresis",&gi.hysteresis,0.0f,.99f,"%.2f");
@@ -934,11 +985,22 @@ void EditorApp::MainMenu() {
             if(ImGui::MenuItem("Hillaire - Physical Sky",nullptr,c.physicalAtmosphere)) c.physicalAtmosphere=true;
             if(ImGui::MenuItem("Legacy / HDR environment",nullptr,!c.physicalAtmosphere)) c.physicalAtmosphere=false;
             ImGui::Separator();
-            bool overrideSun=c.sunElevationOverride>=-90.0f;
-            if(ImGui::Checkbox("Preview sun elevation",&overrideSun))
-                c.sunElevationOverride=overrideSun ? 15.0f : -999.0f;
-            if(overrideSun) ImGui::SliderFloat("Elevation (deg)",&c.sunElevationOverride,-18.0f,90.0f,"%.1f");
-            ImGui::TextDisabled("Off = scene Directional Light");
+            bool animateSun=c.animateSun;
+            if(ImGui::Checkbox("Animate sun and daylight",&animateSun)) {
+                c.animateSun=animateSun;
+                if(animateSun) m_sunAnimationSeconds=0.0;
+                else c.sunElevationOverride=-999.0f;
+            }
+            if(c.animateSun)
+                ImGui::SliderFloat("Day length (minutes)",&c.sunCycleMinutes,2.0f,60.0f,"%.0f");
+            else {
+                bool overrideSun=c.sunElevationOverride>=-90.0f;
+                if(ImGui::Checkbox("Preview sun elevation",&overrideSun))
+                    c.sunElevationOverride=overrideSun ? 15.0f : -999.0f;
+                if(overrideSun) ImGui::SliderFloat("Elevation (deg)",&c.sunElevationOverride,-18.0f,90.0f,"%.1f");
+                ImGui::TextDisabled("Off = scene Directional Light");
+            }
+            ImGui::Checkbox("Animate procedural clouds",&c.animateClouds);
             ImGui::Separator();
             ImGui::SliderFloat("Rayleigh",&c.atmosphereRayleigh,0.0f,4.0f,"%.2f");
             ImGui::SliderFloat("Mie / aerosols",&c.atmosphereMie,0.0f,8.0f,"%.2f");
@@ -1213,6 +1275,10 @@ void EditorApp::NewScene() {
     if(m_renderer)m_renderer->ResetTemporalHistory();
     if (m_ctx.playState != PlayState::Stopped && m_sceneView) m_sceneView->StopPlay(m_ctx);
     m_ctx.scene = std::make_unique<Scene>(&m_ctx.registry);
+    if (m_ctx.animateSun) m_ctx.sunElevationOverride = -999.0f;
+    m_ctx.animateSun = false;
+    m_sunAnimationSeconds = 0.0;
+    m_environmentAnimationSeconds = m_environmentTimeOffset;
     BuildDefaultScene(*m_ctx.scene); m_ctx.scene->name = "Untitled";
     m_ctx.scenePath.clear(); m_ctx.undo.Clear(); m_ctx.selection.Clear();
     SZ_INFO("Editor", "New scene");
@@ -1227,6 +1293,13 @@ bool EditorApp::OpenSceneFile(const fs::path& abs) {
     if (m_ctx.playState != PlayState::Stopped && m_sceneView) m_sceneView->StopPlay(m_ctx);
     if(m_renderer)m_renderer->ResetTemporalHistory();
     m_ctx.scene = std::move(tmp); m_ctx.scenePath = abs;
+    const bool wasAnimatingSun=m_ctx.animateSun;
+    m_ctx.animateSun = m_forceSunAnimation;
+    m_sunAnimationSeconds = 0.0;
+    m_lastSunAnimationTick = {};
+    m_environmentAnimationSeconds = m_environmentTimeOffset;
+    m_lastEnvironmentAnimationTick = {};
+    if (wasAnimatingSun || m_ctx.animateSun) m_ctx.sunElevationOverride = -999.0f;
     if (m_sceneView && m_ctx.scene->name == "GTA VI - Leonida Demo") m_sceneView->UseGTACamera();
     else if (m_sceneView && m_ctx.scene->name == "GraphicsFeaturesDemo") m_sceneView->UseGraphicsCamera();
     else if (m_sceneView && m_ctx.scene->name == "BMW 2002 - Sunset Reference") m_sceneView->UseBMWSunsetReferenceCamera();

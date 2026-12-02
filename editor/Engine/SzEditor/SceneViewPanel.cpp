@@ -116,9 +116,9 @@ void SceneViewPanel::UseBMWSunsetReferenceCamera() {
     m_cam.yaw=-90.0f;
     m_cam.pitch=-1.97f;
     m_cam.fov=30.0f;
-    m_cam.dist=6.0f;
+    m_cam.dist=6.75f;
     m_cam.ortho=false;
-    m_cam.pivot=Vec3{6.0f,0.83f,-0.20f}+CamForward()*m_cam.dist;
+    m_cam.pivot=Vec3{6.75f,0.65f,-0.20f}+CamForward()*m_cam.dist;
 }
 void SceneViewPanel::UsePBRLaboratoryCamera() {
     m_cam.yaw=0;

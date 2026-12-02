@@ -26,7 +26,7 @@ function Capture([string]$name,[string]$mode){
     return $bmp
 }
 $after=Capture 'after-rain' ''
-$noGI=Capture 'after-rain-no-gi' '--ddgi-off'
+$noGI=Capture 'after-rain-no-gi' '--gi-off'
 $day=Capture 'daylight' '--sun-elevation 45'
 Add-Type -AssemblyName System.Drawing
 foreach($file in $after,$noGI,$day){

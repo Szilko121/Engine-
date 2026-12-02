@@ -1,59 +1,42 @@
-#ifndef SZ_DDGI_COMMON
-#define SZ_DDGI_COMMON
-#define HLSL 1
-#define RTXGI_COORDINATE_SYSTEM 2
-#include "/RTXGI/shaders/ddgi/Irradiance.hlsl"
-StructuredBuffer<DDGIVolumeDescGPUPacked> SzDDGIVolume : register(t23);
-Texture2DArray<float4> SzDDGIIrradiance : register(t20);
-Texture2DArray<float4> SzDDGIDistance : register(t21);
-Texture2DArray<float4> SzDDGIData : register(t22);
-SamplerState SzDDGISampler : register(s8);
-DDGIVolumeResources SzDDGIResources()
+#ifndef SZ_LOCAL_GI_COMMON
+#define SZ_LOCAL_GI_COMMON
+StructuredBuffer<float4> SzGIProbes : register(t20);
+struct SzGIVolume { float4 originSpacing; uint4 counts; };
+StructuredBuffer<SzGIVolume> SzGIMetadata : register(t23);
+float3 SzGISample(float3 position, float3 normal)
 {
-    DDGIVolumeResources r;
-    r.probeIrradiance=SzDDGIIrradiance;
-    r.probeDistance=SzDDGIDistance;
-    r.probeData=SzDDGIData;
-    r.bilinearSampler=SzDDGISampler;
-    return r;
+    SzGIVolume volume=SzGIMetadata[0];
+    float3 cell=(position-volume.originSpacing.xyz)/volume.originSpacing.w;
+    float3 base=floor(cell);
+    float3 fraction=saturate(cell-base);
+    if(any(base < -1.0f) || any(base > float3(volume.counts.xyz))) return 0;
+    float3 result=0;
+    float total=0;
+    [unroll] for(uint z=0;z<2;z++) [unroll] for(uint y=0;y<2;y++) [unroll] for(uint x=0;x<2;x++) {
+        int3 p=int3(base)+int3(x,y,z);
+        if(any(p<0) || any(p>=int3(volume.counts.xyz))) continue;
+        float3 w=lerp(1.0f-fraction,fraction,float3(x,y,z));
+        float weight=w.x*w.y*w.z;
+        uint index=(p.z*volume.counts.y+p.y)*volume.counts.x+p.x;
+        float3 l0=SzGIProbes[index*4].rgb;
+        float3 lx=SzGIProbes[index*4+1].rgb;
+        float3 ly=SzGIProbes[index*4+2].rgb;
+        float3 lz=SzGIProbes[index*4+3].rgb;
+        result+=weight*max(0,l0+2.0f*(lx*normal.x+ly*normal.y+lz*normal.z));
+        total+=weight;
+    }
+    return total>0?result/total:0;
 }
 float3 SzDDGIBlendDiffuse(float3 position,float3 normal,float3 view,float3 fallback,float3 diffuseBRDF,float intensity,float confidence)
 {
-    if(intensity<=0) return fallback;
-    DDGIVolumeDescGPU volume=UnpackDDGIVolumeDescGPU(SzDDGIVolume[0]);
-    float weight=DDGIGetVolumeBlendWeight(position,volume);
-    if(weight<=0) return fallback;
-    float3 bias=DDGIGetSurfaceBias(normal,-view,volume);
-    float3 irradiance=DDGIGetVolumeIrradiance(position,bias,normal,volume,SzDDGIResources());
-    if(!all(isfinite(irradiance)))return fallback;
-    return lerp(fallback,diffuseBRDF*max(irradiance,0)*(intensity/3.14159265359f),weight*saturate(confidence));
+    return fallback+diffuseBRDF*SzGISample(position+normal*0.08f,normal)*max(intensity,0)*saturate(confidence);
 }
-// Surface diagnostics use the actual SDK volume and textures, not screen-space AO.
 float3 SzDDGIDebug(float3 position,float3 normal,float3 view,float3 diffuseBRDF,int mode,float intensity)
 {
-    DDGIVolumeDescGPU volume=UnpackDDGIVolumeDescGPU(SzDDGIVolume[0]);
-    float weight=DDGIGetVolumeBlendWeight(position,volume);
-    if(weight<=0) return 0;
-    float3 irradiance=DDGIGetVolumeIrradiance(position,DDGIGetSurfaceBias(normal,-view,volume),normal,volume,SzDDGIResources());
-    if(mode==1)return diffuseBRDF*irradiance*(intensity/3.14159265359f)*weight;
-    if(mode==2)return irradiance*weight;
-    int3 base=DDGIGetBaseProbeGridCoords(position,volume);
-    float closest=1e20f;int nearest=0;float3 probePos=0;
-    [unroll] for(int i=0;i<8;i++){
-        int3 coords=clamp(base+(int3(i,i>>1,i>>2)&1),int3(0,0,0),volume.probeCounts-1);
-        int idx=DDGIGetScrollingProbeIndex(coords,volume);
-        float3 p=DDGIGetProbeWorldPosition(coords,volume,SzDDGIData);
-        float d=length(position-p);
-        if(d<closest){closest=d;nearest=idx;probePos=p;}
-    }
-    if(mode==3){
-        float3 direction=closest>.0001f?(position-probePos)/closest:normal;
-        float3 uv=DDGIGetProbeUV(nearest,DDGIGetOctahedralCoordinates(direction),volume.probeNumDistanceInteriorTexels,volume);
-        float mean=2.0f*SzDDGIDistance.SampleLevel(SzDDGISampler,uv,0).r;
-        float shade=saturate(mean/max(volume.probeSpacing.x*4.0f,.01f));return shade.xxx*weight;
-    }
-    if(mode!=4)return 0;
-    bool inactive=DDGILoadProbeState(nearest,SzDDGIData,volume)==RTXGI_DDGI_PROBE_STATE_INACTIVE;
-    return (inactive?float3(1,.08,.04):float3(.08,1,.22))*weight*(1-saturate(closest/max(volume.probeSpacing.x,.01f)));
+    float3 bounce=SzGISample(position+normal*0.08f,normal);
+    if(mode==1)return diffuseBRDF*bounce*intensity;
+    if(mode==2)return bounce;
+    if(mode==3)return saturate(length(bounce)*0.1f).xxx;
+    return any(bounce>0)?float3(0.08f,1.0f,0.22f):float3(1.0f,0.08f,0.04f);
 }
 #endif

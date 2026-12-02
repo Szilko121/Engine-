@@ -335,7 +335,7 @@ void DX12Pipeline::DrawToneMap(ID3D12GraphicsCommandList* cmd, ID3D12DescriptorH
 }
 
 D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommandList* cmd,ID3D12Device* device,
-    AtmosphereFrame& frame,glm::vec4 key,glm::vec4 medium,float cloudCoverage) const
+    AtmosphereFrame& frame,glm::vec4 key,glm::vec4 medium,float cloudCoverage,float cloudTime) const
 {
     // Match AtmosphereV2.hlsli: one float4 per LUT texel.
     constexpr UINT64 bytes=16ull*(256*64+32*32+512*288+32*16+64*32*4+2*32*16*24);
@@ -347,7 +347,7 @@ D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommand
     key.w=glm::clamp(std::round(key.w/0.002f)*0.002f,0.002f,99.9f);
     const bool rebuildMedium=!frame.initialized || !glm::all(glm::equal(medium,frame.medium));
     if(!rebuildMedium && glm::all(glm::equal(key,frame.key)) &&
-       frame.cloudCoverage==cloudCoverage)
+       frame.cloudCoverage==cloudCoverage && frame.cloudTime==cloudTime)
         return frame.buffer->GetGPUVirtualAddress();
     if(!frame.buffer){
         D3D12_HEAP_PROPERTIES heap{};heap.Type=D3D12_HEAP_TYPE_DEFAULT;
@@ -371,7 +371,7 @@ D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommand
     cmd->SetComputeRootSignature(m_AtmosphereComputeRoot.Get());
     cmd->SetComputeRoot32BitConstants(0,4,&key,0);
     cmd->SetComputeRoot32BitConstants(0,4,&medium,4);
-    const glm::vec4 cloud{cloudCoverage,0,0,0};
+    const glm::vec4 cloud{cloudCoverage,cloudTime,0,0};
     cmd->SetComputeRoot32BitConstants(0,4,&cloud,8);
     cmd->SetComputeRootUnorderedAccessView(1,frame.buffer->GetGPUVirtualAddress());
     const UINT groups[6][3]={{32,8,1},{4,4,1},{64,36,1},{4,2,1},{8,4,4},{4,2,24}};
@@ -384,7 +384,8 @@ D3D12_GPU_VIRTUAL_ADDRESS DX12Pipeline::GenerateAtmosphere(ID3D12GraphicsCommand
     std::swap(transition.Transition.StateBefore,transition.Transition.StateAfter);
     cmd->ResourceBarrier(1,&transition);
     if(!frame.initialized) std::cout << "[Atmosphere] View LUTs generated\n";
-    frame.initialized=true;frame.key=key;frame.medium=medium;frame.cloudCoverage=cloudCoverage;
+    frame.initialized=true;frame.key=key;frame.medium=medium;
+    frame.cloudCoverage=cloudCoverage;frame.cloudTime=cloudTime;
     return frame.buffer->GetGPUVirtualAddress();
 }
 

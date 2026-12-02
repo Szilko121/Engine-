@@ -85,10 +85,12 @@ public:
         glm::vec4 key{0};
         glm::vec4 medium{0};
         float cloudCoverage=-1.0f;
+        float cloudTime=-1.0f;
         bool initialized=false;
     };
     D3D12_GPU_VIRTUAL_ADDRESS GenerateAtmosphere(ID3D12GraphicsCommandList* cmd, ID3D12Device* device,
-        AtmosphereFrame& frame, glm::vec4 sunAndAltitude, glm::vec4 medium,float cloudCoverage=0.0f) const;
+        AtmosphereFrame& frame, glm::vec4 sunAndAltitude, glm::vec4 medium,float cloudCoverage=0.0f,
+        float cloudTime=0.0f) const;
     static constexpr UINT kAtmosphereRootSlot=6;
     static constexpr UINT kSceneLightsRootSlot=7;
     // Same b1 slots used by DrawSky and the surface pixel shaders.

@@ -2,6 +2,13 @@ param([switch]$SkipBuild,[ValidateSet(1,2,4,8)][int]$Samples=8)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
+foreach($shader in @('Scene.hlsl','SunsetReference.hlsli','AtmosphereV2Build.hlsl')){
+    $runtime=Join-Path $root "shaders/$shader"
+    $editor=Join-Path $root "editor/Engine/SzRenderer/Shaders/$shader"
+    if((Get-FileHash -LiteralPath $runtime).Hash -ne (Get-FileHash -LiteralPath $editor).Hash){
+        throw "Shader source copies differ: $shader"
+    }
+}
 if(Get-Process -Name 'SzEngine Next' -ErrorAction SilentlyContinue){throw 'Save and close the editor first.'}
 if(!$SkipBuild){
     & cmake --build build/vs2022 --config Release --target SzEditorApp SzTests
@@ -15,7 +22,7 @@ $scene=Join-Path $project 'Assets/Scenes/BMW 2002 - Sunset Reference.szscene'
 $report=Join-Path $root ('Reports/BMW-Sunset-Reference/'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Force $report|Out-Null
 foreach($mode in @('gi-on','gi-off')){
-    $flag=if($mode -eq 'gi-on'){'--ddgi-on'}else{'--ddgi-off'}
+    $flag=if($mode -eq 'gi-on'){'--gi-on'}else{'--gi-off'}
     $bmp=Join-Path $report "$mode.bmp"
     $log=Join-Path $report "$mode.log"
     $err=Join-Path $report "$mode.stderr.log"

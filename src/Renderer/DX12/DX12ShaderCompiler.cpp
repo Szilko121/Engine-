@@ -51,7 +51,6 @@ const char* ResolveInclude(const char* name,unsigned length,const char* parent,v
     if(!context.files.count(key)) {
         std::filesystem::path disk;
         if(key.starts_with("/Project/")) disk=std::filesystem::path(MyEngine::PackagedPath(L"SzData/Shaders", MYENGINE_SHADER_DIR))/key.substr(9);
-        else if(key.starts_with("/RTXGI/")) disk=std::filesystem::path(MyEngine::PackagedPath(L"SzData/RTXGI", MYENGINE_RTXGI_SDK))/key.substr(7);
         else if(key.starts_with("/Engine/")) disk=std::filesystem::path(MYENGINE_UNREAL_SHADER_ROOT)/"Engine/Shaders"/key.substr(8);
         else return nullptr;
         std::ifstream file(disk,std::ios::binary);
@@ -81,45 +80,6 @@ std::string PreprocessShader(const char* source)
     return output;
 }
 using Digest = std::array<uint8_t,BLAKE3_OUT_LEN>;
-// SDK validation headers use preprocessing constructs unsupported by the legacy UE
-// preprocessor. Let DXC preprocess those shaders while retaining content-based caching.
-class SDKIncludes final : public IDxcIncludeHandler {
-    IDxcUtils* utils;
-public:
-    explicit SDKIncludes(IDxcUtils* u):utils(u){}
-    HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid,void** out) override {
-        if(!out)return E_POINTER;
-        if(iid==__uuidof(IUnknown)||iid==__uuidof(IDxcIncludeHandler)){*out=this;return S_OK;}
-        *out=nullptr;return E_NOINTERFACE;
-    }
-    ULONG STDMETHODCALLTYPE AddRef()override{return 2;}
-    ULONG STDMETHODCALLTYPE Release()override{return 1;}
-    HRESULT STDMETHODCALLTYPE LoadSource(LPCWSTR filename,IDxcBlob** out)override {
-        std::wstring name=filename;std::replace(name.begin(),name.end(),L'\\',L'/');
-        auto sdk=name.find(L"/RTXGI/");auto project=name.find(L"/Project/");
-        std::filesystem::path path;
-        if(sdk!=std::wstring::npos)path=std::filesystem::path(MyEngine::PackagedPath(L"SzData/RTXGI",MYENGINE_RTXGI_SDK))/name.substr(sdk+7);
-        else if(project!=std::wstring::npos)path=std::filesystem::path(MyEngine::PackagedPath(L"SzData/Shaders",MYENGINE_SHADER_DIR))/name.substr(project+9);
-        else return E_FAIL;
-        ComPtr<IDxcBlobEncoding> blob;
-        auto hr=utils->LoadFile(path.lexically_normal().c_str(),nullptr,&blob);
-        if(SUCCEEDED(hr))*out=blob.Detach();return hr;
-    }
-};
-std::string PreprocessSDK(DxcCreateInstanceProc create,const char* source){
-    ComPtr<IDxcUtils> utils;ComPtr<IDxcCompiler3> compiler;
-    if(FAILED(create(CLSID_DxcUtils,IID_PPV_ARGS(&utils)))||FAILED(create(CLSID_DxcCompiler,IID_PPV_ARGS(&compiler))))
-        throw std::runtime_error("DXC SDK preprocessor unavailable");
-    SDKIncludes includes(utils.Get());DxcBuffer input{source,strlen(source),DXC_CP_UTF8};
-    const wchar_t* args[]={L"-P",L"-HV",L"2021"};ComPtr<IDxcResult> result;
-    if(FAILED(compiler->Compile(&input,args,3,&includes,IID_PPV_ARGS(&result))))throw std::runtime_error("DXC preprocessing failed");
-    HRESULT status;result->GetStatus(&status);ComPtr<IDxcBlobUtf8> errors;
-    result->GetOutput(DXC_OUT_ERRORS,IID_PPV_ARGS(&errors),nullptr);
-    if(FAILED(status))throw std::runtime_error(errors?errors->GetStringPointer():"DXC preprocessing failed");
-    ComPtr<IDxcBlobUtf8> text;result->GetOutput(DXC_OUT_HLSL,IID_PPV_ARGS(&text),nullptr);
-    if(!text)throw std::runtime_error("DXC preprocessor returned no HLSL");
-    return {text->GetStringPointer(),text->GetStringLength()};
-}
 Digest HashBytes(const void* bytes,size_t length)
 {
     blake3_hasher h;
@@ -172,8 +132,7 @@ ComPtr<IDxcBlob> CompileShader(const char* source, const wchar_t* entry, const w
     const auto create = module
         ? reinterpret_cast<DxcCreateInstanceProc>(GetProcAddress(module, "DxcCreateInstance")) : nullptr;
     if (!create) return {};
-    const bool sdk=strstr(source,"RTXGI_DDGI_RESOURCE_MANAGEMENT")||strstr(source,"DDGITrace.hlsl");
-    const std::string expanded=sdk?PreprocessSDK(create,source):PreprocessShader(source);
+    const std::string expanded=PreprocessShader(source);
     source=expanded.c_str();
     static const Digest compilerHash = CompilerDigest(module);
     const auto path=std::filesystem::path(MyEngine::PackagedPath(L"ShaderCache", MYENGINE_SHADER_CACHE_DIR))/(ShaderKey(compilerHash,source,entry,profile)+".dxil");

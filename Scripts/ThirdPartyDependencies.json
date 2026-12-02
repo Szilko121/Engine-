@@ -149,60 +149,6 @@
       }
     },
     {
-      "name": "RTXGI",
-      "displayName": "NVIDIA RTXGI",
-      "url": "https://github.com/NVIDIAGameWorks/RTXGI-DDGI.git",
-      "destination": "RTXGI",
-      "releaseTag": "v1.3.7",
-      "releaseTagCommit": "c233266e95931231961f35c842c78e7c4bdc50cf",
-      "releaseTagStatus": "The pinned commit is the exact v1.3.7 tag commit.",
-      "pinnedCommit": "c233266e95931231961f35c842c78e7c4bdc50cf",
-      "pinIsReleaseTag": true,
-      "gitLfs": false,
-      "submodules": [
-        {
-          "path": "thirdparty/Vulkan-Headers",
-          "url": "https://github.com/KhronosGroup/Vulkan-Headers.git",
-          "commit": "1d99b835ec3cd5a7fb2f2a2dd9a615ee2d1f0101"
-        },
-        {
-          "path": "thirdparty/glfw",
-          "url": "https://github.com/glfw/glfw.git",
-          "commit": "fb0f2f92a38c1d6a776ffeb253329f8d1c65694c"
-        },
-        {
-          "path": "thirdparty/imgui",
-          "url": "https://github.com/ocornut/imgui.git",
-          "commit": "f01a6d3e8fe7de24fe76e33888b50a82d6808ea4"
-        },
-        {
-          "path": "thirdparty/tinygltf",
-          "url": "https://github.com/syoyo/tinygltf.git",
-          "commit": "b86eb6c07964e5a35058b8e7a1cc4cdad6afe204"
-        }
-      ],
-      "licenses": [
-        {
-          "sourcePath": "License.txt",
-          "destinationPath": "RTXGI/License.txt",
-          "sha256": "0f74d24da3082b666de48eea9ec7ff835657575a71576281e383901f3d7c08c2"
-        }
-      ],
-      "build": {
-        "kind": "cmake",
-        "sourcePath": ".",
-        "generator": "Visual Studio 17 2022",
-        "architecture": "x64",
-        "configuration": "Release",
-        "target": "RTXGI-D3D12",
-        "options": {
-          "RTXGI_BUILD_SAMPLES": "OFF",
-          "RTXGI_API_VULKAN_ENABLE": "OFF",
-          "RTXGI_STATIC_LIB": "ON"
-        }
-      }
-    },
-    {
       "name": "NRD",
       "displayName": "NVIDIA Real-time Denoiser",
       "url": "https://github.com/NVIDIA-RTX/NRD.git",

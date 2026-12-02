@@ -132,6 +132,9 @@ float4 TAAPS(FullscreenOut input) : SV_Target0
     if(Params.y>=.5f)return float4(result,encodedDepth);
     const bool validMotion=surface.depth<1 && surface.motion.z>.5f && all(isfinite(surface.motion));
     const bool stationary=HistoryControls.x>.5f;
+    // Keep a short sky history only for an unchanged camera. It damps moving
+    // cloud shimmer without projecting an old sky onto a rotated view.
+    if(surface.depth>=1.0f && !stationary)return float4(result,encodedDepth);
     if(!validMotion&&!stationary)return float4(result,encodedDepth);
     const float2 velocity=validMotion?surface.motion.xy*SceneRect.xy:0.0f.xx;
     const float speed=length(velocity);
@@ -172,6 +175,7 @@ float4 TAAPS(FullscreenOut input) : SV_Target0
     if(!all(isfinite(sampled)))return float4(result,encodedDepth);
     float3 history=max(FromYCoCg(clamp(ToYCoCg(sampled),low,high)),0);
     float alpha=lerp(Params.x,.65f,saturate(speed/24.0f));
+    if(surface.depth>=1.0f)alpha=max(alpha,.35f);
     if(!validMotion&&surface.depth<1)alpha=max(alpha,.25f);
     float change=abs(Luminance(current)-Luminance(history))/max(max(Luminance(current),Luminance(history)),.05f);
     // A one-frame noisy sample must not immediately replace the history.

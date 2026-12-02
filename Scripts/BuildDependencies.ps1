@@ -97,12 +97,6 @@ try {
                 if ($item.name -eq 'NRD' -and $dxc) {
                     $environment['DXC_PATH'] = $dxc.Executable
                 }
-                if ($item.name -eq 'RTXGI' -and $windowsSdk) {
-                    $sdkDxil = Join-Path (Join-Path $windowsSdk.Path 'bin') (Join-Path $windowsSdk.Version 'x64')
-                    if (Test-Path -LiteralPath $sdkDxil -PathType Container) {
-                        $configureArguments += "-DRTXGI_API_D3D12_DXIL_PATH=$sdkDxil"
-                    }
-                }
 
                 if (-not $SkipConfigure) {
                     $commands.Add([PSCustomObject]@{ name = 'configure'; executable = $cmake.Executable; arguments = $configureArguments; workingDirectory = $sourcePath })

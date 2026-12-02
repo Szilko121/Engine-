@@ -107,11 +107,11 @@ function Capture([string]$name,[string]$mode,[bool]$freeze){
     return [SzTemporalMetrics]::Measure($name,[string[]]$files,(Join-Path $report "$name-heatmap.png"))
 }
 $results=@(
-    (Capture 'static-no-gi-no-taa' '--ddgi-off --no-taa' $true)
-    (Capture 'static-no-gi-taa' '--ddgi-off --taa' $true)
-    (Capture 'static-gi-no-taa' '--ddgi-on --no-taa' $true)
-    (Capture 'static-gi-taa' '--ddgi-on --taa' $true)
-    (Capture 'animated-gi-taa' '--ddgi-on --taa' $false)
+    (Capture 'static-no-gi-no-taa' '--gi-off --no-taa' $true)
+    (Capture 'static-no-gi-taa' '--gi-off --taa' $true)
+    (Capture 'static-gi-no-taa' '--gi-on --no-taa' $true)
+    (Capture 'static-gi-taa' '--gi-on --taa' $true)
+    (Capture 'animated-gi-taa' '--gi-on --taa' $false)
 )
 $results|Export-Csv -NoTypeInformation -Encoding UTF8 (Join-Path $report 'Speckle-Metrics.csv')
 $results|Format-Table -AutoSize

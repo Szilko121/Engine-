@@ -13,7 +13,7 @@ if(!$SkipBuild){
 }
 $exe=Join-Path $root 'build/vs2022/bin/Release/SzEngine Next.exe'
 $project=Join-Path $root 'Projects/My Project'
-$reports=Join-Path $root 'Reports/DDGI'
+$reports=Join-Path $root 'Reports/GI'
 New-Item -ItemType Directory -Force $reports | Out-Null
 function Capture([string]$scene,[string]$label,[string]$options,[int]$expectedRays,[int]$samples=1,[int]$frames=12){
     $image=Join-Path $reports "$label.bmp"
@@ -27,23 +27,23 @@ function Capture([string]$scene,[string]$label,[string]$options,[int]$expectedRa
     if(!(Test-Path -LiteralPath $image) -or (Get-Item -LiteralPath $image).Length -le 54){throw "$label missing capture"}
     $output=(Get-Content -LiteralPath $log -Raw)+"`n"+(Get-Content -LiteralPath $err -Raw)
     if($output -notmatch '\[DX12 validation\]\s+0\s+errors?' -or $output -match '(?im)\[ERROR\]|\[DX12 validation\]\s+[1-9][0-9]*\s+errors?'){throw "$label GPU validation failed"}
-    if($expectedRays -gt 0 -and $output -notmatch ('\[RTXGI\] SDK volume ready: 16x8x16 probes, '+$expectedRays+' rays/probe')){throw "$label requested SDK volume did not initialize"}
-    if($expectedRays -eq 0 -and $output -match '\[RTXGI\] SDK volume ready'){throw "$label DDGI initialized despite disabled override"}
+    if($expectedRays -gt 0 -and $output -notmatch '\[Local GI\] 2048 ray-traced probes initialized'){throw "$label local GI volume did not initialize"}
+    if($expectedRays -eq 0 -and $output -match '\[Local GI\] 2048 ray-traced probes initialized'){throw "$label GI initialized despite disabled override"}
     Write-Host "$label passed"
 }
 if(!$CoastalOnly){
-$bounce='RTXGI DDGI Color Bounce'
-Capture $bounce 'bounce-off' '--ddgi-off' 0
-foreach($rays in 64,128,256,512){Capture $bounce "bounce-$rays" "--ddgi-on --ddgi-rays $rays" $rays}
-foreach($mode in 1..4){Capture $bounce "debug-$mode" "--ddgi-on --ddgi-debug $mode" 128}
+$bounce='SzEngine GI Color Bounce'
+Capture $bounce 'bounce-off' '--gi-off' 0
+foreach($rays in 64,128,256,512){Capture $bounce "bounce-$rays" "--gi-on --gi-rays $rays" $rays}
+foreach($mode in 1..4){Capture $bounce "debug-$mode" "--gi-on --gi-debug $mode" 128}
 }
 foreach($samples in 1,2,4,8){
     foreach($frames in 12,60){
-        Capture 'BMW 2002 - Palm Showcase' "bmw-off-$($samples)x-$frames" '--ddgi-off' 0 $samples $frames
-        Capture 'BMW 2002 - Palm Showcase' "bmw-on-$($samples)x-$frames" '--ddgi-on --ddgi-debug 0' 128 $samples $frames
+        Capture 'BMW 2002 - Palm Showcase' "bmw-off-$($samples)x-$frames" '--gi-off' 0 $samples $frames
+        Capture 'BMW 2002 - Palm Showcase' "bmw-on-$($samples)x-$frames" '--gi-on --gi-debug 0' 128 $samples $frames
     }
 }
-Write-Host "DDGI captures completed. Inspect ON/OFF and debug images in $reports; zero DX12 errors alone does not establish image correctness."
+Write-Host "GI captures completed. Inspect ON/OFF and debug images in $reports; zero DX12 errors alone does not establish image correctness."
 
 # Guard against the original neon probe-state regression in the Lit BMW view.
 Add-Type -AssemblyName System.Drawing

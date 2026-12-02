@@ -69,6 +69,7 @@ public:
     }
     ID3D12Resource* GetSceneMotion() const { return m_SceneMotion.Get(); }
     ID3D12Resource* GetSceneGeometry() const { return m_SceneGeometry.Get(); }
+    ID3D12Resource* GetSceneAlbedo() const { return m_SceneAlbedo.Get(); }
     // Replaces the scene colour with a post-processed image (e.g. TAA history).
     // Source must be a render target of the same size and format.
     void CopyIntoSceneOutput(ID3D12Resource* source);

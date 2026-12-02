@@ -30,11 +30,11 @@ function Capture([string]$name,[int]$frames,[string]$mode,[int]$sequence=0){
     Write-Host "$name passed"
     return $image
 }
-$before=Capture 'before' 60 '--ddgi-off --legacy-sun-projection' $SequenceFrames
-$after=Capture 'after' 60 '--ddgi-off' $SequenceFrames
+$before=Capture 'before' 60 '--gi-off --legacy-sun-projection' $SequenceFrames
+$after=Capture 'after' 60 '--gi-off' $SequenceFrames
 $beforeGI=Capture 'before-gi' 120 '--legacy-sun-projection' $SequenceFrames
 $afterGI=Capture 'after-gi' 120 '' $SequenceFrames
-$repeat=Capture 'after-repeat' 60 '--ddgi-off'
+$repeat=Capture 'after-repeat' 60 '--gi-off'
 Add-Type -AssemblyName System.Drawing
 function Pair([string]$left,[string]$right,[string]$filename,[string]$subtitle){
     $a=New-Object System.Drawing.Bitmap($left)
@@ -56,8 +56,8 @@ function Pair([string]$left,[string]$right,[string]$filename,[string]$subtitle){
         if($font){$font.Dispose()};if($g){$g.Dispose()};if($canvas){$canvas.Dispose()};$a.Dispose();$b.Dispose()
     }
 }
-Pair $before $after 'Before-After.png' "BMW Palm Showcase | $Samples x MSAA | DDGI off | identical frozen scene"
-Pair $beforeGI $afterGI 'Before-After-RTXGI.png' "BMW Palm Showcase | $Samples x MSAA | scene DDGI | frozen animation time"
+Pair $before $after 'Before-After.png' "BMW Palm Showcase | $Samples x MSAA | GI off | identical frozen scene"
+Pair $beforeGI $afterGI 'Before-After-GI.png' "BMW Palm Showcase | $Samples x MSAA | scene GI | frozen animation time"
 function SequenceMetric([string]$name,[string]$last,[int]$totalFrames){
     $files=@()
     for($i=$totalFrames-$SequenceFrames+1;$i -lt $totalFrames;$i++){

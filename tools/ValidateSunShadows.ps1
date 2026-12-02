@@ -28,10 +28,10 @@ function Capture([string]$label,[int]$samples,[int]$frames,[string]$flags){
     Write-Host "$label passed"
 }
 foreach($samples in 1,2,4,8){
-    Capture "csm-${samples}x-12" $samples 12 '--ddgi-off'
-    Capture "csm-${samples}x-60" $samples 60 '--ddgi-off'
+    Capture "csm-${samples}x-12" $samples 12 '--gi-off'
+    Capture "csm-${samples}x-60" $samples 60 '--gi-off'
 }
-Capture 'no-sun-8x' 8 60 '--ddgi-off --no-shadows'
-Capture 'csm-gi-8x' 8 60 '--ddgi-on --ddgi-debug 0'
-Capture 'csm-contact-8x' 8 60 '--ddgi-off --sun-contact-shadows'
+Capture 'no-sun-8x' 8 60 '--gi-off --no-shadows'
+Capture 'csm-gi-8x' 8 60 '--gi-on --gi-debug 0'
+Capture 'csm-contact-8x' 8 60 '--gi-off --sun-contact-shadows'
 Write-Host "Compare the captures in $reports and repeat a stationary/moving camera recording. These checks do not prove temporal stability."

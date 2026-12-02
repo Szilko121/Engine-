@@ -75,14 +75,6 @@ add_library(Sz::ThirdParty::Filament ALIAS SzThirdPartyFilament)
 sz_add_thirdparty_interface_target(SzThirdPartyDirectXGraphicsSamples SZ_THIRDPARTY_DIRECTXGRAPHICSAMPLES)
 add_library(Sz::ThirdParty::DirectXGraphicsSamples ALIAS SzThirdPartyDirectXGraphicsSamples)
 
-# NVIDIA RTXGI DDGI SDK.
-sz_add_thirdparty_interface_target(SzThirdPartyRTXGI SZ_THIRDPARTY_RTXGI)
-if(IS_DIRECTORY "${SZ_THIRDPARTY_RTXGI_SOURCE_DIR}/rtxgi-sdk/include")
-    set_property(TARGET SzThirdPartyRTXGI PROPERTY
-        INTERFACE_INCLUDE_DIRECTORIES "${SZ_THIRDPARTY_RTXGI_SOURCE_DIR}/rtxgi-sdk/include")
-endif()
-add_library(Sz::ThirdParty::RTXGI ALIAS SzThirdPartyRTXGI)
-
 # NVIDIA NRD public API.
 sz_add_thirdparty_interface_target(SzThirdPartyNRD SZ_THIRDPARTY_NRD)
 if(IS_DIRECTORY "${SZ_THIRDPARTY_NRD_SOURCE_DIR}/Include")
@@ -136,7 +128,6 @@ function(sz_add_optional_imported_library _sz_target _sz_name)
 endfunction()
 
 sz_add_optional_imported_library(SzThirdPartyFilamentLibrary filament)
-sz_add_optional_imported_library(SzThirdPartyRTXGILibrary rtxgi-d3d12)
 sz_add_optional_imported_library(SzThirdPartyNRDLibrary NRD)
 
 if(SZ_INCLUDE_DIRECTXGRAPHICSAMPLES_REFERENCE)

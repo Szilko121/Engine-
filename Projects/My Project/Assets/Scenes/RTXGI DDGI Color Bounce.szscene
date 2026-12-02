@@ -428,7 +428,7 @@
             "position": [
               0,
               3.3,
-              4
+              0
             ]
           },
           "type": "Transform"
@@ -446,7 +446,7 @@
               0.82,
               1
             ],
-            "kelvin": 4500
+            "kelvin": 5500
           },
           "type": "Light"
         }
@@ -481,7 +481,10 @@
         {
           "enabled": true,
           "props": {
-            "physicalExposure": false,
+            "physicalExposure": true,
+            "aperture": 4,
+            "iso": 200,
+            "shutterSeconds": 0.02,
             "environmentIntensity": 0.1,
             "ddgiIntensity": 1,
             "ddgiEnabled": true,

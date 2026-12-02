@@ -1,6 +1,7 @@
 #pragma once
 #include "SzRHI/D3D12Common.h"
 #include "SzRHI/DescriptorAllocator.h"
+#include "SzRHI/ResourceState.h"
 #include <deque>
 #include <string>
 #include <vector>
@@ -10,6 +11,7 @@ namespace D3D12MA { class Allocator; class Allocation; }
 namespace sz::rhi {
 constexpr UINT kFramesInFlight = 2;
 constexpr u64 kUploadRingSize = 16ull * 1024 * 1024;   // per frame, for constants and dynamic vertex data
+D3D12_RESOURCE_STATES ToD3D12State(ResourceState state);
 
 struct DeviceDesc {
     bool enableDebugLayer = false;
@@ -52,6 +54,7 @@ public:
     DXGI_FORMAT Format() const { return m_format; }
     D3D12_RESOURCE_STATES State() const { return m_state; }
     void Transition(ID3D12GraphicsCommandList* cmd, D3D12_RESOURCE_STATES newState);
+    void Transition(ID3D12GraphicsCommandList* cmd, ResourceState newState);
     DescriptorHandle rtv, dsv, srv;      // srv is in the shader-visible heap (usable as ImGui texture id: srv.gpu.ptr)
 private:
     friend class Device;

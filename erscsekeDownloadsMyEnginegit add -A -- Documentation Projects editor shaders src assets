@@ -1,0 +1,28 @@
+warning: in the working copy of 'Documentation/BMW_Sunset_Reference.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Projects/My Project/Assets/Materials/BMW Sunset Reference Paint.mat', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Projects/My Project/Assets/Scenes/BMW 2002 - Sunset Reference.szscene', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Projects/My Project/Assets/Scenes/BMW Daylight.szscene', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Projects/My Project/Assets/Scenes/GTA VI Leonida Demo.szscene', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'editor/Engine/SzEditor/SceneViewPanel.cpp', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'editor/Engine/SzRenderer/Shaders/AtmosphereV2Build.hlsl', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'editor/Engine/SzRenderer/Shaders/Scene.hlsl', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shaders/AtmosphereV2Build.hlsl', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shaders/Scene.hlsl', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/Core/Application.cpp', LF will be replaced by CRLF the next time Git touches it
+ Documentation/BMW_Sunset_Reference.md              |  8 [32m++++[m
+ .../Materials/BMW Sunset Reference Paint.mat       |  2 [32m+[m[31m-[m
+ .../My Project/Assets/Materials/BMW/Slot-1.mat     |  4 [32m+[m[31m-[m
+ .../Scenes/BMW 2002 - Sunset Reference.szscene     |  6 [32m+[m[31m--[m
+ .../My Project/Assets/Scenes/BMW Daylight.szscene  |  3 [32m++[m
+ .../Assets/Scenes/GTA VI Leonida Demo.szscene      | 21 [32m+++++++++[m
+ editor/Engine/SzEditor/SceneViewPanel.cpp          |  2 [32m+[m[31m-[m
+ .../Engine/SzRenderer/Shaders/AtmosphereV2.hlsli   |  2 [32m+[m[31m-[m
+ .../SzRenderer/Shaders/AtmosphereV2Build.hlsl      |  8 [32m++++[m
+ editor/Engine/SzRenderer/Shaders/Scene.hlsl        | 50 [32m+++++++++++++++++++[m[31m---[m
+ shaders/AtmosphereV2.hlsli                         |  2 [32m+[m[31m-[m
+ shaders/AtmosphereV2Build.hlsl                     |  8 [32m++++[m
+ shaders/Scene.hlsl                                 | 50 [32m+++++++++++++++++++[m[31m---[m
+ src/Core/Application.cpp                           | 15 [32m++++[m[31m---[m
+ src/Core/Application.hpp                           |  5 [32m++[m[31m-[m
+ src/Renderer/DX12/DX12Pipeline.cpp                 |  4 [32m+[m[31m-[m
+ 16 files changed, 158 insertions(+), 32 deletions(-)

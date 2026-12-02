@@ -27,6 +27,11 @@ struct EditorOptions {
     bool frameStats = false;        // --frame-stats: per-frame timing CSV + summary in the log
     int atmosphereMode = -1;     // --atmosphere physical|legacy
     float sunElevationOverride = -999.0f;
+    float sunSweepStart = -999.0f, sunSweepEnd = -999.0f; // capture-only deterministic lighting test
+    bool sunTransformSweep = false;
+    bool animateSun = false;
+    float sunCycleMinutes = 12.0f;
+    float renderTimeOffset = 0.0f;
     bool paintCloseup=false; // diagnostic camera only
     bool redSunTest=false; // capture-only; never saved to scene
     int toneMapping = -1;          // --tonemap legacy|agx|punchy|golden; -1 uses preference
@@ -65,6 +70,12 @@ private:
     void WriteCapture(const PendingCapture& capture);
     void FlushCaptures();
     bool m_automationRun = false;
+    bool m_forceSunAnimation = false;
+    double m_sunAnimationSeconds = 0.0;
+    std::chrono::steady_clock::time_point m_lastSunAnimationTick{};
+    double m_environmentAnimationSeconds = 0.0;
+    double m_environmentTimeOffset = 0.0;
+    std::chrono::steady_clock::time_point m_lastEnvironmentAnimationTick{};
     void BuildUi();
     void AddUiTiming(const char* name, double ms);
     void RecordFrameStats(double frameMs, double uiMs, double recordMs, double presentMs, double gpuMs);

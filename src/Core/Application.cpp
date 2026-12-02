@@ -1,5 +1,6 @@
 #include "Renderer/DX12/PhysicalLighting.hpp"
 #include "Renderer/Lighting/TileLights.hpp"
+#include "Renderer/Graph/KepkockaGraf.hpp"
 #include "Renderer/Geometry/PaintNormals.hpp"
 #include "Core/PackagedPath.hpp"
 #include "Core/Application.hpp"
@@ -108,6 +109,11 @@ Application::~Application() { Shutdown(); }
 void Application::Init(ID3D12Device* editorDevice)
 {
     m_LegacyPBR=GetEnvironmentVariableW(L"SZENGINE_LEGACY_PBR",nullptr,0)>0;
+    wchar_t captureAngle[16]{};
+    if(GetEnvironmentVariableW(L"SZENGINE_CAPTURE_ORBIT",captureAngle,16)>0)
+        m_CaptureOrbitStep=glm::radians(static_cast<float>(std::wcstod(captureAngle,nullptr)));
+    if(GetEnvironmentVariableW(L"SZENGINE_CAPTURE_PITCH",captureAngle,16)>0)
+        m_CapturePitchStep=glm::radians(static_cast<float>(std::wcstod(captureAngle,nullptr)));
     std::cout << "========================================\n";
     std::cout << "  SzEngine Next - DirectX 12\n";
     std::cout << "========================================\n";
@@ -1144,6 +1150,17 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         horizontal=glm::normalize(horizontal);
         lightDir={horizontal.x*glm::cos(angle),-glm::sin(angle),horizontal.y*glm::cos(angle)};
     }
+    // The directional light is below the horizon when -lightDir.y is negative.
+    // Keep the solar radiance and every consumer (surfaces, reflections, DDGI)
+    // on the same daylight curve. Otherwise a night sky can be paired with a
+    // full-strength Sun and briefly illuminate surfaces from below.
+    const float sunElevationSine=-lightDir.y;
+    const float solarDaylight=(m_PhysicalAtmosphere || m_SunsetReferenceLighting) && !m_MaterialPreviewLighting
+        ? glm::smoothstep(-0.035f,0.012f,sunElevationSine) : 1.0f;
+    // The atmosphere keeps its own dim night radiance; extinguishing its
+    // source constant would turn the entire sky black instead of only the Sun.
+    const glm::vec4 skyLightColor=lightColor;
+    lightColor.w*=solarDaylight;
     // Atmosphere attenuates the authored solar spectrum. Do not silently
     // replace the directional light's color or temperature with white.
     // The sunset reference is built on the atmosphere LUT path, so it does not
@@ -1188,11 +1205,15 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     // Validation-only: SZENGINE_CAPTURE_ORBIT=<deg/frame> yaws the camera in
     // place so capture runs exercise real motion vectors (ghosting test).
     auto cameraViewMatrix = m_Camera.GetViewMatrix();
-    if (m_CaptureOrbitStep != 0.0f && viewId == 0) {
+    glm::mat4 captureRotation(1.0f);
+    if ((m_CaptureOrbitStep != 0.0f || m_CapturePitchStep != 0.0f) && viewId == 0) {
         m_CaptureOrbitYaw += m_CaptureOrbitStep;
+        m_CapturePitch += m_CapturePitchStep;
         const auto yaw = glm::rotate(glm::mat4(1.0f), m_CaptureOrbitYaw, glm::vec3(0.0f, 1.0f, 0.0f));
-        cameraViewMatrix = cameraViewMatrix * yaw;
-        cameraForward = glm::vec3(yaw * glm::vec4(cameraForward, 0.0f));
+        const auto pitch = glm::rotate(glm::mat4(1.0f), m_CapturePitch, glm::vec3(1.0f, 0.0f, 0.0f));
+        captureRotation=yaw*pitch;
+        cameraViewMatrix = m_ExternalView ? captureRotation*cameraViewMatrix : cameraViewMatrix*captureRotation;
+        cameraForward = glm::vec3(captureRotation * glm::vec4(cameraForward, 0.0f));
     }
     const float cascadeFar[] = {14.0f, 42.0f, 125.0f};
     std::array<glm::mat4, DX12Shadows::CascadeCount> lightVP;
@@ -1310,10 +1331,13 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         return m_gpuPassBegin?m_gpuPassBegin("View "+std::to_string(viewId)+" / "+name):0u;
     };
     const auto endGpu=[&](UINT token){if(token&&m_gpuPassEnd)m_gpuPassEnd(token);};
-    const auto traceTiming=beginGpu("DXR acceleration");
+    using Graf = MyEngine::Grafika::KepkockaGraf;
+    Graf shadowGraph;
     UINT64 traceAddress = 0;
     std::vector<TraceInstance> instances;
-    if (m_Pipeline.SupportsTrace && m_EnableTracing) {
+    const auto tracePass = shadowGraph.MenetetHozzaad("DXR gyorsito", {}, [&] {
+        const auto traceTiming=beginGpu("DXR gyorsito");
+        if (m_Pipeline.SupportsTrace && m_EnableTracing) {
         const auto traceMaterial=[&](TraceInstance& item,const MaterialAsset& material){
             item.emission=material.Emission*(material.EmissiveIntensity*.0001f);item.metallic=material.Metallic;
             item.uvTransform=material.UVTransform;item.alphaCutoff=material.AlphaCutoff;item.twoSided=material.TwoSided;
@@ -1341,11 +1365,13 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         }
         m_renderCounters.rayInstances=instances.size();
         traceAddress = m_TraceScene.Build(m_DX12->GetDevice(),cmd,m_DX12->GetFrameIndex(),instances,viewId);
-    }
-    endGpu(traceTiming);
-    const auto shadowTiming=beginGpu("CSM shadows");
-    m_Shadows.BeginShadowPass(cmd);
-    const auto bindShadowMaterial = [&](const MaterialAsset* material,bool instanced=false) {
+        }
+        endGpu(traceTiming);
+    });
+    const auto shadowPass = shadowGraph.MenetetHozzaad("CSM arnyekok", {}, [&] {
+        const auto shadowTiming=beginGpu("CSM shadows");
+        m_Shadows.BeginShadowPass(cmd);
+        const auto bindShadowMaterial = [&](const MaterialAsset* material,bool instanced=false) {
         glm::vec4 maskParameters(0.0f);
         bool twoSided = material && material->TwoSided;
         if (material && m_HornbeamSurfaceOffset && m_HornbeamResolution && material->UseAlbedo &&
@@ -1363,9 +1389,9 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
                 maskParameters = {float(maps->offset >> 12),float(maps->offset & 4095),float(maps->size),material->AlphaCutoff};
             }
         }
-        m_Shadows.BindMaterial(cmd, shadowMaps, maskParameters, twoSided, material && material->VertexCoverage,instanced);
-    };
-    if (m_ShadowsEnabled) {
+            m_Shadows.BindMaterial(cmd, shadowMaps, maskParameters, twoSided, material && material->VertexCoverage,instanced);
+        };
+        if (m_ShadowsEnabled) {
     for (UINT cascade = 0; cascade < DX12Shadows::CascadeCount; ++cascade) {
         m_Shadows.BindCascade(cmd, cascade);
         const auto lightClip = glm::transpose(lightVP[cascade]);
@@ -1423,15 +1449,22 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         });
         flushShadows();
     }
-    } else {
+        } else {
         // Even with shadow casting disabled, initialize every cascade to the
         // far depth value. The scene shader may still sample the map for
         // ambient/contact terms and must never read an uninitialized resource.
         for (UINT cascade = 0; cascade < DX12Shadows::CascadeCount; ++cascade)
             m_Shadows.BindCascade(cmd, cascade);
-    }
-    m_Shadows.EndShadowPass(cmd);
-    endGpu(shadowTiming);
+        }
+        m_Shadows.EndShadowPass(cmd);
+        endGpu(shadowTiming);
+    });
+    shadowGraph.Utan(shadowPass, tracePass);
+    UINT shadowGraphTiming = 0;
+    shadowGraph.Futtat([&](const std::string& name, bool begin) {
+        if (begin) shadowGraphTiming = beginGpu(name.c_str());
+        else endGpu(shadowGraphTiming);
+    });
 
     const D3D12_VIEWPORT viewport{
         static_cast<float>(m_SceneRect.left), static_cast<float>(m_SceneRect.top),
@@ -1447,7 +1480,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const bool jitterEnabled=m_TAAEnabled&&sceneSamples==1&&!m_ComparisonFreeze;
     glm::vec2 jitterPixels{0.0f};
     if(jitterEnabled){jitterPixels=TemporalJitter(history.jitterIndex)*.65f;++history.jitterIndex;}
-    const auto stableCameraClip = m_ExternalView ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix() * cameraViewMatrix;
+    const auto stableCameraClip = m_ExternalView && m_CaptureOrbitStep==0.0f && m_CapturePitchStep==0.0f
+        ? m_ExternalViewProjection : m_Camera.GetProjectionMatrix()*cameraViewMatrix;
     auto cameraClip=stableCameraClip;
     if (jitterEnabled)
         cameraClip = JitterProjection(cameraClip,
@@ -1476,25 +1510,47 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     const float observerAltitude=glm::clamp(atmosphereAltitude+cameraPosition.y*0.001f,0.002f,99.9f);
     auto& atmosphereFrame=m_atmosphereFrames[viewId];
     if(physicalSky && !atmosphereFrame.initialized) std::cout << "[Atmosphere] Physical sky active\n";
-    const auto atmosphereTiming=beginGpu("Atmosphere LUT");
-    const auto atmosphere=m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,
-        // DDGI also reads the atmosphere LUT in legacy sky mode. Keep its
-        // sun direction aligned with direct lighting instead of a fixed zenith.
-        !m_MaterialPreviewLighting ? glm::vec4(-lightDir,observerAltitude) : glm::vec4(0,1,0,0.002f),
-        physicalSky ? m_AtmosphereMedium : glm::vec4(1,1,1,0.18f),
-        physicalSky?glm::clamp(m_CloudCoverage,0.0f,1.0f)+(sunsetReference?2.0f:0.0f):0.0f);
-    endGpu(atmosphereTiming);
-    const auto skyTiming=beginGpu("Sky");
+    glm::vec3 atmosphereSun = !m_MaterialPreviewLighting ? -lightDir : glm::vec3(0,1,0);
+    const float atmosphereLutAltitude=m_MaterialPreviewLighting ? 0.002f : observerAltitude;
+    if (sunsetReference) {
+        // The visible disc and direct light track every editor frame. Rebuild
+        // the higher cost sky/IBL/GI LUTs at the same quarter-second cadence as
+        // their drifting clouds, with a small angular step for the changing sun.
+        const float azimuth=std::atan2(atmosphereSun.z,atmosphereSun.x);
+        const float elevation=std::asin(glm::clamp(atmosphereSun.y,-1.0f,1.0f));
+        const float step=glm::radians(0.15f);
+        const float snapped=std::round(elevation/step)*step;
+        atmosphereSun={std::cos(snapped)*std::cos(azimuth),std::sin(snapped),std::cos(snapped)*std::sin(azimuth)};
+    }
     auto skyOptions = renderOptions;
     skyOptions.w = m_GraphicsDemo ? 1.0f : 0.0f;
-
-    // Keep the analytic solar disc and sky on the fixed pixel grid. The
-    // geometry still receives temporal jitter at 1x; the sky has no valid
-    // motion vectors and must not oscillate with the Halton sequence.
-    m_Pipeline.DrawSky(cmd, glm::inverse(glm::transpose(stableCameraClip)), glm::vec4(-lightDir, sunSinHalfAngle),
-        lightColor, {observerAltitude, skyStyle, environment, m_PalmShowcaseMode ? 1.0f : 0.0f},
-        skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,atmosphereMode,0}, atmosphere);
-    endGpu(skyTiming);
+    Graf atmosferaGraf;
+    D3D12_GPU_VIRTUAL_ADDRESS atmosphere = 0;
+    const auto atmospherePass = atmosferaGraf.MenetetHozzaad("Legkor LUT", {}, [&] {
+        // DDGI also reads the atmosphere LUT in legacy sky mode. Keep its
+        // sun direction aligned with direct lighting instead of a fixed zenith.
+        atmosphere = m_Pipeline.GenerateAtmosphere(cmd,m_DX12->GetDevice(),atmosphereFrame,
+            glm::vec4(atmosphereSun,atmosphereLutAltitude),
+            physicalSky ? m_AtmosphereMedium : glm::vec4(1,1,1,0.18f),
+            physicalSky?glm::clamp(m_CloudCoverage,0.0f,1.0f)+(sunsetReference?2.0f:0.0f):0.0f,
+            // Keep the expensive environment convolution at a fixed cloud phase.
+            // Replacing its entire buffer every quarter second causes lighting pops.
+            0.0f);
+    });
+    const auto skyPass = atmosferaGraf.MenetetHozzaad("Egbolt", {}, [&] {
+        // Keep the analytic solar disc and sky on the fixed pixel grid. The
+        // geometry still receives temporal jitter at 1x; the sky has no valid
+        // motion vectors and must not oscillate with the Halton sequence.
+        m_Pipeline.DrawSky(cmd, glm::inverse(glm::transpose(stableCameraClip)), glm::vec4(-lightDir, sunSinHalfAngle),
+            skyLightColor, {observerAltitude, skyStyle, environment, m_PalmShowcaseMode ? 1.0f : 0.0f},
+            skyOptions, m_MaterialTexels->GetGPUVirtualAddress(), {m_IBLIntensity,m_IBLRotation,atmosphereMode,0}, atmosphere);
+    });
+    atmosferaGraf.Utan(skyPass, atmospherePass);
+    UINT atmosferaTiming = 0;
+    atmosferaGraf.Futtat([&](const std::string& name, bool begin) {
+        if (begin) atmosferaTiming = beginGpu(name.c_str());
+        else endGpu(atmosferaTiming);
+    });
     const auto geometryTiming=beginGpu("Surface lighting");
     m_DX12->BindSceneRenderTargets(true);
     m_Pipeline.Bind(cmd);
@@ -1560,7 +1616,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     cmd->SetGraphicsRootShaderResourceView(DX12Pipeline::kSceneLightsRootSlot,upload.buffer->GetGPUVirtualAddress());
     m_renderCounters.activeLights=lights.size();m_renderCounters.lightReferences=grid.indices.size();
     m_renderCounters.lightGridFullScan=grid.fullScan?1:0;
-    const auto ddgiTiming=beginGpu("RTXGI DDGI");
+    const auto ddgiTiming=beginGpu("GI irradiance probes");
     // Debug is opt-in per draw, never inferred from an SDK root constant or a descriptor.
     const bool ddgiActive=m_DDGI.Update(m_DX12->GetDevice(),cmd,m_DX12->GetFrameIndex(),viewId,
         traceAddress,instances,cameraPosition,glm::vec4(-lightDir,0),lightColor,m_IBLIntensity,atmosphere,
@@ -1824,6 +1880,38 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     endGpu(auxiliaryTiming);
     const auto postTiming=beginGpu("Resolve and display");
     m_DX12->ResolveSceneColor();
+    // Screen-space global illumination gather (Lumen-style): blends the
+    // short-range ray traced irradiance around the viewpoint with the
+    // long-range probe volume, temporally denoises it using the motion
+    // vectors and composites the result into the scene colour.
+    if(ddgiActive&&m_DDGI.settings.debug==0&&m_DDGI.ScreenReady()&&m_Pipeline.SupportsTrace&&traceAddress){
+        const auto giTiming=beginGpu("GI screen gather");
+        DX12DDGI::ScreenInputs screen{};
+        screen.color=m_DX12->GetSceneColorOutput();
+        screen.geometry=m_DX12->GetSceneGeometry();
+        screen.motion=m_DX12->GetSceneMotion();
+        screen.albedo=m_DX12->GetSceneAlbedo();
+        screen.tlas=traceAddress;
+        screen.materials=m_DDGI.MaterialsAddress(viewId);
+        screen.lights=upload.buffer->GetGPUVirtualAddress();
+        screen.atmosphere=atmosphere;
+        screen.sun={-lightDir,float(m_DX12->GetFrameIndex())};
+        screen.sunColor=lightColor;
+        screen.traceMax=2.5f;
+        screen.reset=(!historyValid||lightingCut)?1.0f:0.0f;
+        screen.intensity=m_DDGI.settings.intensity;
+        screen.msaaSamples=m_DX12->GetSceneSampleCount();
+        screen.width=static_cast<UINT>(width);
+        screen.height=static_cast<UINT>(height);
+        screen.left=m_SceneRect.left;
+        screen.top=m_SceneRect.top;
+        screen.clipToWorld=glm::inverse(viewProj);
+        if(m_DDGI.CompositeGI(m_DX12->GetDevice(),cmd,m_DX12->GetFrameIndex(),viewId,screen))
+            m_DX12->CopyIntoSceneOutput(m_DDGI.Output(viewId));
+        cmd->RSSetViewports(1,&viewport);
+        cmd->RSSetScissorRects(1,&m_SceneRect);
+        endGpu(giTiming);
+    }
     // Temporal accumulation runs on the resolved colour plus the motion vectors
     // written by the surface pass. Its result replaces the scene colour so the
     // tone mapper keeps a single, aliasing-free input.
@@ -1856,7 +1944,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
             static_cast<float>(m_GraphicsProfile) + m_WhiteBalanceKelvin/100000.0f, 0.40f,
             (m_PalmShowcaseMode ? 3.0f : (m_GraphicsDemo ? 2.0f : 1.0f)) + 4.0f*float(m_ToneMapping)},
         glm::vec4(cameraPosition, m_Camera.IsOrthographic() ? 0.0f : 1.0f),
-        glm::vec4(-lightDir,sunSinHalfAngle),lightColor,uploadConstants(postEnvironment),
+        glm::vec4(-lightDir,sunSinHalfAngle),skyLightColor,uploadConstants(postEnvironment),
         m_MaterialTexels->GetGPUVirtualAddress(),atmosphere,
         {m_SunsetReferenceLighting ? 0.12f : m_Bloom ? (m_GraphicsDemo ? 0.22f : 0.10f) : 0.0f,m_GBufferDebug>=2 ? -float(m_GBufferDebug) : (m_MotionDebug ? -1.0f : (m_MotionBlur && !m_SunsetReferenceLighting ? 0.5f : 0.0f)),
             m_EditorGrid.w > 0.5f ? m_EditorGrid.z : 0.0f});
@@ -2142,10 +2230,11 @@ void Application::RenderEditorView(ID3D12GraphicsCommandList* command, UINT fram
         const float dt = std::chrono::duration<float>(now - m_LastEditorTick).count();
         const float clampedDt = glm::clamp(dt, 0.0001f, 0.05f);
         m_TotalTime += clampedDt;
-        m_RenderTime += clampedDt;
+        if (!m_HasEditorRenderTime) m_RenderTime += clampedDt;
         m_FrameRate = 1.0f / clampedDt;
     }
     m_LastEditorTick = now;
+    if (m_HasEditorRenderTime) m_RenderTime = m_EditorRenderTime;
     if(m_ComparisonFreeze){m_TotalTime=0.0f;m_RenderTime=0.0f;}
     m_Camera.SetAspectRatio(static_cast<float>(width)/height);
     m_Camera.SetView(position,forward,fov);
@@ -2452,13 +2541,11 @@ void Application::DrawUI(float deltaTime)
                 ImGui::EndMenu();
             }
             if (m_Pipeline.SupportsTrace) ImGui::Checkbox("Hardware ray tracing", &m_EnableTracing);
-            if(ImGui::TreeNode("NVIDIA RTXGI DDGI")){
+            if(ImGui::TreeNode("SzEngine Ray Traced GI")){
                 ImGui::Checkbox("Enable diffuse GI",&m_DDGI.settings.enabled);
                 ImGui::SliderFloat("Probe spacing (m)",&m_DDGI.settings.spacing,.25f,10.0f);
                 ImGui::SliderFloat("GI intensity",&m_DDGI.settings.intensity,0.0f,2.0f);
                 ImGui::SliderFloat("Probe hysteresis",&m_DDGI.settings.hysteresis,.0f,.99f);
-                if(ImGui::Checkbox("Probe relocation",&m_DDGI.settings.relocation))m_DDGI.Reset();
-                if(ImGui::Checkbox("Probe classification",&m_DDGI.settings.classification))m_DDGI.Reset();
                 if(ImGui::Button("Reset GI history"))m_DDGI.Reset();
                 ImGui::TextWrapped("%s",m_DDGI.Status().c_str());ImGui::TreePop();
             }
@@ -3378,9 +3465,6 @@ void Application::Run(const std::filesystem::path& capturePath)
             }
         }
         glfwSetWindowSize(m_Window->GetNativeHandle(), captureWidth, captureHeight);
-        wchar_t orbitBuffer[16]{};
-        if (GetEnvironmentVariableW(L"SZENGINE_CAPTURE_ORBIT", orbitBuffer, 16) > 0)
-            m_CaptureOrbitStep = glm::radians(static_cast<float>(std::wcstod(orbitBuffer, nullptr)));
     }
     auto last=clock::now();
     auto benchmarkStart = last;

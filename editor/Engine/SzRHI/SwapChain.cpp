@@ -46,6 +46,9 @@ void SwapChain::Transition(ID3D12GraphicsCommandList* cmd, D3D12_RESOURCE_STATES
     b.Transition = {m_buffers[i].Get(), D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES, m_states[i], newState};
     cmd->ResourceBarrier(1, &b); m_states[i] = newState;
 }
+void SwapChain::Transition(ID3D12GraphicsCommandList* cmd, ResourceState newState) {
+    Transition(cmd, ToD3D12State(newState));
+}
 
 void SwapChain::Present(bool vsync) {
     UINT flags = (!vsync && m_tearing) ? DXGI_PRESENT_ALLOW_TEARING : 0;

@@ -3,6 +3,21 @@
 #include <cstring>
 
 namespace sz::rhi {
+D3D12_RESOURCE_STATES ToD3D12State(ResourceState state) {
+    switch (state) {
+    case ResourceState::Kozos: return D3D12_RESOURCE_STATE_COMMON;
+    case ResourceState::RenderCel: return D3D12_RESOURCE_STATE_RENDER_TARGET;
+    case ResourceState::MelysegIras: return D3D12_RESOURCE_STATE_DEPTH_WRITE;
+    case ResourceState::PixelShaderOlvasas: return D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+    case ResourceState::ComputeShaderOlvasas: return D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+    case ResourceState::NemRaszterIras: return D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+    case ResourceState::MasolasiForras: return D3D12_RESOURCE_STATE_COPY_SOURCE;
+    case ResourceState::MasolasiCel: return D3D12_RESOURCE_STATE_COPY_DEST;
+    case ResourceState::Megjelenites: return D3D12_RESOURCE_STATE_PRESENT;
+    }
+    throw std::invalid_argument("Unsupported RHI resource state");
+}
+
 void ThrowHr(HRESULT hr, const char* expr, const char* file, int line) {
     std::string msg = std::format("{} failed: HRESULT 0x{:08X} at {}:{}", expr, (unsigned)hr, file, line);
     SZ_ERROR("RHI", "{}", msg);
@@ -337,6 +352,9 @@ void Texture::Transition(ID3D12GraphicsCommandList* cmd, D3D12_RESOURCE_STATES s
     D3D12_RESOURCE_BARRIER b = rhi::Transition(m_res.Get(), m_state, s);
     cmd->ResourceBarrier(1, &b);
     m_state = s;
+}
+void Texture::Transition(ID3D12GraphicsCommandList* cmd, ResourceState s) {
+    Transition(cmd, ToD3D12State(s));
 }
 
 Buffer::~Buffer() {

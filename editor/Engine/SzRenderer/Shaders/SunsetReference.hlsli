@@ -11,7 +11,7 @@ static const float kSzRefExposure = 0.637280f;      // exp2(-0.65), the referenc
 static const float kSzRefSunIntensity = 9.0f;       // scene directional light; LUTs store radiance / this
 static const float kSzRefFocal = 1756.0f;           // reference focal length in pixels
 static const float kSzRefHorizonRow = 531.0f;
-static const float kSzRefSunToCamera = 0.27402f;    // camera centre is 15.7 deg right of the sun
+static const float kSzRefCloudSpeed = 2.0f;         // reference pixels per second, world-anchored drift
 
 float3 SzRefLin(float3 c)
 {
@@ -96,9 +96,11 @@ static const float3 SzRefLit[6]  = { float3(214,186,163), float3(196,180,166), f
 
 // Direction -> reference pixel coordinates. Continuous for any direction;
 // the authored layout only exists in the front hemisphere.
-float2 SzRefPixel(float3 ray, float3 sun)
+float2 SzRefPixel(float3 ray)
 {
-    float azimuth = atan2(ray.z, ray.x) - atan2(sun.z, sun.x) - kSzRefSunToCamera;
+    // Keep the cloud map fixed in world space. Rotating the directional light
+    // must move the solar disc through it, not drag the clouds with the sun.
+    float azimuth = atan2(ray.z, ray.x);
     azimuth = atan2(sin(azimuth), cos(azimuth));
     float a = abs(azimuth);
     const float knee = 0.785398f;
@@ -108,10 +110,12 @@ float2 SzRefPixel(float3 ray, float3 sun)
     return float2(836.0f + kSzRefFocal * sign(azimuth) * tangent, kSzRefHorizonRow - kSzRefFocal * rise);
 }
 
-float3 SzRefClearSky(float3 ray, float2 pixel, float3 sun)
+float3 SzRefClearSky(float3 ray, float2 pixel, float3 sun, float2 sunPixel)
 {
     float h = saturate((kSzRefHorizonRow - pixel.y) / kSzRefHorizonRow); // 0 horizon .. 1 frame top
-    float right = smoothstep(380.0f, 1500.0f, pixel.x);
+    // The projected reference coordinates wrap at the back of the sky sphere.
+    // A directional gradient is continuous there and cannot form a vertical seam.
+    float right = smoothstep(-0.65f, 0.65f, ray.z);
     float3 left0 = float3(170,151,139), left1 = float3(150,150,155), left2 = float3(146,155,167), left3 = float3(132,142,157);
     float3 right0 = float3(114,122,130), right1 = float3(117,134,151), right2 = float3(87,108,129), right3 = float3(62,81,102);
     float3 l = h < 0.16f ? lerp(left0, left1, h / 0.16f) : h < 0.55f ? lerp(left1, left2, (h - 0.16f) / 0.39f)
@@ -122,41 +126,49 @@ float3 SzRefClearSky(float3 ray, float2 pixel, float3 sun)
     // above the reference frame: deepen towards the zenith
     sky = lerp(sky, float3(76,98,128), smoothstep(0.30f, 0.95f, ray.y));
     // broad forward-scattering haze around the low sun
-    float d = length(pixel - float2(342.0f, 288.0f));
+    float d = length(ray - sun) * kSzRefFocal;
     float front = saturate(dot(ray, sun) * 4.0f - 3.0f);
     sky = lerp(sky, float3(206,193,182), front * exp(-pow(d / 215.0f, 2.0f)) * 0.82f);
     return sky;
 }
 
 // Sky radiance in linear scene units. blur: 0 = visible sky, 1 = very rough.
-float3 SzRefSky(float3 direction, float3 sun, float blur)
+float3 SzRefSky(float3 direction, float3 sun, float blur, float timeSeconds, out float sunTransmission)
 {
     float3 ray = normalize(float3(direction.x, max(direction.y, 0.0015f), direction.z));
-    float2 pixel = SzRefPixel(ray, sun);
+    float2 pixel = SzRefPixel(ray);
+    float2 sunPixel = SzRefPixel(sun);
     float detail = saturate(1.0f - blur * 1.6f);
-    float3 sky = SzRefClearSky(ray, pixel, sun);
-    float sunDistance = length(pixel - float2(342.0f, 288.0f));
+    float3 sky = SzRefClearSky(ray, pixel, sun, sunPixel);
+    // Angular distance keeps the solar disc circular even near the zenith.
+    float sunDistance = length(ray - sun) * kSzRefFocal;
     float frontSun = saturate(dot(ray, sun) * 6.0f - 5.0f);
 
     // Solar disc behind the clouds.
-    float disc = frontSun * (1.0f - smoothstep(19.0f, 30.0f + blur * 80.0f, sunDistance));
+    float daylight = smoothstep(-0.08f, 0.02f, sun.y);
+    // The scene Sun has a 0.536 degree angular diameter. In reference pixels
+    // its radius is about 8.2, independent of elevation and screen position.
+    float disc = daylight * frontSun * (1.0f - smoothstep(7.5f, 9.5f + blur * 35.0f, sunDistance));
     sky = lerp(sky, float3(255,253,246), disc);
 
     // Domain warp breaks the elliptical placement primitives into cloud shapes.
-    float3 noisePoint = ray * float3(24.0f, 39.0f, 24.0f);
-    float2 warp = float2(SzRefNoise(ray * float3(17,25,17) + 4.1f), SzRefNoise(ray * float3(17,25,17) + 19.7f)) - 0.5f;
-    warp += (float2(SzRefNoise(ray * float3(49,70,49) + 31.0f), SzRefNoise(ray * float3(49,70,49) + 47.0f)) - 0.5f) * 0.45f;
-    float2 warped = pixel + warp * float2(46.0f, 27.0f) * detail;
+    float drift = max(timeSeconds, 0.0f) * kSzRefCloudSpeed;
+    float3 movingRay = ray + float3(-drift / kSzRefFocal, 0.0f, 0.0f);
+    float3 noisePoint = movingRay * float3(24.0f, 39.0f, 24.0f);
+    float2 warp = float2(SzRefNoise(movingRay * float3(17,25,17) + 4.1f), SzRefNoise(movingRay * float3(17,25,17) + 19.7f)) - 0.5f;
+    warp += (float2(SzRefNoise(movingRay * float3(49,70,49) + 31.0f), SzRefNoise(movingRay * float3(49,70,49) + 47.0f)) - 0.5f) * 0.45f;
+    float2 warped = pixel - float2(drift, drift * 0.07f) + warp * float2(46.0f, 27.0f) * detail;
     float billow = SzRefBillow(noisePoint, detail);
     // Offset sample towards the sun: the difference lights sun-facing edges.
-    float3 towardSun = normalize(ray + (sun - ray * dot(ray, sun)) * (0.010f / max(length(sun - ray), 0.08f)));
+    float3 towardSun = normalize(movingRay + (sun - ray * dot(ray, sun)) * (0.010f / max(length(sun - ray), 0.08f)));
     float billowSun = SzRefBillow(towardSun * float3(24.0f, 39.0f, 24.0f), detail);
-    float2 sunStep = normalize(float2(342.0f, 280.0f) - pixel + float2(0.001f, -0.001f)) * 17.0f;
-    float crisp = SzRefBillow(ray * float3(88.0f, 128.0f, 88.0f) + 51.0f, detail);
-    float texture0 = SzRefNoise(ray * float3(70,120,70) + 5.0f) - 0.5f;
-    float texture1 = SzRefNoise(ray * float3(180,290,180) + 8.0f) - 0.5f;
+    float2 sunStep = normalize(sunPixel + float2(0.0f, -8.0f) - pixel + float2(0.001f, -0.001f)) * 17.0f;
+    float crisp = SzRefBillow(movingRay * float3(88.0f, 128.0f, 88.0f) + 51.0f, detail);
+    float texture0 = SzRefNoise(movingRay * float3(70,120,70) + 5.0f) - 0.5f;
+    float texture1 = SzRefNoise(movingRay * float3(180,290,180) + 8.0f) - 0.5f;
 
     float frontWeight = 1.0f - smoothstep(1750.0f, 2150.0f, abs(pixel.x - 836.0f) + max(-pixel.y - 60.0f, 0.0f) * 3.0f);
+    float cloudTransmission = 1.0f;
     if (frontWeight > 0.0f) {
         [loop] for (int g = 0; g < SZ_REF_GROUPS; ++g) {
             uint kind = SzRefKind[g];
@@ -201,50 +213,75 @@ float3 SzRefSky(float3 direction, float3 sun, float blur)
                 c = lerp(c, float3(216,204,191), lobe * smoothstep(0.0f, 0.35f, density) * 0.82f);
             }
             // silver lining: thin edges close to the sun glow warm white
-            float d = length(pixel - float2(342.0f, 288.0f));
+            float d = sunDistance;
             float rim = (1.0f - smoothstep(0.04f, kind == 5u ? 0.62f : 0.60f, density)) * exp(-pow(d / (kind == 5u ? 185.0f : 150.0f), 2.0f));
             c = lerp(c, float3(255,234,200), saturate(rim * 1.45f));
             // warm light leaking through the lower decks left of the car
-            float leak = (kind == 0u || kind == 1u) ? lit * (1.0f - smoothstep(380.0f, 760.0f, pixel.x)) : 0.0f;
+            float leak = (kind == 0u || kind == 1u) ? lit * (1.0f - smoothstep(380.0f, 760.0f, pixel.x - sunPixel.x + 342.0f)) : 0.0f;
             c = lerp(c, float3(236,206,174), saturate(leak * 0.9f));
-            sky = lerp(sky, c, alpha * frontWeight);
+            float coverage = alpha * frontWeight;
+            sky = lerp(sky, c, coverage);
+            cloudTransmission *= 1.0f - coverage;
         }
     }
     // Seamless generic cumulus field for directions outside the reference frame
     // (seen in reflections and when the camera is rotated).
     float outside = 1.0f - frontWeight;
     if (outside > 0.001f) {
-        float3 p = ray * float3(5.2f, 13.0f, 5.2f);
+        float3 p = movingRay * float3(5.2f, 13.0f, 5.2f);
         float field = SzRefNoise(p) * 0.62f + SzRefNoise(p * 2.31f + 7.0f) * 0.38f + billow * 0.42f;
         float alpha = smoothstep(0.50f, 0.72f + blur * 0.2f, field) * smoothstep(0.012f, 0.07f, ray.y)
             * (1.0f - smoothstep(0.55f, 0.95f, ray.y));
         float3 c = lerp(float3(119,122,131), float3(205,193,180), saturate((billow - billowSun) * 1.8f + 0.35f));
-        sky = lerp(sky, c, alpha * outside);
+        float coverage = alpha * outside;
+        sky = lerp(sky, c, coverage);
+        cloudTransmission *= 1.0f - coverage;
     }
+    sunTransmission = saturate(cloudTransmission);
     // grey-warm haze sitting on the horizon
     float haze = exp(-max(kSzRefHorizonRow - pixel.y, 0.0f) / 22.0f);
-    float3 hazeColor = lerp(float3(170,150,138), float3(118,127,136), smoothstep(150.0f, 1300.0f, pixel.x));
+    float3 hazeColor = lerp(float3(170,150,138), float3(118,127,136), smoothstep(-0.65f, 0.65f, ray.z));
     sky = lerp(sky, hazeColor, haze * 0.72f);
 
     // veiling glare in front of the cloud edges
-    float glow = frontSun * (exp(-pow(sunDistance / 34.0f, 2.0f)) * 0.78f + exp(-sunDistance / 92.0f) * 0.30f);
+    float glow = daylight * frontSun * cloudTransmission * (exp(-pow(sunDistance / 34.0f, 2.0f)) * 0.78f + exp(-sunDistance / 92.0f) * 0.30f);
     sky = lerp(sky, float3(255,241,218), saturate(glow));
     // faint rays below the disc
-    float2 away = pixel - float2(342.0f, 288.0f);
+    float3 sunTangent = normalize(cross(abs(sun.y) < 0.98f ? float3(0,1,0) : float3(1,0,0), sun));
+    float2 away = float2(dot(ray,sunTangent),dot(ray,cross(sun,sunTangent))) * kSzRefFocal;
     float angle = atan2(away.y, away.x);
     float rays = pow(saturate(SzRefNoise(float3(angle * 13.0f, 2.0f, 5.0f))), 3.0f)
-        * exp(-sunDistance / 120.0f) * smoothstep(10.0f, 70.0f, away.y) * frontSun * detail;
+        * exp(-sunDistance / 120.0f) * smoothstep(10.0f, 70.0f, away.y) * frontSun * detail * cloudTransmission;
     sky = lerp(sky, float3(238,218,195), rays * 0.35f);
 
+    // Let solar elevation drive all four times of day. The authored reference
+    // colours describe low sun; high noon is cooler and night retains dim sky.
+    float noon = smoothstep(0.12f, 0.55f, sun.y);
+    sky = lerp(sky, sky * float3(0.85f, 1.03f, 1.22f) + float3(13.0f, 16.0f, 18.0f), noon);
+    float twilight = smoothstep(-0.15f, 0.015f, sun.y) * (1.0f - smoothstep(0.07f, 0.32f, sun.y));
+    float horizonWarmth = (1.0f - smoothstep(0.05f, 0.68f, ray.y))
+        * smoothstep(-0.55f, 0.75f, dot(ray, sun));
+    sky = lerp(sky, sky * float3(1.16f, 0.84f, 0.66f) + float3(18.0f, 5.0f, 0.0f),
+        twilight * horizonWarmth * 0.78f);
+    float night = 1.0f - smoothstep(-0.16f, 0.02f, sun.y);
+    sky = lerp(sky, float3(12.0f, 19.0f, 36.0f) + sky * 0.055f, night);
     float3 radiance = SzRefFromDisplay(sky);
     // The sun-facing sky behind the viewer is front-lit and brighter. It is the
     // fill light of the camera-side paint panels and never enters the frame.
-    float antiSun = smoothstep(-0.15f, 0.85f, -dot(normalize(ray.xz + 0.00001f), normalize(sun.xz)));
-    radiance *= 1.0f + 1.8f * antiSun * (1.0f - frontWeight);
+    // A horizontal azimuth is undefined when looking straight up. The old
+    // normalized ray.xz made an enormous triangular brightness seam at zenith.
+    float antiSun = smoothstep(-0.2f, 0.8f, -dot(ray, sun));
+    float horizonFill = 1.0f - smoothstep(0.25f, 0.78f, ray.y);
+    radiance *= 1.0f + 0.55f * antiSun * horizonFill * (1.0f - frontWeight);
     // HDR core so bloom and glossy reflections pick the sun up.
     float cover = saturate((dot(sky, 0.33333f) - 205.0f) / 45.0f);
-    radiance += float3(1.0f, 0.90f, 0.74f) * (14.0f * cover * frontSun * exp(-pow(sunDistance / (19.0f + blur * 60.0f), 2.0f)));
+    radiance += float3(1.0f, 0.90f, 0.74f) * (14.0f * cover * frontSun * daylight * cloudTransmission * exp(-pow(sunDistance / (19.0f + blur * 60.0f), 2.0f)));
     return radiance;
+}
+float3 SzRefSky(float3 direction, float3 sun, float blur, float timeSeconds)
+{
+    float transmission;
+    return SzRefSky(direction, sun, blur, timeSeconds, transmission);
 }
 
 // ---------------------------------------------------------------- wet asphalt
@@ -258,7 +295,8 @@ float SzRefValue2(float2 p, float footprint)
 // world: ground position in metres. view: surface -> camera. footprint: metres per pixel.
 // sunVisibility: shadow map result. skyVisibility: 1 open sky, lower under the car.
 float3 SzRefGround(float3 world, float3 view, float3 sun, float footprint, float distanceToCamera,
-                   float sunVisibility, float skyVisibility, out float wetOut, out float3 normalOut)
+                   float sunVisibility, float skyVisibility, float timeSeconds, float3 asphaltAlbedo,
+                   float3 asphaltNormal, out float wetOut, out float3 normalOut)
 {
     float2 g = world.xz;
     // The pixel footprint is strongly anisotropic at grazing angles; the
@@ -273,20 +311,22 @@ float3 SzRefGround(float3 world, float3 view, float3 sun, float footprint, float
 
     float2 sunFlat = normalize(sun.xz);
     float2 fromCamera = normalize(-view.xz + 0.00001f);
-    float sunSide = smoothstep(0.90f, 0.998f, dot(fromCamera, sunFlat));
-    float wet = smoothstep(0.47f, 0.70f, broad * 0.42f + streak * 0.38f + patchy * 0.20f + sunSide * 0.10f);
-    float film = wet * smoothstep(0.38f, 0.66f, 1.0f - grainB * 0.55f - pebble * 0.45f + wet * 0.18f);
+    float sunSide = smoothstep(0.94f, 0.999f, dot(fromCamera, sunFlat));
+    float wet = smoothstep(0.43f, 0.72f, broad * 0.42f + streak * 0.22f + patchy * 0.36f);
+    float film = wet * smoothstep(0.48f, 0.72f, 1.0f - grainB * 0.55f - pebble * 0.45f + wet * 0.10f);
 
     // micro slopes from the aggregate; water fills them in
     float2 slope = float2(SzRefValue2(g * 31.0f + 41.0f, fp * 31.0f), SzRefValue2(g * 31.0f + 77.0f, fp * 31.0f)) - 0.5f;
     slope += (float2(SzRefValue2(g * 9.0f + 23.0f, fp * 9.0f), SzRefValue2(g * 9.0f + 61.0f, fp * 9.0f)) - 0.5f) * 0.55f;
-    float3 n = normalize(float3(slope.x * 0.33f * (1.0f - film * 0.88f), 1.0f, slope.y * 0.33f * (1.0f - film * 0.88f)));
+    float3 n = normalize(float3(slope.x * 0.22f * (1.0f - film * 0.75f), 1.0f, slope.y * 0.22f * (1.0f - film * 0.75f))
+        + float3(asphaltNormal.x, 0.0f, asphaltNormal.y) * 0.10f);
 
     // diffuse body
-    float3 lit = lerp(float3(68,65,63), float3(47,45,45), wet);
+    float3 lit = lerp(float3(55,54,53), float3(37,36,35), wet);
     lit = lerp(lit, lit * float3(1.12f, 1.05f, 0.98f), sunSide);
     float speckle = (grainA - 0.5f) * 0.95f + (grainB - 0.5f) * 0.70f + (pebble - 0.5f) * 0.30f + (patchy - 0.5f) * 0.22f;
-    lit *= 1.0f + speckle * 1.05f;
+    float stone = dot(asphaltAlbedo, float3(0.2126f, 0.7152f, 0.0722f));
+    lit *= clamp(0.55f + stone * 1.25f, 0.60f, 1.45f) * (1.0f + speckle * 0.48f);
     lit = max(lit, 8.0f);
     float3 shaded = lit * float3(0.86f, 0.87f, 0.89f);
     float3 color = SzRefFromDisplay(lerp(shaded, lit, sunVisibility)) * lerp(0.55f, 1.0f, skyVisibility);
@@ -316,24 +356,25 @@ float3 SzRefGround(float3 world, float3 view, float3 sun, float footprint, float
     color *= 1.0f + smoothstep(0.68f, 0.90f, chip) * 0.85f - smoothstep(0.70f, 0.92f, 1.0f - chip) * 0.45f;
 
     // sky reflection: rough dry stone, near-mirror water film
-    float roughness = lerp(0.55f, 0.12f, film);
+    float roughness = lerp(0.72f, 0.30f, film);
     float3 r = reflect(-view, n);
     r.y = abs(r.y) + roughness * roughness * 0.35f;
     float nv = saturate(dot(n, view));
     float fresnel = 0.022f + 0.978f * pow(1.0f - nv, 5.0f);
-    float strength = lerp(0.045f, 0.42f, film) * lerp(0.62f, 1.0f, sunSide);
-    float3 mirrored = SzRefSky(normalize(r), sun, saturate(roughness * 1.5f));
+    float strength = lerp(0.018f, 0.085f, film);
+    float3 mirrored = SzRefSky(normalize(r), sun, saturate(roughness * 1.5f), timeSeconds);
     color += mirrored * fresnel * strength * lerp(0.45f, 1.0f, skyVisibility) * (1.0f - crack * 0.7f);
 
     // broad warm sheen of the damp surface towards the sun (multi-scale roughness)
     float sheenAngle = pow(saturate(dot(fromCamera, normalize(sunFlat + float2(-sunFlat.y, sunFlat.x) * -0.07f))), 90.0f);
     float sheenTexture = saturate(0.35f + (grainB - 0.5f) * 1.3f + (streak - 0.42f) * 1.9f + (patchy - 0.5f) * 0.8f);
-    color += SzRefFromDisplay(float3(188,164,142)) * sheenAngle * sheenTexture * 0.80f * sunVisibility * skyVisibility
+    float solarVisibility = smoothstep(-0.02f, 0.04f, sun.y);
+    color += SzRefFromDisplay(float3(150,133,117)) * sheenAngle * sheenTexture * 0.18f * solarVisibility * sunVisibility * skyVisibility
         * smoothstep(2.0f, 7.0f, distanceToCamera) * (1.0f - crack);
 
     // sun glitter path (GGX lobe, azimuthally tight and elongated towards the viewer)
     float3 h = normalize(view + sun);
-    float alpha = lerp(0.23f, 0.085f, film) + saturate(fp * 0.5f) * 0.04f;
+    float alpha = lerp(0.34f, 0.21f, film) + saturate(fp * 0.5f) * 0.04f;
     float nh = saturate(dot(n, h));
     float a2 = alpha * alpha;
     float denom = nh * nh * (a2 - 1.0f) + 1.0f;
@@ -343,13 +384,14 @@ float3 SzRefGround(float3 world, float3 view, float3 sun, float footprint, float
     float glint = D * (0.025f + 0.975f * pow(1.0f - saturate(dot(h, view)), 5.0f))
         / max(4.0f * nv + 0.12f, 0.12f);
     color += float3(1.0f, 0.86f, 0.69f) * min(glint * sparkle * lerp(0.55f, 1.25f, wet), 6.0f)
-        * 0.85f * sunVisibility * skyVisibility;
+        * 0.22f * solarVisibility * sunVisibility * skyVisibility;
 
     // distant surface merges into a cool band at the horizon
     float farBlend = smoothstep(28.0f, 150.0f, distanceToCamera);
-    float3 farColor = SzRefFromDisplay(lerp(float3(92,92,96), float3(72,77,86), 1.0f - sunSide));
+    float3 farColor = SzRefFromDisplay(float3(50,51,53));
     float keepGlint = sunSide * (1.0f - smoothstep(60.0f, 130.0f, distanceToCamera));
     color = lerp(color, farColor, farBlend * (1.0f - keepGlint * 0.75f));
+    color *= lerp(0.10f, 1.0f, smoothstep(-0.16f, 0.02f, sun.y));
 
     wetOut = film * (1.0f - farBlend);
     normalOut = n;
@@ -357,9 +399,9 @@ float3 SzRefGround(float3 world, float3 view, float3 sun, float footprint, float
 }
 
 // Environment seen by glossy paint, glass and chrome: sky above, asphalt below.
-float3 SzRefEnvironment(float3 ray, float3 sun, float blur)
+float3 SzRefEnvironment(float3 ray, float3 sun, float blur, float timeSeconds)
 {
-    float3 sky = SzRefSky(ray, sun, blur);
+    float3 sky = SzRefSky(ray, sun, blur, timeSeconds);
     if (ray.y >= 0.0f) return sky;
     float sunSide = pow(saturate(dot(normalize(ray.xz + 0.00001f), normalize(sun.xz))), 18.0f);
     float down = saturate(-ray.y);
@@ -367,6 +409,7 @@ float3 SzRefEnvironment(float3 ray, float3 sun, float blur)
     ground = lerp(ground, float3(196,174,152), sunSide * (1.0f - smoothstep(0.03f, 0.45f, down)));
     float breakup = SzRefNoise(float3(ray.x * 9.0f / (down + 0.08f), 1.0f, ray.z * 9.0f / (down + 0.08f))) - 0.5f;
     ground *= 1.0f + breakup * 0.28f * (1.0f - blur);
+    ground *= lerp(0.12f, 1.0f, smoothstep(-0.16f, 0.02f, sun.y));
     float edge = smoothstep(0.0f, 0.012f + blur * 0.18f, down);
     return lerp(sky, SzRefFromDisplay(ground), edge);
 }
