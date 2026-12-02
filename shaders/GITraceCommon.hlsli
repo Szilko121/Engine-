@@ -172,18 +172,23 @@ float3 GITraceIncident(float3 surfacePoint, float3 normal, float3 sunDir, float3
     float ndl = saturate(dot(normal, sunDir));
     if (ndl > 0.0f && (!shadows || !GITraceShadow(surfacePoint, sunDir, 150.0f)))
         incident += sunRadiance * ndl;
-    // All lights remain eligible. For large scenes use a bounded, uniform
-    // Monte Carlo estimator; unlike a first-64 cutoff, it does not omit lights
-    // by their insertion order. This is a baseline, not ReSTIR or NEE-AT.
+    // All lights remain eligible. For many lights use a global power-weighted
+    // alias table with 10% uniform support. This is a bounded baseline NEE
+    // estimator, not ReSTIR/NEE-AT; the selected light's inverse PMF is used.
     uint count=GITraceLights.Load(0);
     uint budget=min(count,8u);
-    float invPdf=budget>0?float(count)/float(budget):0.0f;
+    uint aliasBase=32u+64u*count;
     for(uint s=0;s<budget;++s)
     {
         uint i=s;
+        float invPdf=1.0f;
         if(count>budget){
             uint bits=GIHash(sampleSeed+s*0x9e3779b9u);
-            i=min(count-1u,(uint)((float(bits>>8)*(1.0f/16777216.0f))*float(count)));
+            uint coin=GIHash(bits^0x68bc21ebu);
+            uint column=min(count-1u,(uint)((float(bits>>8)*(1.0f/16777216.0f))*float(count)));
+            uint4 entry=GITraceLights.Load4(aliasBase+16u*column);
+            i=(float(coin>>8)*(1.0f/16777216.0f))<asfloat(entry.x)?column:entry.y;
+            invPdf=asfloat(GITraceLights.Load(aliasBase+16u*i+8u))/float(budget);
         }
         uint addr=32+i*64;
         float4 pos = asfloat(GITraceLights.Load4(addr));
