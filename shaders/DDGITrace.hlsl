@@ -34,7 +34,8 @@ void TraceLocalGI(uint3 group:SV_GroupID,uint lane:SV_GroupIndex)
     // The visible renderer supplies analytic sky diffuse. Cache only the
     // bounced surface term here, preventing a second unoccluded sky term.
     float3 value=GITraceSurfaceRadiance(origin,dir,sunDir,sunRadiance,0.0f,
-        .02f,150.0f,true,2,hitDistance);
+        .02f,150.0f,true,rays>=256u?4:(rays>=128u?3:2),
+        GIHash(probe*32u+lane)^GIHash((uint)GISun.w),hitDistance);
     value=all(isfinite(value))?clamp(value,0.0f,30.0f)/32.0f:0;
     sharedL0[lane]=value;sharedLx[lane]=value*dir.x;
     sharedLy[lane]=value*dir.y;sharedLz[lane]=value*dir.z;
