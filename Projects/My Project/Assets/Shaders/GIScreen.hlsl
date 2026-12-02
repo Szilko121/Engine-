@@ -221,7 +221,8 @@ GatherResult ScreenPS(ScreenOut input)
         float3 direction=GICosineHemisphere(normal,xi);
         float hitDistance;
         float3 hit=GITraceSurfaceRadiance(world+normal*.015f,direction,sunDir,sunRadiance,
-            0.0f,.02f,traceMax,true,1,hitDistance);
+            0.0f,.02f,traceMax,true,(int)GatherBuffer.Camera.y,
+            GIHash((uint)lowPixel.x)^GIHash((uint)lowPixel.y+0x17a3u)^GIHash((uint)GatherBuffer.Camera.x*2u+i),hitDistance);
         if(hitDistance>=traceMax-.001f)hit=farEstimate;
         radiance+=all(isfinite(hit))?clamp(hit,0.0f,30.0f)*.5f:0;
     }
