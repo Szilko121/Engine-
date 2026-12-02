@@ -34,6 +34,8 @@ struct ScreenGIMaterial
     float4 uv;        // xy = uv scale,     zw = uv offset
     float4 surface;   // metallic, roughness, reflectance, clear coat
     float4 extra;     // coat roughness, leaf transmission, atlas layer, reserved
+    uint4 detailMap;  // normal offset or table, roughness channel, reserved
+    float4 mapControls; // roughness contrast, floor, normal strength, reserved
 };
 
 RaytracingAccelerationStructure GITraceScene : register(t5);
@@ -50,6 +52,7 @@ float3 GITraceLinear(float3 c)
 
 // Map flags mirror TraceInstance::MapFlag in DX12TraceScene.hpp.
 static const uint GI_ALPHA_A=1u,GI_ALPHA_R=2u,GI_METALLIC_B=4u,GI_ATLAS_TABLE=8u;
+static const uint GI_ROUGHNESS_MAP=16u,GI_NORMAL_MAP=32u,GI_MIP_CHAIN=64u,GI_NORMAL_ATLAS=128u;
 float2 GIHitUV(uint instance,uint primitive,float2 bary,ScreenGIMaterial mat)
 {
     uint3 idx=GITraceMeshes[NonUniformResourceIndex(instance*3+1)].Load3(primitive*12);
@@ -75,19 +78,43 @@ float4 GISampleMap(uint instance,float2 uv,uint size,uint offset,bool srgb)
                 lerp(GIMapTexel(instance,corner+int2(0,1),size,offset,srgb),
                      GIMapTexel(instance,corner+1,size,offset,srgb),t.x),t.y);
 }
-void GIResolveAlbedoMap(uint instance,ScreenGIMaterial mat,out uint size,out uint offset)
+bool GIResolveAtlasMap(uint instance,uint table,uint layer,out uint size,out uint offset)
 {
-    size=mat.map.y;offset=mat.map.x;
+    size=0;offset=0;
+    uint capacity;
+    GITraceMeshes[NonUniformResourceIndex(instance*3+2)].GetDimensions(capacity);
+    uint address=table+8u*layer;
+    if(address<table||address>capacity||capacity-address<8u)return false;
+    uint2 entry=GITraceMeshes[NonUniformResourceIndex(instance*3+2)].Load2(address);
+    uint base=table+entry.x;
+    if(entry.y==0||entry.y>4096||(entry.y&(entry.y-1u))!=0||
+        base<table||base>capacity||4u*entry.y*entry.y>capacity-base)return false;
+    size=entry.y;offset=base;return true;
+}
+void GIResolveAlbedoMap(uint instance,ScreenGIMaterial mat,out uint size,out uint offset,out bool mipChain)
+{
+    size=mat.map.y;offset=mat.map.x;mipChain=(mat.map.w&GI_MIP_CHAIN)!=0;
     if((mat.map.w&GI_ATLAS_TABLE)!=0){
-        uint capacity;
-        GITraceMeshes[NonUniformResourceIndex(instance*3+2)].GetDimensions(capacity);
-        uint2 entry=GITraceMeshes[NonUniformResourceIndex(instance*3+2)].Load2(mat.map.z+8u*(uint)mat.extra.z);
-        uint base=mat.map.z+entry.x;
-        if(entry.y>0&&entry.y<=4096&&(entry.y&(entry.y-1u))==0&&
-            base>=mat.map.z&&base<=capacity&&4u*entry.y*entry.y<=capacity-base){
-            size=entry.y;offset=base;
+        uint s,o;
+        if(GIResolveAtlasMap(instance,mat.map.z,(uint)mat.extra.z,s,o)){
+            size=s;offset=o;mipChain=true;
         }
     }
+}
+float4 GISampleFilteredMap(uint instance,float2 uv,uint size,uint offset,bool srgb,bool mipChain,float uvFootprint)
+{
+    if(!mipChain||size<=1u)return GISampleMap(instance,uv,size,offset,srgb);
+    uint capacity;
+    GITraceMeshes[NonUniformResourceIndex(instance*3+2)].GetDimensions(capacity);
+    uint pixels=size*size;
+    uint bytes=4u*((4u*pixels-1u)/3u);
+    if(offset>capacity||bytes>capacity-offset)return GISampleMap(instance,uv,size,offset,srgb);
+    uint maxMip=(uint)firstbithigh(size);
+    float lod=clamp(log2(max(uvFootprint*size,1.0f)),0.0f,float(maxMip));
+    uint a=(uint)floor(lod),b=min(a+1u,maxMip);
+    uint sa=size>>a,sb=size>>b;
+    uint oa=offset+16u*(pixels-sa*sa)/3u,ob=offset+16u*(pixels-sb*sb)/3u;
+    return lerp(GISampleMap(instance,uv,sa,oa,srgb),GISampleMap(instance,uv,sb,ob,srgb),frac(lod));
 }
 // Alpha is sampled from the same channel as the primary material.
 float GITraceAlpha(uint instance,uint primitive,float2 bary)
@@ -101,7 +128,7 @@ float GITraceAlpha(uint instance,uint primitive,float2 bary)
     return GISampleMap(instance,uv,mat.map.y,mat.map.x,false).a;
 }
 // Construct one linear material for both direct and continuation BSDFs.
-GIBSDF GITraceMaterial(uint instance,uint primitive,float2 bary)
+GIBSDF GITraceMaterial(uint instance,uint primitive,float2 bary,float uvFootprint)
 {
     ScreenGIMaterial mat=GITraceMaterials[instance];
     GIBSDF m;
@@ -112,10 +139,19 @@ GIBSDF GITraceMaterial(uint instance,uint primitive,float2 bary)
     m.coatRoughness=mat.extra.x;
     if(mat.map.y>0){
         float2 uv=GIHitUV(instance,primitive,bary,mat);
-        uint size,offset;GIResolveAlbedoMap(instance,mat,size,offset);
-        m.baseColor*=GISampleMap(instance,uv,size,offset,true).rgb;
-        if((mat.map.w&GI_METALLIC_B)!=0)
-            m.metallic=GISampleMap(instance,uv,mat.map.y,mat.map.z,false).b;
+        uint size,offset;bool mipChain;GIResolveAlbedoMap(instance,mat,size,offset,mipChain);
+        m.baseColor*=GISampleFilteredMap(instance,uv,size,offset,true,mipChain,uvFootprint).rgb;
+        if((mat.map.w&(GI_METALLIC_B|GI_ROUGHNESS_MAP))!=0){
+            float4 mask=GISampleFilteredMap(instance,uv,mat.map.y,mat.map.z,false,
+                (mat.map.w&GI_MIP_CHAIN)!=0,uvFootprint);
+            if((mat.map.w&GI_METALLIC_B)!=0)m.metallic=mask.b;
+            if((mat.map.w&GI_ROUGHNESS_MAP)!=0&&mat.detailMap.y>0u){
+                uint channel=min(mat.detailMap.y-1u,3u);
+                // The raster material's RGB mask has an implicit alpha of one.
+                float rough=channel==3u?1.0f:mask[channel];
+                m.roughness=clamp(mat.surface.y+(rough-.5f)*mat.mapControls.x,mat.mapControls.y,1.0f);
+            }
+        }
     }
     m.baseColor=saturate(m.baseColor);
     m.metallic=saturate(m.metallic);
@@ -158,6 +194,59 @@ float3 GITraceHitNormal(uint instance,uint primitive,float2 bary,float3x4 worldT
         if(dot(sn,n)>.01f&&dot(sn,direction)<0.0f)shadingNormal=sn;
     }
     return n;
+}
+
+// Ray footprint is a bounded approximation (not full ray differentials).
+// Reconstruct the triangle UV Jacobian in world space, including negative
+// UV scales and non-uniform transforms. Normal maps use the same -Y
+// convention as the existing raster surface shader.
+float GIHitTextureFrame(uint instance,uint primitive,float2 bary,float3x4 objectToWorld,
+    float3 direction,float distance,float coneSpread,float3 geometricNormal,bool backFace,inout float3 shadingNormal)
+{
+    ScreenGIMaterial mat=GITraceMaterials[instance];
+    if(mat.map.y==0)return 0;
+    uint3 idx=GITraceMeshes[NonUniformResourceIndex(instance*3+1)].Load3(primitive*12);
+    float3 a=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.x*36));
+    float3 b=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.y*36));
+    float3 c=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.z*36));
+    float2 ua=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load2(idx.x*36+24));
+    float2 ub=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load2(idx.y*36+24));
+    float2 uc=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load2(idx.z*36+24));
+    float3 e1=mul((float3x3)objectToWorld,b-a),e2=mul((float3x3)objectToWorld,c-a);
+    float2 d1=(ub-ua)*mat.uv.xy,d2=(uc-ua)*mat.uv.xy;
+    float3 area=cross(e1,e2);float area2=dot(area,area);
+    if(!isfinite(area2)||area2<1e-18f)return 0;
+    float3 g1=cross(e2,area)/area2,g2=cross(area,e1)/area2;
+    float density=max(length(g1*d1.x+g2*d2.x),length(g1*d1.y+g2*d2.y));
+    float incidence=max(abs(dot(geometricNormal,direction)),.15f);
+    float footprint=clamp(max(distance,.005f)*coneSpread*density/incidence,0.0f,1.0f);
+    if(!isfinite(footprint))footprint=0;
+    if((mat.map.w&(GI_NORMAL_MAP|GI_NORMAL_ATLAS))==0)return footprint;
+    uint size=mat.map.y,offset=mat.detailMap.x;bool chain=(mat.map.w&GI_MIP_CHAIN)!=0;
+    if((mat.map.w&GI_NORMAL_ATLAS)!=0){
+        if(!GIResolveAtlasMap(instance,mat.detailMap.x,(uint)mat.extra.z,size,offset))return footprint;
+        chain=true;
+    }
+    float det=d1.x*d2.y-d1.y*d2.x;
+    if(abs(det)<1e-10f)return footprint;
+    float3 n=backFace?-shadingNormal:shadingNormal;
+    float3 t=(e1*d2.y-e2*d1.y)*sign(det);
+    float3 bitangent=(e2*d1.x-e1*d2.x)*sign(det);
+    t-=n*dot(n,t);
+    float t2=dot(t,t);
+    if(!isfinite(t2)||t2<1e-16f)return footprint;
+    t*=rsqrt(t2);
+    float3 bt=cross(n,t)*sign(dot(cross(n,t),bitangent));
+    float2 uv=(ua*(1-bary.x-bary.y)+ub*bary.x+uc*bary.y)*mat.uv.xy+mat.uv.zw;
+    float2 xy=GISampleFilteredMap(instance,uv,size,offset,false,chain,footprint).xy*2-1;
+    float3 mapped=n*sqrt(saturate(1-dot(xy,xy)))+mat.mapControls.z*(t*xy.x-bt*xy.y);
+    float m2=dot(mapped,mapped);
+    if(isfinite(m2)&&m2>1e-12f){
+        mapped*=rsqrt(m2);
+        if(backFace)mapped=-mapped;
+        if(dot(mapped,geometricNormal)>.05f&&dot(mapped,direction)<-.01f)shadingNormal=mapped;
+    }
+    return footprint;
 }
 
 // Shadow ray against the TLAS with masked-hit support.
@@ -261,14 +350,14 @@ struct GIPathHit {
     float distance;
     uint kind; // 0 miss; 1 usable hit; 2 backface of closed surface
 };
-GIPathHit GITracePathHit(float3 origin,float3 direction,float tMin,float tMax)
+GIPathHit GITracePathHit(float3 origin,float3 direction,float tMin,float tMax,float coneSpread)
 {
     GIPathHit h=(GIPathHit)0;
     h.distance=tMax;
     RayDesc ray;
     ray.Origin=origin;ray.Direction=direction;ray.TMin=tMin;ray.TMax=tMax;
     RayQuery<RAY_FLAG_NONE> q;
-    q.TraceRayInline(GITraceScene,0,1,ray);
+    q.TraceRayInline(GITraceScene, 0, 1, ray);
     while(q.Proceed()){
         if(q.CandidateType()==CANDIDATE_NON_OPAQUE_TRIANGLE){
             uint instance=q.CandidateInstanceIndex();
@@ -289,7 +378,9 @@ GIPathHit GITracePathHit(float3 origin,float3 direction,float tMin,float tMax)
     }
     h.kind=1;
     h.position=origin+direction*h.distance;
-    h.material=GITraceMaterial(instance,primitive,bary);
+    float uvFootprint=GIHitTextureFrame(instance,primitive,bary,q.CommittedObjectToWorld3x4(),
+        direction,h.distance,coneSpread,h.geometricNormal,backFace,h.shadingNormal);
+    h.material=GITraceMaterial(instance,primitive,bary,uvFootprint);
     h.emission=max(mat.emission.rgb,0.0f);
     return h;
 }
@@ -305,10 +396,11 @@ float3 GITraceSurfaceRadiance(float3 origin,float3 direction,float3 sunDir,float
     float tMin,float tMax,bool shadows,int bounces,uint seed,out float hitDistance)
 {
     float3 radiance=0,throughput=1;
+    float coneSpread=.002f;
     hitDistance=tMax;
     seed=GIHash(seed^asuint(origin.x)^GIHash(asuint(origin.y))^GIHash(asuint(origin.z)));
     [loop]for(int bounce=0;bounce<clamp(bounces,1,4);++bounce){
-        GIPathHit h=GITracePathHit(origin,direction,tMin,tMax);
+        GIPathHit h=GITracePathHit(origin,direction,tMin,tMax,coneSpread);
         if(bounce==0)hitDistance=h.distance;
         if(h.kind==0){radiance+=throughput*missFill;break;}
         if(h.kind==2)break;
@@ -331,6 +423,7 @@ float3 GITraceSurfaceRadiance(float3 origin,float3 direction,float3 sunDir,float
             if(GINextRandom(seed)>=survival)break;
             throughput/=survival;
         }
+        coneSpread=min(.25f,coneSpread+.1f*h.material.roughness*h.material.roughness);
         origin=point;direction=nextDirection;tMin=.005f;tMax=40.0f;
     }
     return all(isfinite(radiance))?max(radiance,0.0f):0.0f;
