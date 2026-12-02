@@ -3171,6 +3171,34 @@
       ]
     },
     {
+      "id": 78,
+      "name": "Fluorescent column (emitters and lights)",
+      "active": true,
+      "components": [
+        {
+          "type": "Transform",
+          "enabled": true,
+          "props": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": 56,
       "name": "Cool light diffuser 1",
       "active": true,
@@ -3210,8 +3238,8 @@
           "props": {
             "materialAsset": "Assets/Reflection Reference/Cool.mat",
             "baseColor": [
-              0.73,
-              0.9,
+              0.89,
+              0.96,
               1,
               1
             ]
@@ -3227,7 +3255,8 @@
             "textureScale": 1
           }
         }
-      ]
+      ],
+      "parent": 78
     },
     {
       "id": 57,
@@ -3239,12 +3268,12 @@
           "enabled": true,
           "props": {
             "position": [
-              0.8,
+              0.7525,
               0.511,
-              -0.68
+              -0.575
             ],
             "rotation": [
-              0,
+              -36,
               0,
               0
             ],
@@ -3259,21 +3288,24 @@
           "type": "Light",
           "enabled": true,
           "props": {
-            "type": "Point",
+            "type": "Spot",
             "range": 4.2,
             "physicalUnits": true,
-            "intensity": 950,
+            "intensity": 440,
             "color": [
-              0.66,
-              0.84,
+              1,
+              1,
               1,
               1
             ],
-            "kelvin": 6500,
-            "castShadows": true
+            "kelvin": 7600,
+            "castShadows": true,
+            "innerSpotAngle": 76,
+            "spotAngle": 122
           }
         }
-      ]
+      ],
+      "parent": 78
     },
     {
       "id": 58,
@@ -3315,8 +3347,8 @@
           "props": {
             "materialAsset": "Assets/Reflection Reference/Cool.mat",
             "baseColor": [
-              0.73,
-              0.9,
+              0.89,
+              0.96,
               1,
               1
             ]
@@ -3332,7 +3364,8 @@
             "textureScale": 1
           }
         }
-      ]
+      ],
+      "parent": 78
     },
     {
       "id": 59,
@@ -3344,12 +3377,12 @@
           "enabled": true,
           "props": {
             "position": [
-              0.8,
+              0.7525,
               1.774,
-              -0.68
+              -0.575
             ],
             "rotation": [
-              0,
+              -48,
               0,
               0
             ],
@@ -3364,21 +3397,24 @@
           "type": "Light",
           "enabled": true,
           "props": {
-            "type": "Point",
+            "type": "Spot",
             "range": 4.2,
             "physicalUnits": true,
-            "intensity": 730,
+            "intensity": 710,
             "color": [
-              0.66,
-              0.84,
+              1,
+              1,
               1,
               1
             ],
-            "kelvin": 6500,
-            "castShadows": true
+            "kelvin": 7600,
+            "castShadows": true,
+            "innerSpotAngle": 76,
+            "spotAngle": 122
           }
         }
-      ]
+      ],
+      "parent": 78
     },
     {
       "id": 60,
@@ -4416,8 +4452,8 @@
             "fov": 43.21,
             "nearClip": 0.035,
             "farClip": 50,
-            "physicalExposure": false,
-            "whiteBalanceKelvin": 6500,
+            "physicalExposure": true,
+            "whiteBalanceKelvin": 6000,
             "environmentIntensity": 0.018,
             "ddgiEnabled": true,
             "ddgiSpacing": 0.55,
@@ -4425,7 +4461,11 @@
             "ddgiRays": 128,
             "ddgiClassification": true,
             "ddgiRelocation": false,
-            "ddgiIntensity": 1
+            "ddgiIntensity": 1,
+            "iso": 100,
+            "aperture": 8,
+            "shutterSeconds": 0.008,
+            "exposureCompensation": -0.4
           }
         }
       ]

@@ -1,9 +1,9 @@
 MYENGINE_MATERIAL_3
 "Pearl Ivory Automotive Paint"
 0.92 0.89 0.83
-0.34 0.0 1
+0.345 0 1
 0 0 0
-1.0 0.065 0
+0.97 0.108 0
 0 1.0 1
 1 1 0 0
 0
@@ -12,3 +12,6 @@ MYENGINE_MATERIAL_3
 "" 0 0 0.0 0.15 0.12
 "" "" "" "" ""
 0
+FILAMENT_PBR_1
+0.5 1 10000 0 0 4 1 1 1
+"" "" ""

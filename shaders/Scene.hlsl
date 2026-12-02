@@ -663,7 +663,7 @@ float3 AutomotiveCoatEnvironment(float3 ray,float roughness,float3 world)
     return SkyRadiance(ray,SkySun.xyz,environmentRadiance,0,roughness,
         Material.z+world.y*.001f,Material.w,RenderOptions,roughness*.015f);
 }
-float AutomotiveCoatAO(float nv,float ao,float roughness)
+float CoatSpecularAO(float nv,float ao,float roughness)
 {
     return saturate(pow(max(nv+ao,.0001f),exp2(-16*roughness*roughness-1))-1+ao);
 }
@@ -844,86 +844,139 @@ float ContactOcclusion(float2 pixel, bool multisampled, out float3 bounce)
     return saturate(obscurance * (2.3f / taps));
 }
 
-float4 TraceGlossySurface(float2 pixel, bool multisampled)
+// Packed normal length: low bytes hold weight and roughness; the high
+// bits identify surfaces whose environment coat contribution can be replaced.
+static const uint SSRCoatAutomotive = 16384u;
+static const uint SSRCoatPhysical = 32768u;
+
+float3 PhysicalCoatEnvironment(float3 ray, float roughness)
+{
+    return SzSurfaceSpec(ray, roughness) * max(SkyColor.w, 0.0f) * EnvironmentControls.y;
+}
+
+struct GlossyHit
+{
+    int2 pixel;
+    float2 uv;
+    float4 geometry;
+    float3 world;
+    float viewDepth;
+    float gap;
+};
+
+// Return -1 outside the viewport, 0 on empty pixels, 1 on scene geometry.
+int SampleGlossyRay(float3 position, bool multisampled, out GlossyHit sampleHit)
+{
+    sampleHit = (GlossyHit)0;
+    float4 clip = mul(float4(position, 1), DisplayViewProjection);
+    if (clip.w <= 0.0f) return -1;
+    sampleHit.uv = clip.xy / clip.w * float2(0.5f, -0.5f) + 0.5f;
+    if (any(sampleHit.uv < 0.0f) || any(sampleHit.uv >= 1.0f)) return -1;
+    sampleHit.pixel = int2(DisplayViewport.xy + sampleHit.uv * DisplayViewport.zw);
+    sampleHit.geometry = ReadGeometry(sampleHit.pixel, multisampled);
+    if (sampleHit.geometry.w >= 1.0f || dot(sampleHit.geometry.xyz, sampleHit.geometry.xyz) < 0.1f) return 0;
+    sampleHit.world = WorldFromDepth(float2(sampleHit.pixel) + 0.5f, sampleHit.geometry.w);
+    sampleHit.viewDepth = clip.w;
+    sampleHit.gap = dot(position - sampleHit.world, normalize(position - DisplayCamera.xyz));
+    return all(isfinite(sampleHit.world)) && isfinite(sampleHit.gap) ? 1 : 0;
+}
+
+float4 TraceGlossySurface(float2 pixel, bool multisampled, uint coating)
 {
     if (DisplayCamera.w == 0.0f) return 0;
-    float4 surface = ReadGeometry(int2(pixel), multisampled);
-    uint coating = (uint)max(0.0f, round(length(surface.xyz)) - 1.0f);
     float reflectionWeight = (coating & 255u) / 255.0f;
-    const bool automotive=(coating & 16384u)!=0;
-    float surfaceRoughness = ((coating >> 8u)&63u) / 63.0f;
-    if (reflectionWeight < 0.025f || surface.w >= 1.0f) return 0;
+    if (reflectionWeight < 0.025f) return 0;
+    float4 surface = ReadGeometry(int2(pixel), multisampled);
+    if (surface.w >= 1.0f) return 0;
+    const bool automotive = (coating & SSRCoatAutomotive) != 0;
+    const bool physicalCoat = (coating & SSRCoatPhysical) != 0;
+    float surfaceRoughness = ((coating >> 8u) & 63u) / 63.0f;
     float3 world = WorldFromDepth(pixel, surface.w);
     float3 normal = normalize(surface.xyz);
-    if(!all(isfinite(normal))||!all(isfinite(world)))return 0;
+    if (!all(isfinite(normal)) || !all(isfinite(world))) return 0;
     float3 incident = normalize(world - DisplayCamera.xyz);
     float3 ray = reflect(incident, normal);
     float3 origin = world + normal * 0.020f;
     int steps = DisplayOptions.y < 0.5f ? 10 : DisplayOptions.y < 1.5f ? 18 : 26;
+    float frontDistance = .03f;
     [loop] for (int i = 0; i < steps; ++i) {
         float fraction = (i + 1.0f) / steps;
-        float distance = 0.05f + 9.0f * fraction * fraction;
-        float3 testPosition = origin + ray * distance;
-        float4 clipPosition = mul(float4(testPosition, 1), DisplayViewProjection);
-        if (clipPosition.w <= 0.0f) break;
-        float2 uv = clipPosition.xy / clipPosition.w * float2(0.5f, -0.5f) + 0.5f;
-        if (any(uv < 0.0f) || any(uv >= 1.0f)) break;
-        int2 samplePixel = int2(DisplayViewport.xy + uv * DisplayViewport.zw);
-        float4 hit = ReadGeometry(samplePixel, multisampled);
-        if (hit.w >= 1.0f || dot(hit.xyz, hit.xyz) < 0.1f) continue;
-        float3 hitWorld = WorldFromDepth(float2(samplePixel) + 0.5f, hit.w);
-        if (dot(hitWorld - origin, normal) < 0.025f || dot(normalize(hit.xyz), -ray) < 0.05f) continue;
-        float gap = dot(testPosition - hitWorld, normalize(testPosition - DisplayCamera.xyz));
-        if (gap < 0.0f || gap > 0.10f + 0.10f * distance) continue;
-        float previous = (float)i / steps;
-        float front = 0.05f + 9.0f * previous * previous;
-        float back = distance;
-        [unroll] for (int refine=0;refine<4;++refine) {
-            float t = (front+back)*0.5f;
-            float3 candidate = origin + t*ray;
-            float4 clip = mul(float4(candidate,1),DisplayViewProjection);
-            float2 coords = clip.xy/clip.w*float2(0.5f,-0.5f)+0.5f;
-            if (any(coords<0) || any(coords>=1)) break;
-            int2 p = int2(DisplayViewport.xy+coords*DisplayViewport.zw);
-            float4 geo = ReadGeometry(p,multisampled);
-            float delta = clip.z/clip.w - geo.w;
-            if (delta < 0 || geo.w>=1) front=t;
-            else { back=t; samplePixel=p; hit=geo; }
+        float back = 0.05f + 9.0f * fraction * fraction;
+        GlossyHit hit;
+        int state = SampleGlossyRay(origin + ray * back, multisampled, hit);
+        if (state < 0) break;
+        // Only a bracket with an in-front sample (or empty background)
+        // can introduce a hit. Do not select arbitrary behind-wall texels.
+        if (state == 0 || hit.gap < 0.0f || dot(hit.world - origin, normal) < .02f) {
+            frontDistance = back;
+            continue;
         }
-        float2 edge = min(uv, 1.0f - uv);
-        float confidence = smoothstep(0.0f, 0.065f, min(edge.x, edge.y)) *
-            (1.0f - smoothstep(6.5f, 9.1f, distance)) * (1.0f - smoothstep(0.035f, 0.10f + 0.10f * distance, gap));
-        float nv=saturate(dot(normal,-incident));
-        float fresnel = F_Schlick((automotive?.04f:.02f).xxx,nv).r;
-        float3 reflected = SceneHDR.Load(int3(samplePixel,0)).rgb;
-        float total = 1;
-        float radius = clamp(surfaceRoughness*surfaceRoughness * back * DisplayViewport.w / max(clipPosition.w,0.1f),0,16);
-        if (radius > 0.75f) {
-            [unroll] for (int tap=0;tap<8;++tap) {
-                float angle = tap*2.399963f;
-                int2 p = samplePixel + int2(round(radius*sqrt((tap+0.5f)/8)*float2(cos(angle),sin(angle))));
-                p = clamp(p,int2(DisplayViewport.xy),int2(DisplayViewport.xy+DisplayViewport.zw)-1);
-                float4 geo = ReadGeometry(p,multisampled);
-                if (geo.w >= 1 || abs(geo.w-hit.w)>0.004f) continue;
-                reflected += SceneHDR.Load(int3(p,0)).rgb;
-                total++;
+        if (back - frontDistance > .05f + 18.0f / steps) break;
+        float3 targetNormal = normalize(hit.geometry.xyz);
+        if (dot(targetNormal, -ray) < .04f) break;
+        float3 targetPlane = hit.world;
+        float front = frontDistance;
+        [unroll] for (int refine = 0; refine < 5; ++refine) {
+            float t = (front + back) * 0.5f;
+            GlossyHit candidate;
+            int candidateState = SampleGlossyRay(origin + ray * t, multisampled, candidate);
+            if (candidateState <= 0 || candidate.gap < 0.0f) {
+                front = t;
+            } else if (abs(dot(candidate.world - targetPlane, targetNormal)) < .07f &&
+                       dot(normalize(candidate.geometry.xyz), targetNormal) > .85f) {
+                back = t;
+                hit = candidate;
+            } else {
+                // A foreground silhouette is not part of the target plane.
+                front = t;
             }
         }
-        // Fade mixed-coverage hits and near-threshold intersections instead of
-        // allowing a single MSAA sample to create an isolated bright dot.
-        confidence*=GeometryCoverage(samplePixel,multisampled,hit);
-        confidence*=smoothstep(.05f,.25f,dot(normalize(hit.xyz),-ray));
-        float3 hitRadiance=reflected/total;
-        if(automotive){
-            const SurfaceSample ss=ReadSurface(int2(pixel),multisampled);
-            if(ss.material.w>=1)return 0;
-            // Do not blend paint, sunlight or diffuse GI out of the image.
-            // Replace the matching environment term with a real HDR hit.
-            float3 fallback=AutomotiveCoatEnvironment(ray,surfaceRoughness,world);
-            float ao=AutomotiveCoatAO(nv,ss.material.y,surfaceRoughness);
-            float3 delta=hitRadiance-fallback;
-            if(!all(isfinite(delta)))return 0;
-            return float4(delta,reflectionWeight*fresnel*ao*saturate(confidence));
+        float thickness = .018f + .009f * back + 2.0f * hit.viewDepth / max(DisplayViewport.w, 1.0f);
+        float3 hitNormal = normalize(hit.geometry.xyz);
+        if (hit.gap > thickness || dot(hit.world - origin, normal) < .02f ||
+            dot(hitNormal, -ray) < .04f) break;
+
+        float2 edge = min(hit.uv, 1.0f - hit.uv);
+        float confidence = smoothstep(0.0f, .065f, min(edge.x, edge.y)) *
+            (1.0f - smoothstep(6.5f, 9.1f, back)) * (1.0f - smoothstep(thickness*.45f, thickness, hit.gap));
+        confidence *= GeometryCoverage(hit.pixel, multisampled, hit.geometry);
+        confidence *= smoothstep(.04f, .22f, dot(hitNormal, -ray));
+        float nv = saturate(dot(normal, -incident));
+        float fresnel = F_Schlick((automotive || physicalCoat ? .04f : .02f).xxx, nv).r;
+        float3 reflected = SceneHDR.Load(int3(hit.pixel, 0)).rgb;
+        float total = 1.0f;
+        float radius = clamp(surfaceRoughness * surfaceRoughness * back * DisplayViewport.w / max(hit.viewDepth, .1f), 0, 16);
+        if (radius > .75f) {
+            [unroll] for (int tap = 0; tap < 8; ++tap) {
+                float angle = tap * 2.399963f;
+                int2 p = hit.pixel + int2(round(radius * sqrt((tap + .5f) / 8) * float2(cos(angle), sin(angle))));
+                p = clamp(p, int2(DisplayViewport.xy), int2(DisplayViewport.xy + DisplayViewport.zw) - 1);
+                float4 geo = ReadGeometry(p, multisampled);
+                if (geo.w >= 1 || dot(geo.xyz, geo.xyz) < .1f ||
+                    dot(normalize(geo.xyz), hitNormal) < .85f) continue;
+                float3 neighbor = WorldFromDepth(float2(p) + .5f, geo.w);
+                // Only integrate the reflector's actual target plane, rather
+                // than smearing nearby bright pixels across depth boundaries.
+                float planeDistance = abs(dot(neighbor - hit.world, hitNormal));
+                if (!isfinite(planeDistance) || planeDistance > thickness) continue;
+                float weight = 1.0f - smoothstep(thickness * .35f, thickness, planeDistance);
+                reflected += SceneHDR.Load(int3(p, 0)).rgb * weight;
+                total += weight;
+            }
+        }
+        float3 hitRadiance = reflected / total;
+        if (!all(isfinite(hitRadiance))) return 0;
+        if (automotive || physicalCoat) {
+            const SurfaceSample ss = ReadSurface(int2(pixel), multisampled);
+            if (ss.material.w >= 1.0f) return 0;
+            float3 fallback = automotive ? AutomotiveCoatEnvironment(ray, surfaceRoughness, world)
+                                         : PhysicalCoatEnvironment(ray, surfaceRoughness);
+            float ao = CoatSpecularAO(max(nv, .0001f), ss.material.y, surfaceRoughness);
+            float3 delta = hitRadiance - fallback;
+            if (!all(isfinite(delta))) return 0;
+            // Replace the matching environment term only. Keep the direct
+            // light, diffuse bounce and pigment/wood shading underneath.
+            return float4(delta, reflectionWeight * fresnel * ao * saturate(confidence));
         }
         return float4(hitRadiance, reflectionWeight * fresnel * saturate(confidence));
     }
@@ -1018,41 +1071,41 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     // screen-space AO runs after temporal resolve; depth samples from the
     // windows, trim and ground can jump between pixels as the camera moves.
     const uint surfaceTag=(uint)max(0.0f,round(length(surface.xyz))-1.0f);
-    const bool sunsetPaint=SzSunsetActive() && (surfaceTag&16384u)!=0;
+    const bool sunsetPaint=SzSunsetActive() && (surfaceTag & SSRCoatAutomotive) != 0;
     float3 bounce=0;
     float occlusion=sunsetPaint?0.0f:ContactOcclusion(input.position.xy,multisampled,bounce);
     hdr = hdr * (1.0f - occlusion * DisplayOptions.z * coverageConfidence)
         + bounce * saturate(hdr) * (0.45f * coverageConfidence);
     if (DisplayStyle() > 0.5f) {
-        const float4 reflection = TraceGlossySurface(input.position.xy, multisampled);
+        const float4 reflection = TraceGlossySurface(input.position.xy, multisampled, surfaceTag);
         // The coastal preset previously suppressed every SSR contribution,
         // including wet pavement. Identify the low-roughness dielectric film.
         const SurfaceSample ss=ReadSurface(int2(input.position.xy),multisampled);
         const bool wetFilm=ss.material.w<1 && ss.albedo.w<.1f && ss.material.z<.1f && ss.material.x<.4f;
         float ssrStrength=DisplayStyle()>2.5f?(wetFilm?.65f:.20f):.85f;
-        const uint reflectionTag=(uint)max(0.0f,round(length(surface.xyz))-1.0f);
-        const bool automotive=(reflectionTag&16384u)!=0;
-        if(automotive)
-            hdr=max(hdr+reflection.rgb*(reflection.a*coverageConfidence*.85f),0);
+        const bool coatReplacement = (surfaceTag & (SSRCoatAutomotive | SSRCoatPhysical)) != 0;
+        if (coatReplacement)
+            hdr = max(hdr + reflection.rgb * (reflection.a * coverageConfidence), 0);
         else hdr=lerp(hdr,reflection.rgb,reflection.a*coverageConfidence*ssrStrength);
     }
     if(DisplayEffects.x>0) {
         float3 glow=0;
-        float cinematic = DisplayStyle() > 2.5f ? 0.0f : saturate(DisplayStyle() - 1.0f);
         float totalWeight=0;
+        float exposureScale=exp2(DisplayOptions.x);
         [unroll] for(int i=0;i<24;i++) {
             float angle=i*2.399963f;
             float radius=0.001f*DisplayViewport.w*(1+i*0.48f);
             int2 p=clamp(int2(input.position.xy+radius*float2(cos(angle),sin(angle))),first,last);
             float3 c=SceneHDR.Load(int3(p,0)).rgb;
             float luminance=dot(c,float3(0.2126,0.7152,0.0722));
-            float legacyExtraction=saturate((luminance-1.6f)/max(luminance,0.001f));
-            float exposedLuminance=luminance*exp2(DisplayOptions.x);
+            float exposedLuminance=luminance*exposureScale;
             float softKnee=clamp(exposedLuminance-1.25f+.65f,0.0f,1.3f);
             softKnee=softKnee*softKnee/(4.0f*.65f);
             float extraction=max(softKnee,exposedLuminance-1.25f)/max(exposedLuminance,.001f);
-            float weight=lerp(1.0f,exp2(-3.0f*(i+.5f)/24.0f),cinematic);
-            glow+=min(max(c,0),24)*lerp(legacyExtraction,extraction,cinematic)*weight;
+            float weight=exp2(-3.0f*(i+.5f)/24.0f);
+            // Bound very bright emitters in exposed space, then return to
+            // scene-linear HDR without clipping the actual source texel.
+            glow+=max(c,0)*min(extraction,8.0f/max(exposedLuminance,.001f))*weight;
             totalWeight+=weight;
         }
         hdr+=glow*(DisplayEffects.x/max(totalWeight,.001f));
@@ -1132,7 +1185,7 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
     float3 color = DisplayTransform(hdr * balance * exposure);
     if (cameraEffects) {
         float edge = saturate(length(lensOffset) * 0.94f);
-        float caPixels = 0.00015f * DisplayViewport.z * edge;
+        float caPixels = 0.00006f * DisplayViewport.z * edge;
         if (caPixels > 0.15f) {
             float2 radial = normalize(lensOffset + 1e-5f) * caPixels;
             int2 redPixel = clamp(int2(input.position.xy + radial), first, last);
@@ -1140,11 +1193,11 @@ float4 DisplayScene(SkyVertex input, bool multisampled)
             color.r = lerp(color.r, DisplayTransform(SceneHDR.Load(int3(redPixel, 0)).rgb * balance * exposure).r, 0.50f);
             color.b = lerp(color.b, DisplayTransform(SceneHDR.Load(int3(bluePixel, 0)).rgb * balance * exposure).b, 0.50f);
         }
-        float vignette = 1.0f - 0.20f * smoothstep(0.20f, 0.92f, dot(lensOffset, lensOffset));
+        float vignette = 1.0f - 0.08f * smoothstep(0.20f, 0.92f, dot(lensOffset, lensOffset));
         color *= vignette;
         float2 grainPixel = input.position.xy + floor((DisplayCamera.x + DisplayCamera.z) * 17.0f);
         float grain = frac(sin(dot(grainPixel, float2(12.9898f, 78.233f))) * 43758.5453f) - 0.5f;
-        color += grain * 0.010f;
+        color += grain * 0.003f;
     }
     return float4(saturate(color), 1.0f);
 }
@@ -1925,6 +1978,11 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
     }
     float3 linearColor = direct + transmitted + packedPbr.r * diffuseFill
         + specularFill * FilamentSpecularAO(nDotV, packedPbr.r, roughness);
+    // Generic clear coating can share the depth/normal-matched HDR
+    // replacement in the physical sky path. Leave metal-only and wet
+    // materials on their existing reflection path.
+    const bool physicalCoatSSR = !automotive && physicalAtmosphere && !sunsetGround &&
+        puddleReflection < .001f && metallic < .1f && coatStrength > .025f && coatRoughness < .40f;
     if (coatStrength > 0.0f) {
         // Direct lighting is already layered per light. Evaluate the coat's
         // environment independently of the base normal and reflection ray.
@@ -1939,7 +1997,10 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             float reflectionRoughness=round(saturate(coatRoughness)*63)/63.0f;
             coatEnvironment=AutomotiveCoatEnvironment(coatReflection,reflectionRoughness,input.WorldPos);
             coatRoughness=reflectionRoughness;
-        }else{
+        } else if (physicalCoatSSR) {
+            coatRoughness = round(saturate(coatRoughness) * 63.0f) / 63.0f;
+            coatEnvironment = PhysicalCoatEnvironment(coatReflection, coatRoughness);
+        } else {
             coatEnvironment=physicalAtmosphere?SzSurfaceSpec(coatReflection,coatRoughness)*environmentRadiance*EnvironmentControls.y:
                 panorama?DaylightEnvironment(coatReflection,coatRoughness,panorama):
                 SkyRadiance(coatReflection,l,environmentRadiance,0,coatRoughness,altitudeKm,Material.w,RenderOptions,
@@ -1947,7 +2008,7 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
             if(!physicalAtmosphere && panorama && softParkingLight && EnvironmentControls.w<0.0f)
                 coatEnvironment=ParkingReflection(input.WorldPos,coatReflection,coatRoughness,panorama,l,radiance,coatEnvironment);
         }
-        float3 coatIndirect = coatEnvironment * coatFresnel * FilamentSpecularAO(coatNoV,packedPbr.r,coatRoughness);
+        float3 coatIndirect = coatEnvironment * coatFresnel * CoatSpecularAO(coatNoV,packedPbr.r,coatRoughness);
         float coatIndirectTransmit = 1.0f - coatStrength * coatFresnel;
         giProbeContribution*=coatIndirectTransmit;
         giDiffuseResponse*=coatIndirectTransmit;
@@ -2069,11 +2130,12 @@ SceneOutput PSMain(PSInput input, bool frontFace : SV_IsFrontFace)
         polish >= metalGloss ? coatRoughness : roughness;
     uint packed = reflectivity > 0 ? ((uint)round(saturate(rayRoughness)*63) << 8u) |
         (uint)round(saturate(reflectivity)*255) : 0u;
-    if(automotive && coatStrength>0.0f && giDebug==0){
-        packed=16384u | ((uint)round(saturate(coatRoughness)*63)<<8u) |
+    const bool taggedCoat = (automotive && coatStrength > 0.0f) || physicalCoatSSR;
+    if (taggedCoat && giDebug == 0) {
+        packed=(automotive ? SSRCoatAutomotive : SSRCoatPhysical) | ((uint)round(saturate(coatRoughness)*63)<<8u) |
             (uint)round(coatStrength*255);
     }
-    output.Geometry = float4((automotive&&coatStrength>0.0f?coatNormal:n) * (1.0f+(float)packed),input.Position.z);
+    output.Geometry = float4((taggedCoat && giDebug == 0 ? coatNormal : n) * (1.0f+(float)packed),input.Position.z);
     output.Albedo=float4(max(baseColor,0.0f),saturate(metallic));
     output.MaterialData=float4(saturate(roughness),saturate(packedPbr.r),coatStrength,input.Position.z);
     giReplaceable=giReplaceable&&giDebug==0&&all(isfinite(giProbeContribution))&&all(isfinite(giDiffuseResponse));

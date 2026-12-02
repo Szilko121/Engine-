@@ -60,3 +60,14 @@ a fixed sun angle. Explicit resets, grid changes and screen-history rejection
 remain intact. Compare a slow sun sweep through dusk at fixed exposure
 before and after the change; the portable history test does not measure DXR
 flicker or verify that the final scene matches the photo.
+
+## Fluorescent column and photo exposure
+
+The cool column groups the two emissive diffusers with their corresponding
+light sources. Disable **Fluorescent column (emitters and lights)** to
+compare the room with the whole source off. The oak's varnish can reflect
+the visible HDR diffuser without blending out the lit wood, when using
+physical atmosphere with the native reflection pass. This is screen-space
+clear-coat replacement, not a planar probe or a baked reflection.
+The fixed camera uses f/8, 1/125 s, ISO 100, -0.40 EV compensation and a
+6000 K white balance; its framing and lens FOV are unchanged.

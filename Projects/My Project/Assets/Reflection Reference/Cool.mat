@@ -1,8 +1,8 @@
 MYENGINE_MATERIAL_3
 "Reflection Reference Cool"
-0.73 0.9 1
+0.89 0.96 1
 0.32 0 1
-0.73 0.9 1
+0.89 0.96 1
 0 0.22 0
 0 1 0
 1 1 0 0
@@ -12,4 +12,4 @@ MYENGINE_MATERIAL_3
 "" 0 0 0.53 1 0.32
 "" "" "" "" ""
 0
-FILAMENT_PBR_1 0.5 1 90000 0 0 1 0 0 1 "" "" ""
+FILAMENT_PBR_1 0.5 1 48000 0 0 1 0 0 1 "" "" ""

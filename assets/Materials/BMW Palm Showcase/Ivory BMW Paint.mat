@@ -1,9 +1,9 @@
 MYENGINE_MATERIAL_3
 "Pearl Ivory Automotive Paint"
 1 1 1
-1 1 1
+0.33 0 1
 0 0 0
-1.0 0.075 0
+0.97 0.108 0
 0 1.0 1
 1 1 0 0
 0
@@ -12,3 +12,6 @@ MYENGINE_MATERIAL_3
 "" 0 0 0 0.42 0.18
 "ivory_paint_albedo.bgra" "ivory_paint_normal.bgra" "ivory_paint_roughness.bgra" "" "ivory_paint_ao.bgra"
 0
+FILAMENT_PBR_1
+0.5 1 10000 0 0 4 1 1 1
+"" "" ""

@@ -6466,7 +6466,7 @@
             "iso": 100,
             "aperture": 8,
             "shutterSeconds": 0.008,
-            "exposureCompensation": 0.55,
+            "exposureCompensation": 0.22,
             "whiteBalanceKelvin": 6500,
             "environmentIntensity": 1.15,
             "environmentRotation": 0,

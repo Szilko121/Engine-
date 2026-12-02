@@ -1,9 +1,9 @@
 MYENGINE_MATERIAL_3
 "Warm Grey Beige Automotive Paint"
 0.82 0.72 0.60
-0.34 0.0 1
+0.325 0 1
 0 0 0
-1.0 0.065 0
+0.97 0.098 0
 0 1.0 1
 1 1 0 0
 0
@@ -12,3 +12,6 @@ MYENGINE_MATERIAL_3
 "" 0 0 0.0 0.15 0.12
 "" "" "" "" ""
 0
+FILAMENT_PBR_1
+0.5 1 10000 0 0 4 1 1 1
+"" "" ""
