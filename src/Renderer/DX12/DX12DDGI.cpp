@@ -20,7 +20,7 @@ namespace MyEngine {
 namespace {
 constexpr UINT ProbeX=16,ProbeY=8,ProbeZ=16,ProbeCount=ProbeX*ProbeY*ProbeZ;
 constexpr UINT MeshDescriptors=32768,ProbeStride=10;
-constexpr UINT ScreenSrvCount=10,ScreenRtvCount=5;
+constexpr UINT ScreenSrvCount=12,ScreenRtvCount=5;
 constexpr UINT ScreenBase=32+MeshDescriptors*DX12Context::FrameCount;
 constexpr UINT HeapSize=ScreenBase+2*ScreenSrvCount*DX12Context::FrameCount;
 constexpr UINT ScreenTable(UINT frame,UINT pass){return ScreenBase+(frame*2+pass)*ScreenSrvCount;}
@@ -150,18 +150,20 @@ struct DX12DDGI::Impl {
         auto composite=loadPixelShader(0,L"CompositePS");
         auto compositeMs=loadPixelShader(1,L"CompositePS");
         if(!vs||!ps||!psMs||!composite||!compositeMs){std::cerr<<"[GI] Screen gather shader compilation failed\n";return false;}
-        D3D12_DESCRIPTOR_RANGE ranges[4]{};
+        D3D12_DESCRIPTOR_RANGE ranges[5]{};
         ranges[0]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,5,0,0,0};
         ranges[1]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,1,20,0,5};
         ranges[2]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,1,16,0,9};
-        ranges[3]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,3,13,0,6};
+        ranges[3]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,2,25,0,10};
+        ranges[4]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,3,13,0,6};
         D3D12_DESCRIPTOR_RANGE meshRange{D3D12_DESCRIPTOR_RANGE_TYPE_SRV,MeshDescriptors,0,2,0};
         const UINT registers[]={5,6,9,10,23};
         // The single-sample permutation does not declare the MS registers, so
         // it binds a table without the third range; the MSAA permutation needs
         // all three ranges. A matching root signature pair is created below.
         auto buildSignature=[&](bool msaa,ComPtr<ID3D12RootSignature>& out)->bool{
-            const UINT rangeCount=msaa?4u:3u;
+            const UINT rangeCount=msaa?5u:4u;
+            ranges[3].BaseShaderRegister=msaa?27u:25u;
             D3D12_ROOT_PARAMETER p[8]{};
             p[0].ParameterType=D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
             p[0].DescriptorTable={rangeCount,ranges};
@@ -270,6 +272,8 @@ struct DX12DDGI::Impl {
             device->CreateShaderResourceView(resource,&d,cpu(slot));
         };
         create(in.color,DX12Context::SceneColorFormat,0,false);
+        create(in.probeContribution,ScreenGeometryFormat,10,ms);
+        create(in.diffuseResponse,DX12Context::SceneColorFormat,11,ms);
         // MSAA permutation declares only t13..15, not Texture2D t1..3.
         // Leave typed null descriptors in those unused 2D slots.
         create(ms?nullptr:in.geometry,ScreenGeometryFormat,1,false);
@@ -412,9 +416,9 @@ bool DX12DDGI::CompositeGI(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,U
 
     if(!settings.enabled)return false;
     if(screenFailed||!in.tlas||!in.materials||!in.lights||!in.atmosphere)return false;
-    if(!in.color||!in.geometry||!in.motion||!in.albedo||!in.width||!in.height)return false;
+    if(!in.color||!in.geometry||!in.motion||!in.albedo||!in.probeContribution||!in.diffuseResponse||!in.width||!in.height)return false;
     auto& v=impl->ViewFor(view);
-    if(!impl->screenPso&&!impl->InitializeScreenPass(device)){screenFailed=true;return false;}
+    if(!impl->InitializeScreenPass(device)){screenFailed=true;return false;}
     // The screen gather samples the volume written by the probe pass.
     if(!v.heap||!v.probes[0]||v.lastFrame==UINT_MAX)return false;
     const auto target=in.color->GetDesc();
