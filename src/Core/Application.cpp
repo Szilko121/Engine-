@@ -1889,7 +1889,7 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
     }
     // Óceán (Gerstner + FBM hullámok, foam, SSS) – az ég után, de a tonemapping előtt
     if (m_OceanEnabled) {
-        m_DX12->BindSceneRenderTargets(true);
+        m_DX12->BindSceneRenderTargets(true,false); // ocean PSO retains its five MRTs
         m_OceanRenderer.SetTime(m_TotalTime); // shared simulation clock, not one increment per viewport
         m_OceanRenderer.Render(cmd, viewProj, cameraPosition,
             pages[pageIndex].buffer->GetGPUVirtualAddress() + cursor,
@@ -1915,6 +1915,8 @@ void Application::DrawScene(ID3D12GraphicsCommandList* cmd, UINT viewId)
         screen.geometry=m_DX12->GetSceneGeometry();
         screen.motion=m_DX12->GetSceneMotion();
         screen.albedo=m_DX12->GetSceneAlbedo();
+        screen.probeContribution=m_DX12->GetSceneGIProbe();
+        screen.diffuseResponse=m_DX12->GetSceneGIResponse();
         screen.tlas=traceAddress;
         screen.materials=m_DDGI.MaterialsAddress(viewId);
         screen.lights=upload.buffer->GetGPUVirtualAddress();
