@@ -29,8 +29,10 @@ struct ScreenGIMaterial
 {
     float4 albedo;    // rgb = base colour, a = alpha cutoff
     float4 emission;  // rgb = emission,    w = two sided flag
-    uint4  map;       // x = albedo table offset, y = width, zw = unused
+    uint4  map;       // x = albedo byte offset, y = width, z = mask/table offset, w = flags
     float4 uv;        // xy = uv scale,     zw = uv offset
+    float4 surface;   // metallic, roughness, reflectance, clear coat
+    float4 extra;     // coat roughness, leaf transmission, atlas layer, reserved
 };
 
 RaytracingAccelerationStructure GITraceScene : register(t5);
@@ -45,44 +47,75 @@ float3 GITraceLinear(float3 c)
     return lerp(c / 12.92f, pow((c + .055f) / 1.055f, 2.4f), step(.04045f, c));
 }
 
-// Fetch the sampled texel alpha of a candidate hit (1.0f without a texture).
-float GITraceAlpha(uint instance, uint primitive, float2 bary)
+// Map flags mirror TraceInstance::MapFlag in DX12TraceScene.hpp.
+static const uint GI_ALPHA_A=1u,GI_ALPHA_R=2u,GI_METALLIC_B=4u,GI_ATLAS_TABLE=8u;
+float2 GIHitUV(uint instance,uint primitive,float2 bary,ScreenGIMaterial mat)
 {
-#ifdef GI_SKIP_MESH_TEXTURES
-    return 1.0f;
-#else
-    ScreenGIMaterial mat = GITraceMaterials[instance];
-    if (mat.map.y == 0) return 1.0f;
-    uint3 indices = GITraceMeshes[NonUniformResourceIndex(instance * 3 + 1)].Load3(primitive * 12);
-    float2 a = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.x * 36 + 24));
-    float2 b = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.y * 36 + 24));
-    float2 c = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.z * 36 + 24));
-    float2 uv = (a * (1 - bary.x - bary.y) + b * bary.x + c * bary.y) * mat.uv.xy + mat.uv.zw;
-    uint2 p = uint2(frac(uv) * mat.map.y);
-    uint packed = GITraceMeshes[NonUniformResourceIndex(instance * 3 + 2)].Load(mat.map.x + 4 * (p.y * mat.map.y + p.x));
-        return ((packed >> 24) & 255u) / 255.0f;
-#endif
+    uint3 idx=GITraceMeshes[NonUniformResourceIndex(instance*3+1)].Load3(primitive*12);
+    float2 a=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load2(idx.x*36+24));
+    float2 b=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load2(idx.y*36+24));
+    float2 c=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load2(idx.z*36+24));
+    return (a*(1-bary.x-bary.y)+b*bary.x+c*bary.y)*mat.uv.xy+mat.uv.zw;
 }
-
-// Linear albedo of a committed triangle hit, base colour times texture.
-float3 GITraceAlbedo(uint instance, uint primitive, float2 bary)
+float4 GIMapTexel(uint instance,int2 pixel,uint size,uint offset,bool srgb)
 {
-    float3 rgb = GITraceMaterials[instance].albedo.rgb;
-#ifndef GI_SKIP_MESH_TEXTURES
-    ScreenGIMaterial mat = GITraceMaterials[instance];
-    if (mat.map.y > 0)
-    {
-        uint3 indices = GITraceMeshes[NonUniformResourceIndex(instance * 3 + 1)].Load3(primitive * 12);
-        float2 a = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.x * 36 + 24));
-        float2 b = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.y * 36 + 24));
-        float2 c = asfloat(GITraceMeshes[NonUniformResourceIndex(instance * 3)].Load2(indices.z * 36 + 24));
-        float2 uv = (a * (1 - bary.x - bary.y) + b * bary.x + c * bary.y) * mat.uv.xy + mat.uv.zw;
-        uint2 p = uint2(frac(uv) * mat.map.y);
-        uint packed = GITraceMeshes[NonUniformResourceIndex(instance * 3 + 2)].Load(mat.map.x + 4 * (p.y * mat.map.y + p.x));
-        rgb *= GITraceLinear(float3((packed >> 16) & 255u, (packed >> 8) & 255u, packed & 255u) / 255.0f);
+    uint2 wrapped=uint2(pixel)&(size-1u);
+    uint packed=GITraceMeshes[NonUniformResourceIndex(instance*3+2)].Load(offset+4u*(wrapped.y*size+wrapped.x));
+    float4 rgba=float4((packed>>16)&255u,(packed>>8)&255u,packed&255u,(packed>>24)&255u)/255.0f;
+    if(srgb)rgba.rgb=GITraceLinear(rgba.rgb);
+    return rgba;
+}
+float4 GISampleMap(uint instance,float2 uv,uint size,uint offset,bool srgb)
+{
+    float2 pos=frac(uv)*size-.5f;
+    int2 corner=int2(floor(pos));float2 t=frac(pos);
+    return lerp(lerp(GIMapTexel(instance,corner,size,offset,srgb),
+                     GIMapTexel(instance,corner+int2(1,0),size,offset,srgb),t.x),
+                lerp(GIMapTexel(instance,corner+int2(0,1),size,offset,srgb),
+                     GIMapTexel(instance,corner+1,size,offset,srgb),t.x),t.y);
+}
+void GIResolveAlbedoMap(uint instance,ScreenGIMaterial mat,out uint size,out uint offset)
+{
+    size=mat.map.y;offset=mat.map.x;
+    if((mat.map.w&GI_ATLAS_TABLE)!=0){
+        uint capacity;
+        GITraceMeshes[NonUniformResourceIndex(instance*3+2)].GetDimensions(capacity);
+        uint2 entry=GITraceMeshes[NonUniformResourceIndex(instance*3+2)].Load2(mat.map.z+8u*(uint)mat.extra.z);
+        uint base=mat.map.z+entry.x;
+        if(entry.y>0&&entry.y<=4096&&(entry.y&(entry.y-1u))==0&&
+            base>=mat.map.z&&base<=capacity&&4u*entry.y*entry.y<=capacity-base){
+            size=entry.y;offset=base;
+        }
     }
-#endif
-    return rgb;
+}
+// Alpha is sampled from the same channel as the primary material.
+float GITraceAlpha(uint instance,uint primitive,float2 bary)
+{
+    ScreenGIMaterial mat=GITraceMaterials[instance];
+    if(mat.map.y==0||mat.albedo.a<=0.0f||
+       (mat.map.w&(GI_ALPHA_A|GI_ALPHA_R))==0)return 1.0f;
+    float2 uv=GIHitUV(instance,primitive,bary,mat);
+    if((mat.map.w&GI_ALPHA_R)!=0)
+        return GISampleMap(instance,uv,mat.map.y,mat.map.z,false).r;
+    return GISampleMap(instance,uv,mat.map.y,mat.map.x,false).a;
+}
+// Diffuse-only response at secondary hits, with metallic maps and a
+// conservative dielectric/clearcoat energy allowance. This is not yet a
+// full sampled layered BSDF; specular/transmission paths are future work.
+float3 GITraceAlbedo(uint instance,uint primitive,float2 bary)
+{
+    ScreenGIMaterial mat=GITraceMaterials[instance];
+    float3 rgb=mat.albedo.rgb;
+    float metallic=mat.surface.x;
+    if(mat.map.y>0){
+        float2 uv=GIHitUV(instance,primitive,bary,mat);
+        uint size,offset;GIResolveAlbedoMap(instance,mat,size,offset);
+        rgb*=GISampleMap(instance,uv,size,offset,true).rgb;
+        if((mat.map.w&GI_METALLIC_B)!=0)
+            metallic=GISampleMap(instance,uv,mat.map.y,mat.map.z,false).b;
+    }
+    float dielectric=lerp(.16f*mat.surface.z*mat.surface.z,.025f,saturate(mat.extra.y*3.0f));
+    return saturate(rgb)*(1-saturate(metallic))*(1-saturate(dielectric))*(1-.04f*mat.surface.w);
 }
 
 // Encode a world-space normal of a committed triangle hit, flipped so it
@@ -129,16 +162,30 @@ bool GITraceShadow(float3 origin, float3 direction, float distance)
 // Direct illumination at a surface surfacePoint: sun (with shadows) plus surfacePoint and
 // spot lights. sunColor carries the solar radiance in xyz. The shadows flag
 // allows the second indirect bounce to skip the extra shadow rays.
-float3 GITraceIncident(float3 surfacePoint, float3 normal, float3 sunDir, float3 sunRadiance, bool shadows)
+uint GIHash(uint x)
+{
+    x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);
+}
+float3 GITraceIncident(float3 surfacePoint, float3 normal, float3 sunDir, float3 sunRadiance, bool shadows,uint sampleSeed)
 {
     float3 incident = 0.0f;
     float ndl = saturate(dot(normal, sunDir));
     if (ndl > 0.0f && (!shadows || !GITraceShadow(surfacePoint, sunDir, 150.0f)))
         incident += sunRadiance * ndl;
-    uint count = min(GITraceLights.Load(0), 64);
-    for (uint i = 0; i < count; ++i)
+    // All lights remain eligible. For large scenes use a bounded, uniform
+    // Monte Carlo estimator; unlike a first-64 cutoff, it does not omit lights
+    // by their insertion order. This is a baseline, not ReSTIR or NEE-AT.
+    uint count=GITraceLights.Load(0);
+    uint budget=min(count,8u);
+    float invPdf=budget>0?float(count)/float(budget):0.0f;
+    for(uint s=0;s<budget;++s)
     {
-        uint addr = 32 + i * 64;
+        uint i=s;
+        if(count>budget){
+            uint bits=GIHash(sampleSeed+s*0x9e3779b9u);
+            i=min(count-1u,(uint)((float(bits>>8)*(1.0f/16777216.0f))*float(count)));
+        }
+        uint addr=32+i*64;
         float4 pos = asfloat(GITraceLights.Load4(addr));
         float4 color = asfloat(GITraceLights.Load4(addr + 16));
         float4 axis = asfloat(GITraceLights.Load4(addr + 32));
@@ -152,7 +199,7 @@ float3 GITraceIncident(float3 surfacePoint, float3 normal, float3 sunDir, float3
         if (axis.w > 0.0f) attenuation *= pow(saturate((dot(-l, axis.xyz) - spot.y) / max(spot.x - spot.y, 0.0001f)), 2.0f);
         float cosine = saturate(dot(normal, l));
         if (attenuation * cosine > 0.0f && !GITraceShadow(surfacePoint, l, max(0.006f, d - 0.02f)))
-            incident += GITraceLinear(color.rgb) * (attenuation * cosine);
+            incident += GITraceLinear(color.rgb) * (attenuation * cosine * invPdf);
     }
     return incident;
 }
@@ -209,7 +256,9 @@ float3 GITraceSurfaceRadianceCore(float3 origin, float3 direction, float3 sunDir
     surfacePoint = hit + normal * 0.012f;
     albedo = GITraceAlbedo(instance,q.CommittedPrimitiveIndex(),q.CommittedTriangleBarycentrics());
     return max(0.0f, mat.emission.rgb + min(albedo, 0.95f) *
-        GITraceIncident(surfacePoint, normal, sunDir, sunRadiance, shadows) / 3.14159265359f);
+        GITraceIncident(surfacePoint,normal,sunDir,sunRadiance,shadows,
+            GIHash(asuint(surfacePoint.x)^GIHash(asuint(surfacePoint.y))^GIHash(asuint(surfacePoint.z))^
+                   GIHash(asuint(direction.x))^GIHash(asuint(direction.y))^GIHash(asuint(direction.z)))) / 3.14159265359f);
 }
 
 // One short ray: returns the radiance a diffuse probe would observe. Misses
