@@ -26,7 +26,8 @@ function Read-Git([string[]]$arguments) {
     return ($out -join "`n").Trim()
 }
 if($Action -in @('Setup','Build')){
-    Get-Command git,cmake -ErrorAction Stop | Out-Null
+    Get-Command git -ErrorAction Stop | Out-Null
+    if($Action -eq 'Build'){Get-Command cmake,ctest -ErrorAction Stop | Out-Null}
     if(!(Test-Path -LiteralPath $checkout)){
         New-Item -ItemType Directory -Force (Split-Path $checkout) | Out-Null
         Invoke-Checked git @('clone',$url,$checkout)
@@ -37,7 +38,7 @@ if($Action -in @('Setup','Build')){
     # Never overwrite an
     # existing checkout that contains developer edits.
     $head=Read-Git @('-C',$checkout,'rev-parse','HEAD')
-    $tracked=Read-Git @('-C',$checkout,'status','--porcelain','--untracked-files=no','--ignore-submodules=none')
+    $tracked=Read-Git @('-C',$checkout,'status','--porcelain','--untracked-files=no','--ignore-submodules=untracked')
     if($tracked){throw 'RTXPT has tracked changes; preserve them before selecting the pinned version.'}
     if($head -ne $pin -or !(Test-Path -LiteralPath (Join-Path $checkout 'CMakeLists.txt'))){
         Invoke-Checked git @('-C',$checkout,'fetch','origin',$pin)
@@ -68,7 +69,28 @@ $exe=Join-Path $checkout "bin/$exeName"
 if(!(Test-Path -LiteralPath $exe)){throw "Build RTXPT first: missing $exe"}
 if((Read-Git @('-C',$checkout,'rev-parse','HEAD')) -ne $pin){throw 'RTXPT pin mismatch'}
 $argsList=@('--d3d12','--width',"$Width",'--height',"$Height",'--stopAnimations')
-if($Scene){$argsList+=@('--scene',$Scene)}
+# RTXPT discovers scene JSON files only in the root of Assets.
+# Copy our own generated, self-contained demo without overwriting local edits.
+$assetRoot=Join-Path $checkout 'Assets'
+if(!(Test-Path -LiteralPath $assetRoot)){throw 'Missing RTXPT Assets submodule; run Setup first'}
+foreach($name in 'SzEngine-Cornell.gltf','SzEngine-Cornell.scene.json'){
+    $source=Join-Path $PSScriptRoot "RTXPTDemo/$name"
+    $dest=Join-Path $assetRoot $name
+    if(!(Test-Path -LiteralPath $source)){throw "Missing reference demo file $source"}
+    if(Test-Path -LiteralPath $dest){
+        if((Get-FileHash -LiteralPath $source).Hash -ne (Get-FileHash -LiteralPath $dest).Hash){
+            throw "Reference demo destination differs; back it up before updating: $dest"
+        }
+    }else{Copy-Item -LiteralPath $source -Destination $dest}
+}
+if(!$Scene){$Scene='SzEngine-Cornell.scene.json'}
+# Require an exact filename, because upstream falls back to another scene
+# when its requested name is not found.
+if([IO.Path]::GetFileName($Scene) -ne $Scene -or !$Scene.EndsWith('.scene.json') -or
+   !(Test-Path -LiteralPath (Join-Path $assetRoot $Scene) -PathType Leaf)){
+    throw "Scene not found in RTXPT Assets: $Scene"
+}
+$argsList+=@('--scene',$Scene)
 switch($Mode){
     'Ultra' {$argsList+=@('--overrideToRealtimeMode','--realtimeAA','3','--overrideRadianceCacheMode','1','--overrideDLSSMode','3')}
     'NRD' {$argsList+=@('--overrideToRealtimeMode','--realtimeAA','1','--standaloneDenoiser=true','--useReSTIRDI=true','--useReSTIRGI=true','--overrideRadianceCacheMode','1')}
