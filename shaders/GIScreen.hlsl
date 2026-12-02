@@ -35,10 +35,14 @@ Texture2D<float4> GIHistory : register(t4);
 Texture2DMS<float4> ScreenGeometryMS : register(t13);
 Texture2DMS<float4> ScreenMotionMS : register(t14);
 Texture2DMS<float4> ScreenAlbedoMS : register(t15);
+Texture2DMS<float4> GIForwardProbeMS : register(t27);
+Texture2DMS<float4> GIDiffuseResponseMS : register(t28);
 #else
 Texture2D<float4> ScreenGeometry : register(t1);
 Texture2D<float4> ScreenMotion : register(t2);
 Texture2D<float4> ScreenAlbedo : register(t3);
+Texture2D<float4> GIForwardProbe : register(t25);
+Texture2D<float4> GIDiffuseResponse : register(t26);
 #endif
 Texture2D<float4> GINormalHistory : register(t16);
 
@@ -156,6 +160,40 @@ bool ValidSurface(ScreenSurface s)
         all(isfinite(s.normal))&&dot(s.normal,s.normal)>1e-8f;
 }
 float3 StableNormal(float3 n){return n*rsqrt(max(dot(n,n),1e-8f));}
+// Read the actual indirect term already applied by the forward pass and
+// the matching material response, including confidence and transport.
+// Depth tags reject stale MRT contents from legacy auxiliary geometry.
+// Mixed MSAA edges keep the original resolved color instead of subtracting
+// a single sample's lighting from a different surface's averaged color.
+bool ReadGIReplacement(int2 pixel, ScreenSurface surface, out float3 oldProbe, out float3 response)
+{
+    oldProbe=0;response=0;
+#if GI_MSAA_READ
+    uint width,height,samples;
+    ScreenGeometryMS.GetDimensions(width,height,samples);
+    if(samples==0)return false;
+    float3 n=StableNormal(surface.normal);
+    [loop]for(uint i=0;i<samples;i++){
+        float4 g=ScreenGeometryMS.Load(pixel,i);
+        float4 p=GIForwardProbeMS.Load(pixel,i);
+        float4 r=GIDiffuseResponseMS.Load(pixel,i);
+        if(!all(isfinite(g))||!all(isfinite(p))||!all(isfinite(r))||
+            g.w<=0||g.w>=1||abs(g.w-p.a)>1e-6f||
+            abs(g.w-surface.depth)>0.001f||
+            dot(StableNormal(g.xyz),n)<0.97f||r.a<0.5f)return false;
+        oldProbe+=max(p.rgb,0.0f);
+        response+=max(r.rgb,0.0f);
+    }
+    oldProbe/=float(samples);response/=float(samples);
+#else
+    float4 p=GIForwardProbe.Load(int3(pixel,0));
+    float4 r=GIDiffuseResponse.Load(int3(pixel,0));
+    if(!all(isfinite(p))||!all(isfinite(r))||
+        abs(p.a-surface.depth)>1e-6f||r.a<0.5f)return false;
+    oldProbe=max(p.rgb,0.0f);response=max(r.rgb,0.0f);
+#endif
+    return true;
+}
 GatherResult ScreenPS(ScreenOut input)
 {
     GatherResult outp;outp.history=0;outp.normalHistory=0;
@@ -231,7 +269,6 @@ float4 CompositePS(ScreenOut input):SV_Target0
     float3 normal=StableNormal(surface.normal);
     float3 world=ScreenWorld(float2(pixel),surface.depth);
     if(!all(isfinite(world)))return original;
-    float3 farEstimate=SzGISample(world+normal*.08f,normal);
     int2 lowSize=(int2(GatherBuffer.TexInfo.xy)+1)/2;
     int2 center=pixel/2;
     float3 sum=0;float total=0;
@@ -258,12 +295,12 @@ float4 CompositePS(ScreenOut input):SV_Target0
         sum+=h.rgb*weight;total+=weight;
     }
     if(total<1e-5f)return original;
-    // The existing forward pass does not expose an exact indirect-only
-    // target. Do not subtract the whole estimated far radiance from it.
-    // Positive residual is a conservative near-detail approximation.
-    float3 filtered=sum/total;
-    float3 residual=max(filtered-farEstimate,0);
-    float3 diffuse=surface.albedo.rgb*(1-saturate(surface.albedo.a));
-    float intensity=clamp(GatherBuffer.Gather.z,0.0f,4.0f);
-    return float4(min(original.rgb+diffuse*residual*intensity,64000.0f),original.a);
+    float3 oldProbe,response;
+    if(!ReadGIReplacement(pixel,surface,oldProbe,response))return original;
+    // Signed replacement: remove only the measured forward probe term.
+    // The analytic sky, direct light, emission and specular remain intact.
+    // A lower near-field estimate can now darken overestimated probe fill.
+    float3 replacement=max(sum/total,0.0f)*response;
+    if(!all(isfinite(replacement)))return original;
+    return float4(clamp(original.rgb-oldProbe+replacement,0.0f,64000.0f),original.a);
 }
