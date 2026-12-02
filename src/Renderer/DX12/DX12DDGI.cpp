@@ -47,7 +47,8 @@ void Upload(ID3D12Resource* resource,const void* source,size_t size){
     std::memcpy(dest,source,size);resource->Unmap(0,nullptr);
 }
 struct GIVolume {glm::vec4 originSpacing;glm::uvec4 counts;glm::ivec4 previousOffset;};
-struct GIMaterial {glm::vec4 albedo,emission;glm::uvec4 map;glm::vec4 uv;};
+struct GIMaterial {glm::vec4 albedo,emission;glm::uvec4 map;glm::vec4 uv,surface,extra;};
+static_assert(sizeof(GIMaterial)==96,"GI material GPU ABI mismatch");
 // Must match GatherCB in shaders/GIScreen.hlsl.
 struct ScreenGather {
     glm::mat4 clipToWorld;
@@ -72,7 +73,7 @@ struct DX12DDGI::Impl {
         bool lastClassification=true;
         glm::vec4 historySun{},historySunColor{};
         float historySky=-1.0f;
-        UINT64 lightSignature=0;
+        UINT64 lightSignature=0,materialSignature=0;
         UINT lastScreenUpdate=0;
         struct RetiredScreen {
             std::array<ComPtr<ID3D12Resource>,6> resources;
@@ -345,11 +346,44 @@ bool DX12DDGI::Update(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,UINT f
         }
         glm::vec3 color=glm::clamp(item.color,0.0f,1.0f);
         for(int c=0;c<3;c++)color[c]=color[c]<=.04045f?color[c]/12.92f:std::pow((color[c]+.055f)/1.055f,2.4f);
-        color*=1-std::clamp(item.metallic,0.0f,1.0f);
-        materials.push_back({glm::vec4(color,item.alphaCutoff),glm::vec4(item.emission,item.twoSided?1.0f:0.0f),
-            {item.albedoOffset,item.albedoSize,0,0},item.uvTransform});
+        // Keep base color and metalness separate, so sampled metallic maps
+        // change diffuse energy at the hit rather than multiplying twice.
+        UINT size=item.albedoSize,flags=item.mapFlags;
+        const UINT64 capacity=item.albedoMap?item.albedoMap->GetDesc().Width:0;
+        if(!size||size>4096||(size&(size-1u))||UINT64(item.albedoOffset)+4ull*size*size>capacity){
+            size=0;flags=0;
+        }
+        if((flags&(TraceInstance::AlphaR|TraceInstance::MetallicB))&&
+            UINT64(item.maskOffset)+4ull*size*size>capacity)
+            flags&=~(TraceInstance::AlphaR|TraceInstance::MetallicB);
+        if((flags&TraceInstance::AtlasTable)&&UINT64(item.maskOffset)+8ull*(item.atlasLayer+1ull)>capacity)
+            flags&=~TraceInstance::AtlasTable;
+        materials.push_back({glm::vec4(color,std::clamp(item.alphaCutoff,0.0f,1.0f)),
+            glm::vec4(glm::max(item.emission,glm::vec3(0)),item.twoSided?1.0f:0.0f),
+            {item.albedoOffset,size,item.maskOffset,flags},item.uvTransform,
+            {std::clamp(item.metallic,0.0f,1.0f),std::clamp(item.roughness,.035f,1.0f),
+             std::clamp(item.reflectance,0.0f,1.0f),std::clamp(item.clearCoat,0.0f,1.0f)},
+            {std::clamp(item.coatRoughness,.035f,1.0f),std::clamp(item.leafTransmission,0.0f,1.0f),
+             float(item.atlasLayer),0.0f}});
     }
-    const size_t bytes=std::max<size_t>(32,materials.size()*sizeof(GIMaterial));
+    // Invalidate material edits, topology changes and texture replacement;
+    // do not hash transforms here (animated objects would reset every frame).
+    UINT64 signature=14695981039346656037ull;
+    auto hashBytes=[&](const void* ptr,size_t count){
+        const auto* p=static_cast<const unsigned char*>(ptr);
+        for(size_t i=0;i<count;++i){signature^=p[i];signature*=1099511628211ull;}
+    };
+    hashBytes(materials.data(),materials.size()*sizeof(GIMaterial));
+    for(const auto& item:instances){
+        if(!item.mesh->Vertices().BufferLocation||!item.mesh->GetIndexCount())continue;
+        const UINT64 identity[]={item.mesh->Vertices().BufferLocation,item.mesh->Indices().BufferLocation,
+            item.albedoMap?item.albedoMap->GetGPUVirtualAddress():0ull};
+        hashBytes(identity,sizeof(identity));
+    }
+    const bool materialsChanged=v.updates>0&&v.materialSignature!=signature;
+    v.materialSignature=signature;
+    if(materialsChanged)v.screenValid=false;
+    const size_t bytes=std::max<size_t>(sizeof(GIMaterial),materials.size()*sizeof(GIMaterial));
     if(!v.materials[frame]||v.materials[frame]->GetDesc().Width<bytes)v.materials[frame]=Buffer(device,bytes,true);
     if(!materials.empty())Upload(v.materials[frame].Get(),materials.data(),materials.size()*sizeof(GIMaterial));
 const UINT back=1-v.front;
@@ -377,7 +411,7 @@ const UINT back=1-v.front;
     constexpr UINT raysPerProbePerFrame = 32;
     const UINT phase=v.updates%(UINT(directions)/raysPerProbePerFrame);
     const float history=reset?0.0f:std::min(
-        std::min(std::clamp(settings.hysteresis,0.0f,.99f),localLightsChanged?.35f:.99f),
+        std::min(std::clamp(settings.hysteresis,0.0f,.99f),(localLightsChanged||materialsChanged)?.35f:.99f),
         float(v.updates)/float(v.updates+1u));
     const glm::vec4 lighting[]={sun,sunColor,{skyIntensity,float(directions),history,float(phase)}};
     cmd->SetComputeRoot32BitConstants(8,12,lighting,0);
