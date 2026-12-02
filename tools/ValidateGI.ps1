@@ -15,7 +15,7 @@ $exe=Join-Path $root 'build/vs2022/bin/Release/SzEngine Next.exe'
 $project=Join-Path $root 'Projects/My Project'
 $reports=Join-Path $root 'Reports/GI'
 New-Item -ItemType Directory -Force $reports | Out-Null
-function Capture([string]$scene,[string]$label,[string]$options,[int]$expectedRays,[int]$samples=1,[int]$frames=12){
+function Capture([string]$scene,[string]$label,[string]$options,[int]$expectedRays,[int]$samples=1,[int]$frames=180){
     $image=Join-Path $reports "$label.bmp"
     $log=Join-Path $reports "$label.log"
     $err=Join-Path $reports "$label.stderr.log"
@@ -29,10 +29,11 @@ function Capture([string]$scene,[string]$label,[string]$options,[int]$expectedRa
     if($output -notmatch '\[DX12 validation\]\s+0\s+errors?' -or $output -match '(?im)\[ERROR\]|\[DX12 validation\]\s+[1-9][0-9]*\s+errors?'){throw "$label GPU validation failed"}
     if($expectedRays -gt 0 -and $output -notmatch '\[Local GI\] 2048 ray-traced probes initialized'){throw "$label local GI volume did not initialize"}
     if($expectedRays -eq 0 -and $output -match '\[Local GI\] 2048 ray-traced probes initialized'){throw "$label GI initialized despite disabled override"}
+    if($expectedRays -gt 0 -and $label -notlike 'debug-*' -and $output -notmatch '\[GI\] Screen-space gather pipeline ready'){throw "$label screen GI pipeline did not initialize"}
     Write-Host "$label passed"
 }
 if(!$CoastalOnly){
-$bounce='SzEngine GI Color Bounce'
+$bounce='RTXGI DDGI Color Bounce'
 Capture $bounce 'bounce-off' '--gi-off' 0
 foreach($rays in 64,128,256,512){Capture $bounce "bounce-$rays" "--gi-on --gi-rays $rays" $rays}
 foreach($mode in 1..4){Capture $bounce "debug-$mode" "--gi-on --gi-debug $mode" 128}

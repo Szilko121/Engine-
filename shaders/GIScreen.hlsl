@@ -17,16 +17,13 @@
 
 // The screen pass evaluates hits with the GI material records only (no mesh
 // texture fetch), so the space2 descriptor table is not required here.
-#define GI_SKIP_MESH_TEXTURES 1
 #define GI_MATERIALS_REGISTER t6
 #define GI_LIGHTS_REGISTER t9
 #include "GITraceCommon.hlsli"
 #include "DDGICommon.hlsli"
 
 Texture2D<float4> ScreenColor : register(t0);
-Texture2D<float4> ScreenGeometry : register(t1);
-Texture2D<float4> ScreenMotion : register(t2);
-Texture2D<float4> ScreenAlbedo : register(t3);
+
 // GI_MSAA_READ is defined by the host (1 = multisampled G-buffer pass, 0 =
 // single sample). The single-sample permutation leaves the MS resource slots
 // undeclared so its root signature never requires MS descriptors.
@@ -38,7 +35,12 @@ Texture2D<float4> GIHistory : register(t4);
 Texture2DMS<float4> ScreenGeometryMS : register(t13);
 Texture2DMS<float4> ScreenMotionMS : register(t14);
 Texture2DMS<float4> ScreenAlbedoMS : register(t15);
+#else
+Texture2D<float4> ScreenGeometry : register(t1);
+Texture2D<float4> ScreenMotion : register(t2);
+Texture2D<float4> ScreenAlbedo : register(t3);
 #endif
+Texture2D<float4> GINormalHistory : register(t16);
 
 SamplerState LinearClamp : register(s0);
 
@@ -106,43 +108,34 @@ ScreenSurface ReadScreenSurface(int2 pixel)
     s.motion = 0.0f;
     s.albedo = 0.0f;
     s.velocity = 0.0f;
-    if (GatherBuffer.Camera.w < 0.5f || GI_MSAA_READ == 0)
-    {
-        float4 geometry = ScreenGeometry.Load(int3(pixel, 0));
-        s.normal = geometry.xyz;
-        s.depth = geometry.w;
-        s.motion = ScreenMotion.Load(int3(pixel, 0));
-        s.albedo = ScreenAlbedo.Load(int3(pixel, 0));
-    }
 #if GI_MSAA_READ
-    else
-    {
-        uint width, height, samples;
-        ScreenGeometryMS.GetDimensions(width, height, samples);
-        uint nearest = 0;
-        for (uint i = 0; i < samples; ++i)
-        {
-            float4 geometry = ScreenGeometryMS.Load(pixel, i);
-            if (geometry.w < s.depth)
-            {
-                s.depth = geometry.w;
-                nearest = i;
-            }
-        }
-        float4 nearestGeometry = ScreenGeometryMS.Load(pixel, nearest);
-        s.normal = nearestGeometry.xyz;
-        s.motion = ScreenMotionMS.Load(pixel, nearest);
-        s.albedo = ScreenAlbedoMS.Load(pixel, nearest);
+    uint width,height,samples;
+    ScreenGeometryMS.GetDimensions(width,height,samples);
+    uint nearest=0;
+    [loop]for(uint i=0;i<samples;i++){
+        float z=ScreenGeometryMS.Load(pixel,i).w;
+        if(z<s.depth){s.depth=z;nearest=i;}
     }
+    s.normal=ScreenGeometryMS.Load(pixel,nearest).xyz;
+    s.motion=ScreenMotionMS.Load(pixel,nearest);
+    s.albedo=ScreenAlbedoMS.Load(pixel,nearest);
+#else
+    float4 geometry=ScreenGeometry.Load(int3(pixel,0));
+    s.normal=geometry.xyz;s.depth=geometry.w;
+    s.motion=ScreenMotion.Load(int3(pixel,0));
+    s.albedo=ScreenAlbedo.Load(int3(pixel,0));
 #endif
+    float2 viewportSize=GatherBuffer.ViewportInfo.zw-GatherBuffer.ViewportInfo.xy;
+    s.velocity=s.motion.z>.5f&&all(isfinite(s.motion))?s.motion.xy*viewportSize:0;
     return s;
 }
 
 // World position from the G-buffer device depth through the inverse projection.
 float3 ScreenWorld(float2 pixel, float depth)
 {
-    float2 ndc = (pixel + 0.5f) / GatherBuffer.TexInfo.xy * 2.0f - 1.0f;
-    float4 world = mul(GatherBuffer.ClipToWorld, float4(ndc, depth, 1.0f));
+    float2 size=GatherBuffer.ViewportInfo.zw-GatherBuffer.ViewportInfo.xy;
+    float2 ndc=((pixel+.5f-GatherBuffer.ViewportInfo.xy)/size)*float2(2,-2)+float2(-1,1);
+    float4 world=mul(float4(ndc,depth,1),GatherBuffer.ClipToWorld);
     return world.xyz / max(abs(world.w), 1e-6f) * sign(world.w);
 }
 
@@ -150,6 +143,7 @@ struct ScreenGIResult
 {
     float4 colour : SV_Target0;
     float4 history : SV_Target1;
+    float4 normalHistory : SV_Target2;
 };
 
 ScreenGIResult ScreenPS(ScreenOut input)
@@ -161,35 +155,44 @@ ScreenGIResult ScreenPS(ScreenOut input)
     const int2 clamped = clamp(pixel, boundsMin, boundsMax);
     // Invalid (debug view or GI disabled) writes the untouched colour back.
     const bool screenValid = GatherBuffer.Gather.w >= 0.5f;
-    result.colour = ScreenColor.Load(int3(clamped, 0));
-    result.history = 0.0f;
-    if (!screenValid) return result;
+    result.colour=ScreenColor.Load(int3(pixel,0));
+    result.history=0;result.normalHistory=0;
+    if(!screenValid||any(pixel<boundsMin)||any(pixel>boundsMax))return result;
 
     const ScreenSurface surface = ReadScreenSurface(clamped);
     const bool sky = !all(isfinite(surface.depth)) || surface.depth >= 1.0f || surface.depth <= 0.0f;
     if (sky) return result;
-    const float3 normal = normalize(surface.normal * 2.0f - 1.0f);
+    const float3 normal = normalize(surface.normal);
     if (!all(isfinite(normal)) || dot(normal, normal) < 0.5f) return result;
     const float3 world = ScreenWorld(surface.pixel, surface.depth);
     if (!all(isfinite(world))) return result;
 
-    const float intensity = saturate(GatherBuffer.Gather.z);
+    const float intensity=clamp(GatherBuffer.Gather.z,0.0f,4.0f);
     const float3 diffuse = surface.albedo.rgb * (1.0f - saturate(surface.albedo.a));
 
     // --- short-range screen probe tracing ---------------------------------
     const float3 sunDir = normalize(GatherBuffer.Sun.xyz);
     const float3 transmittance = SzAtmoSunT(SZ_R + max(0.002f, world.y * 0.001f), sunDir.y);
-    const float3 sunRadiance = GatherBuffer.SunColor.rgb * transmittance * GatherBuffer.SunColor.w;
+    const float3 sunRadiance = GITraceLinear(GatherBuffer.SunColor.rgb)*transmittance*max(GatherBuffer.SunColor.w,0.0f);
     const float traceMax = max(GatherBuffer.Gather.x, 0.25f);
     float3 radiance = 0.0f;
     const uint rays = 2;
     [loop] for (uint i = 0; i < rays; ++i)
     {
         uint phase = (uint(GatherBuffer.Camera.x) + uint(pixel.x) + 3u * uint(pixel.y)) % 6u;
-        float3 direction = GIUniformHemisphere(normal, i * 6u + phase, 12);
-        float3 origin = world + normal * 0.015f;
-        radiance += min(GITraceSurfaceRadiance(origin, direction, sunDir, sunRadiance, 0.0f,
-            0.02f, traceMax, true, 1), 30.0f) / rays;
+        // Stratified cosine-weighted rays: average radiance is E/pi.
+        float2 xi=float2(frac((phase*2u+i)*.61803398875f+.13f),
+            (float(i*6u+phase)+.5f)/12.0f);
+        float3 direction=GICosineHemisphere(normal,xi);
+        float3 origin=world+normal*.015f;
+        float hitDistance;
+        float3 hit=GITraceSurfaceRadiance(origin,direction,sunDir,sunRadiance,0.0f,
+            .02f,traceMax,true,1,hitDistance);
+        // A short ray miss is not evidence that long-range illumination
+        // is absent. Retain the directional probe estimate on misses.
+        if(hitDistance>=traceMax-.001f)
+            hit=SzGISample(world+normal*.08f,normal);
+        radiance+=all(isfinite(hit))?clamp(hit,0.0f,30.0f)/rays:0;
     }
 
     // --- temporal denoise via the motion vector ---------------------------
@@ -202,13 +205,17 @@ ScreenGIResult ScreenPS(ScreenOut input)
     if (insideHistory && surface.motion.z > 0.5f && !reset && surface.depth < 1.0f)
     {
         const float4 previous = GIHistory.Load(int3(int2(historyPixel), 0));
-        if (previous.a > 0.5f)
+        const float3 oldNormal=GINormalHistory.Load(int3(int2(historyPixel),0)).xyz;
+        const float expected=surface.motion.w;
+        const float depthTolerance=max(.00025f,.025f*max(previous.a,expected));
+        if(previous.a>0&&all(isfinite(previous))&&abs(previous.a-expected)<=depthTolerance&&
+            dot(oldNormal,normal)>.85f)
         {
             // Ghosting guard: clamp the history to a luminance range around
             // the current frame before blending.
             const float lumNow = ScreenLuminance(radiance);
             const float lumOld = ScreenLuminance(previous.rgb);
-            const float lumLimit = lumNow * 1.75f + 0.05f;
+            const float lumLimit = lumNow * 3.0f + 0.15f;
             float3 history = previous.rgb;
             if (lumOld > lumLimit && lumOld > 1e-4f)
                 history *= lumLimit / lumOld;
@@ -219,8 +226,13 @@ ScreenGIResult ScreenPS(ScreenOut input)
 
     // --- composite: replace the far probe irradiance with the screen one ----
     const float3 probeIrradiance = SzGISample(world + normal * 0.08f, normal);
-    const float3 replacement = diffuse * (filtered - probeIrradiance) * intensity;
-    result.colour = float4(max(result.colour.rgb + replacement, 0.0f.xxx), 1.0f);
-    result.history = float4(filtered, 1.0f);
+    // Forward shading applies material Fresnel/AO and probe confidence.
+    // A raw signed subtraction here could erase already-lit surfaces.
+    // Use a conservative positive near-field residual until a dedicated
+    // forward indirect-light target permits exact signed replacement.
+    const float3 residual=max(filtered-probeIrradiance,0.0f);
+    result.colour=float4(min(result.colour.rgb+diffuse*residual*intensity,64000.0f),result.colour.a);
+    result.history=float4(filtered,sqrt(saturate(1.0f-surface.depth)));
+    result.normalHistory=float4(normal,1);
     return result;
 }

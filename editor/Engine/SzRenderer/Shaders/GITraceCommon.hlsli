@@ -34,9 +34,7 @@ struct ScreenGIMaterial
 };
 
 RaytracingAccelerationStructure GITraceScene : register(t5);
-#ifndef GI_SKIP_MESH_TEXTURES
 ByteAddressBuffer GITraceMeshes[] : register(t0, space2);
-#endif
 StructuredBuffer<ScreenGIMaterial> GITraceMaterials : register(GI_MATERIALS_REGISTER);
 ByteAddressBuffer GITraceLights : register(GI_LIGHTS_REGISTER);
 
@@ -91,8 +89,20 @@ float3 GITraceAlbedo(uint instance, uint primitive, float2 bary)
 // always faces the incoming direction.
 float3 GITraceHitNormal(RayQuery<RAY_FLAG_NONE> q, float3 direction)
 {
-    float3x3 toWorld = (float3x3)q.CommittedWorldToObject3x4();
-    return -normalize(mul(cross(toWorld[0], toWorld[1]), toWorld[2]));
+    const uint instance=q.CommittedInstanceIndex();
+    const uint primitive=q.CommittedPrimitiveIndex();
+    uint3 idx=GITraceMeshes[NonUniformResourceIndex(instance*3+1)].Load3(primitive*12);
+    float3 a=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.x*36));
+    float3 b=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.y*36));
+    float3 c=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.z*36));
+    // The cross product is an object-space geometric normal, not a row
+    // of the instance matrix. Row multiplication by world-to-object
+    // applies the inverse transpose, including non-uniform scale.
+    float3 n=mul(cross(b-a,c-a),(float3x3)q.CommittedWorldToObject3x4());
+    float len2=dot(n,n);
+    if(!isfinite(len2)||len2<1e-16f)return -direction;
+    n*=rsqrt(len2);
+    return dot(n,direction)>0?-n:n;
 }
 
 // Shadow ray against the TLAS with masked-hit support.
@@ -144,7 +154,7 @@ float3 GITraceIncident(float3 surfacePoint, float3 normal, float3 sunDir, float3
         if (axis.w > 0.0f) attenuation *= pow(saturate((dot(-l, axis.xyz) - spot.y) / max(spot.x - spot.y, 0.0001f)), 2.0f);
         float cosine = saturate(dot(normal, l));
         if (attenuation * cosine > 0.0f && !GITraceShadow(surfacePoint, l, max(0.006f, d - 0.02f)))
-            incident += color.rgb * (attenuation * cosine);
+            incident += GITraceLinear(color.rgb) * (attenuation * cosine);
     }
     return incident;
 }
@@ -158,15 +168,16 @@ float3 GICosineHemisphere(float3 normal, float2 xi)
     float3 up = abs(normal.z) < 0.999f ? float3(0, 0, 1) : float3(1, 0, 0);
     float3 tx = normalize(cross(up, normal));
     float3 ty = cross(normal, tx);
-    return normalize(normal + (tx * cos(a) + ty * sin(a)) * r);
+    return normalize(normal*sqrt(max(0.0f,1.0f-xi.y)) + (tx * cos(a) + ty * sin(a)) * r);
 }
 
 // Single ray evaluation. HLSL does not allow recursion, so the second bounce is
 // expanded in GITraceSurfaceRadiance below. Outputs carry the hit data needed
 // to continue the path. Misses report a zero normal.
 float3 GITraceSurfaceRadianceCore(float3 origin, float3 direction, float3 sunDir, float3 sunRadiance,
-    float3 missFill, float tMin, float tMax, bool shadows, out float3 surfacePoint, out float3 normal, out float3 albedo)
+    float3 missFill, float tMin, float tMax, bool shadows, out float3 surfacePoint, out float3 normal, out float3 albedo,out float hitDistance)
 {
+    hitDistance=tMax;
     surfacePoint = float3(0, 0, 0);
     normal = float3(0, 0, 0);
     albedo = float3(0, 0, 0);
@@ -190,13 +201,15 @@ float3 GITraceSurfaceRadianceCore(float3 origin, float3 direction, float3 sunDir
     if (q.CommittedStatus() == COMMITTED_NOTHING) return missFill;
     uint instance = q.CommittedInstanceIndex();
     ScreenGIMaterial mat = GITraceMaterials[instance];
-    if (!q.CommittedTriangleFrontFace() && mat.emission.w == 0.0f) return missFill;
+    hitDistance=q.CommittedRayT();
+    if (!q.CommittedTriangleFrontFace() && mat.emission.w == 0.0f){
+        hitDistance=-max(hitDistance,.0001f);return missFill;
+    }
     normal = GITraceHitNormal(q, direction);
     if (dot(normal, direction) > 0.0f) normal = -normal;
     float3 hit = origin + direction * q.CommittedRayT();
     surfacePoint = hit + normal * 0.012f;
-    albedo = mat.albedo.rgb * GITraceAlbedo(instance, q.CommittedPrimitiveIndex(),
-        q.CommittedTriangleBarycentrics()).rgb;
+    albedo = GITraceAlbedo(instance,q.CommittedPrimitiveIndex(),q.CommittedTriangleBarycentrics());
     return max(0.0f, mat.emission.rgb + min(albedo, 0.95f) *
         GITraceIncident(surfacePoint, normal, sunDir, sunRadiance, shadows) / 3.14159265359f);
 }
@@ -206,19 +219,20 @@ float3 GITraceSurfaceRadianceCore(float3 origin, float3 direction, float3 sunDir
 // bounces > 1 one cosine weighted secondary ray adds the second bounce so
 // light bleeding through doorways and corners is visible in the GI.
 float3 GITraceSurfaceRadiance(float3 origin, float3 direction, float3 sunDir, float3 sunRadiance, float3 missFill,
-    float tMin, float tMax, bool shadows, int bounces)
+    float tMin, float tMax, bool shadows, int bounces,out float hitDistance)
 {
     float3 surfacePoint, normal, albedo;
     float3 radiance = GITraceSurfaceRadianceCore(origin, direction, sunDir, sunRadiance, missFill,
-        tMin, tMax, shadows, surfacePoint, normal, albedo);
+        tMin, tMax, shadows, surfacePoint, normal, albedo,hitDistance);
     if (bounces > 1 && dot(normal, normal) > 0.0f)
     {
         float seed = frac(dot(surfacePoint, float3(0.6181f, 0.7549f, 0.4397f)) + 17.0f);
         float2 xi = frac(float2(seed * 9.0f + 0.0131f, seed * 5.0f + 0.0173f));
-        float3 bouncePoint, bounceNormal, bounceAlbedo;
+        float3 bouncePoint, bounceNormal, bounceAlbedo;float bounceDistance;
         float3 bounce = GITraceSurfaceRadianceCore(surfacePoint, GICosineHemisphere(normal, xi),
-            sunDir, sunRadiance, missFill, 0.03f, 40.0f, false, bouncePoint, bounceNormal, bounceAlbedo);
-        radiance += min(albedo, 0.95f) * bounce / 3.14159265359f;
+            sunDir, sunRadiance, missFill, 0.03f, 40.0f, shadows, bouncePoint, bounceNormal, bounceAlbedo,bounceDistance);
+        // Cosine PDF = cos(theta)/pi cancels the Lambert cos/pi factor.
+        radiance += min(albedo, 0.95f) * bounce;
     }
     return radiance;
 }

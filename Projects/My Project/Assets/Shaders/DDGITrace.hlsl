@@ -1,112 +1,83 @@
+// SzEngine directional irradiance probes with six directional distance moments.
+// Original implementation; no Unreal or RTXGI SDK shader dependency.
+#include "GITraceCommon.hlsli"
 #include "DDGICommon.hlsli"
-#include "AtmosphereV2.hlsli"
-#include "/RTXGI/shaders/ddgi/include/ProbeRayCommon.hlsl"
-RaytracingAccelerationStructure DDGIScene : register(t5);
-ByteAddressBuffer DDGIMeshes[] : register(t0,space2);
-struct DDGIMaterial {float4 albedo;float4 emission;uint4 map;float4 uv;};
-StructuredBuffer<DDGIMaterial> DDGIMaterials : register(t24);
-ByteAddressBuffer DDGILights : register(t11);
-RWTexture2DArray<float4> DDGIRays : register(u0);
-cbuffer TraceLighting : register(b4) {float4 DDGISun;float4 DDGISunColor;float4 DDGISky;}
-float3 DDGILinear(float3 color){color=saturate(color);return lerp(color/12.92f,pow((color+.055f)/1.055f,2.4f),step(.04045f,color));}
-float4 DDGIAlbedo(uint instance,uint primitive,float2 bary)
-{
-    DDGIMaterial mat=DDGIMaterials[instance];
-    if(mat.map.y==0)return 1;
-    uint3 indices=DDGIMeshes[NonUniformResourceIndex(instance*3+1)].Load3(primitive*12);
-    float2 a=asfloat(DDGIMeshes[NonUniformResourceIndex(instance*3)].Load2(indices.x*36+24));
-    float2 b=asfloat(DDGIMeshes[NonUniformResourceIndex(instance*3)].Load2(indices.y*36+24));
-    float2 c=asfloat(DDGIMeshes[NonUniformResourceIndex(instance*3)].Load2(indices.z*36+24));
-    float2 uv=(a*(1-bary.x-bary.y)+b*bary.x+c*bary.y)*mat.uv.xy+mat.uv.zw;
-    uint2 p=uint2(frac(uv)*mat.map.y);
-    uint packed=DDGIMeshes[NonUniformResourceIndex(instance*3+2)].Load(mat.map.x+4*(p.y*mat.map.y+p.x));
-    float4 color=float4((packed>>16)&255,(packed>>8)&255,packed&255,packed>>24)/255.0f;
-    color.rgb=lerp(color.rgb/12.92f,pow((color.rgb+.055f)/1.055f,2.4f),step(.04045f,color.rgb));
-    return color;
-}
-[numthreads(8,8,1)]
-void ResetDDGI(uint3 tid:SV_DispatchThreadID)
-{
-    uint w,h,layers;DDGIRays.GetDimensions(w,h,layers);
-    if(all(tid<uint3(w,h,layers)))DDGIRays[tid]=0;
-}
-bool DDGIShadow(float3 p,float3 d,float distance)
-{
-    RayDesc ray;ray.Origin=p;ray.Direction=d;ray.TMin=0.005f;ray.TMax=distance;
-    RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> q;
-    q.TraceRayInline(DDGIScene,0,255,ray);
-    while(q.Proceed()){
-        if(q.CandidateType()==CANDIDATE_NON_OPAQUE_TRIANGLE &&
-            DDGIAlbedo(q.CandidateInstanceIndex(),q.CandidatePrimitiveIndex(),q.CandidateTriangleBarycentrics()).a>=DDGIMaterials[q.CandidateInstanceIndex()].albedo.a)
-            q.CommitNonOpaqueTriangleHit();
-    }
-    return q.CommittedStatus()!=COMMITTED_NOTHING;
-}
+StructuredBuffer<float4> PreviousProbes : register(t21);
+RWStructuredBuffer<float4> OutputProbes : register(u0);
+cbuffer GILighting : register(b4) { float4 GISun; float4 GISunColor; float4 GISky; }
+groupshared float3 sharedL0[32],sharedLx[32],sharedLy[32],sharedLz[32];
+groupshared float4 sharedDepth[6][32];
+groupshared float sharedBack[32];
+
 [numthreads(32,1,1)]
-void TraceDDGI(uint3 tid:SV_DispatchThreadID)
+void TraceLocalGI(uint3 group:SV_GroupID,uint lane:SV_GroupIndex)
 {
-    DDGIVolumeDescGPU volume=UnpackDDGIVolumeDescGPU(SzDDGIVolume[0]);
-    uint rayIndex=tid.x, probeIndex=tid.y;
-    if(rayIndex>=volume.probeNumRays || probeIndex>=uint(volume.probeCounts.x*volume.probeCounts.y*volume.probeCounts.z))return;
-    int3 coords=DDGIGetProbeCoords(probeIndex,volume);
-    uint storageIndex=DDGIGetScrollingProbeIndex(coords,volume);
-    if(volume.probeClassificationEnabled && DDGILoadProbeState(storageIndex,SzDDGIData,volume)==RTXGI_DDGI_PROBE_STATE_INACTIVE && rayIndex>=RTXGI_DDGI_NUM_FIXED_RAYS)return;
-    float3 origin=DDGIGetProbeWorldPosition(coords,volume,SzDDGIData);
-    float3 direction=DDGIGetProbeRayDirection(rayIndex,volume);
-    uint3 output=DDGIGetRayDataTexelCoords(rayIndex,storageIndex,volume);
-    RayDesc ray;ray.Origin=origin;ray.Direction=direction;ray.TMin=0;ray.TMax=volume.probeMaxRayDistance;
-    RayQuery<RAY_FLAG_NONE> q;
-    q.TraceRayInline(DDGIScene,0,255,ray);
-    while(q.Proceed()){
-        if(q.CandidateType()==CANDIDATE_NON_OPAQUE_TRIANGLE &&
-            DDGIAlbedo(q.CandidateInstanceIndex(),q.CandidatePrimitiveIndex(),q.CandidateTriangleBarycentrics()).a>=DDGIMaterials[q.CandidateInstanceIndex()].albedo.a)
-            q.CommitNonOpaqueTriangleHit();
+    SzGIVolume volume=SzGIMetadata[0];
+    uint probe=group.x;
+    uint3 p=uint3(probe%volume.counts.x,(probe/volume.counts.x)%volume.counts.y,
+        probe/(volume.counts.x*volume.counts.y));
+    // Never trace from a relocated point and later interpolate as if it
+    // were the original grid point. A probe inside geometry is classified
+    // from backface statistics instead.
+    float spacing=volume.originSpacing.w;
+    float3 origin=volume.originSpacing.xyz+float3(p)*spacing;
+    float3 sunDir=GISun.xyz;
+    float3 sunRadiance=GITraceLinear(GISunColor.rgb)*max(GISunColor.w,0.0f)*
+        SzAtmoSunT(SZ_R+max(.002f,origin.y*.001f),sunDir.y);
+    uint rays=max(32u,(uint)GISky.y);
+    uint i=lane*(rays/32u)+(uint)GISky.w;
+    float y=1.0f-2.0f*(i+.5f)/rays;
+    float a=i*2.39996323f;
+    float radial=sqrt(max(0.0f,1.0f-y*y));
+    float3 dir=float3(radial*cos(a),y,radial*sin(a));
+    float hitDistance;
+    // The visible renderer supplies analytic sky diffuse. Cache only the
+    // bounced surface term here, preventing a second unoccluded sky term.
+    float3 value=GITraceSurfaceRadiance(origin,dir,sunDir,sunRadiance,0.0f,
+        .02f,150.0f,true,2,hitDistance);
+    value=all(isfinite(value))?clamp(value,0.0f,30.0f)/32.0f:0;
+    sharedL0[lane]=value;sharedLx[lane]=value*dir.x;
+    sharedLy[lane]=value*dir.y;sharedLz[lane]=value*dir.z;
+    sharedBack[lane]=hitDistance<0.0f?1.0f/32.0f:0.0f;
+    float dist=clamp(abs(hitDistance)/spacing,0.0f,4.0f);
+    [unroll]for(uint f=0;f<6;f++){
+        float w=pow(max(0.0f,dir[f/2]*(f%2==0?1.0f:-1.0f)),4.0f);
+        sharedDepth[f][lane]=float4(w*dist,w*dist*dist,w,0);
     }
-    if(q.CommittedStatus()==COMMITTED_NOTHING){
-        // A miss samples the independent sky, not the directional-light tint.
-        // Actual hits still bounce the colored solar radiance below.
-        float3 sky=SzAtmoSky(direction)*max(DDGISunColor.w,0.0f)*max(DDGISky.x,0.0f);
-        DDGIStoreProbeRayMiss(DDGIRays,output,volume,sky);return;
+    GroupMemoryBarrierWithGroupSync();
+    for(uint width=16;width>0;width/=2){
+        if(lane<width){
+            sharedL0[lane]+=sharedL0[lane+width];
+            sharedLx[lane]+=sharedLx[lane+width];
+            sharedLy[lane]+=sharedLy[lane+width];
+            sharedLz[lane]+=sharedLz[lane+width];
+            sharedBack[lane]+=sharedBack[lane+width];
+            [unroll]for(uint f=0;f<6;f++)sharedDepth[f][lane]+=sharedDepth[f][lane+width];
+        }
+        GroupMemoryBarrierWithGroupSync();
     }
-    float distance=q.CommittedRayT();
-    uint instance=q.CommittedInstanceIndex();
-    DDGIMaterial mat=DDGIMaterials[instance];
-    if(!q.CommittedTriangleFrontFace()&&mat.emission.w==0){
-        DDGIStoreProbeRayBackfaceHit(DDGIRays,output,volume,distance);return;
+    if(lane==0){
+        int3 old=int3(p)+volume.previousOffset.xyz;
+        bool overlap=all(old>=0)&&all(old<int3(volume.counts.xyz));
+        float history=overlap?saturate(GISky.z):0;
+        uint oldIndex=overlap?((uint(old.z)*volume.counts.y+uint(old.y))*volume.counts.x+uint(old.x))*SZ_GI_STRIDE:0;
+        uint at=probe*SZ_GI_STRIDE;
+        // First-order directional radiance moments. L0 + 2 L1 dot n is
+        // the clamped first-order cosine convolution divided by pi.
+        float4 coeff[4]={float4(sharedL0[0],sharedBack[0]),float4(sharedLx[0],0),
+            float4(sharedLy[0],0),float4(sharedLz[0],0)};
+        [unroll]for(uint k=0;k<4;k++){
+            OutputProbes[at+k]=history>0?lerp(coeff[k],PreviousProbes[oldIndex+k],history):coeff[k];
+        }
+        [unroll]for(uint f=0;f<6;f++){
+            float4 m=sharedDepth[f][0];
+            float4 curr=float4(m.xy/max(m.z,1e-6f),m.z>1e-6f?1.0f:0.0f,0.0f);
+            if(history>0){
+                float4 prev=PreviousProbes[oldIndex+4+f];
+                if(curr.z<=0)curr=prev;
+                else if(prev.z>0)curr=lerp(curr,prev,history);
+            }
+            OutputProbes[at+4+f]=curr;
+        }
     }
-    if((volume.probeRelocationEnabled||volume.probeClassificationEnabled)&&rayIndex<RTXGI_DDGI_NUM_FIXED_RAYS){
-        DDGIStoreProbeRayFrontfaceHit(DDGIRays,output,volume,distance);return;
-    }
-    uint3 indices=DDGIMeshes[NonUniformResourceIndex(instance*3+1)].Load3(q.CommittedPrimitiveIndex()*12);
-    float3 a=asfloat(DDGIMeshes[NonUniformResourceIndex(instance*3)].Load3(indices.x*36));
-    float3 b=asfloat(DDGIMeshes[NonUniformResourceIndex(instance*3)].Load3(indices.y*36));
-    float3 c=asfloat(DDGIMeshes[NonUniformResourceIndex(instance*3)].Load3(indices.z*36));
-    float3 normal=normalize(mul(cross(b-a,c-a),(float3x3)q.CommittedWorldToObject3x4()));
-    if(dot(normal,direction)>0)normal=-normal;
-    float3 hit=origin+direction*distance;
-    float3 offset=hit+normal*0.01f;
-    mat.albedo.rgb*=DDGIAlbedo(instance,q.CommittedPrimitiveIndex(),q.CommittedTriangleBarycentrics()).rgb;
-    float3 incident=0;
-    float ndl=saturate(dot(normal,DDGISun.xyz));
-    if(ndl>0&&!DDGIShadow(offset,DDGISun.xyz,volume.probeMaxRayDistance))
-        incident+=DDGILinear(DDGISunColor.rgb)*DDGISunColor.w*SzAtmoSunT(SZ_R+max(.002f,hit.y*.001f),DDGISun.y)*ndl;
-    uint count=DDGILights.Load(0);
-    for(uint i=0;i<count;++i){
-        uint addr=32+i*64;
-        float4 pos=asfloat(DDGILights.Load4(addr)),color=asfloat(DDGILights.Load4(addr+16));
-        float4 axis=asfloat(DDGILights.Load4(addr+32)),spot=asfloat(DDGILights.Load4(addr+48));
-        float3 delta=pos.xyz-hit;float d2=max(dot(delta,delta),0.0001f),d=sqrt(d2);float3 l=delta/d;
-        float attenuation=pos.w/max(d2,.04f);
-        if(color.w>0)attenuation*=pow(saturate(1-pow(d/color.w,4)),2);
-        if(axis.w>0)attenuation*=pow(saturate((dot(-l,axis.xyz)-spot.y)/max(spot.x-spot.y,.0001f)),2);
-        float cosine=saturate(dot(normal,l));
-        if(attenuation*cosine>0&&!DDGIShadow(offset,l,max(0.006f,d-0.02f)))incident+=DDGILinear(color.rgb)*(attenuation*cosine);
-    }
-    float weight=DDGIGetVolumeBlendWeight(hit,volume);
-    float3 indirect=0;
-    if(weight>0)indirect=max(0,DDGIGetVolumeIrradiance(hit,DDGIGetSurfaceBias(normal,direction,volume),normal,volume,SzDDGIResources()))*weight;
-    if(!all(isfinite(indirect)))indirect=0;
-    float3 radiance=max(0,mat.emission.rgb+min(mat.albedo.rgb,0.95f)*(incident+indirect)/3.14159265359f);
-    if(!all(isfinite(radiance)))radiance=0;
-    DDGIStoreProbeRayFrontfaceHit(DDGIRays,output,volume,radiance,distance);
 }
