@@ -87,10 +87,8 @@ float3 GITraceAlbedo(uint instance, uint primitive, float2 bary)
 
 // Encode a world-space normal of a committed triangle hit, flipped so it
 // always faces the incoming direction.
-float3 GITraceHitNormal(RayQuery<RAY_FLAG_NONE> q, float3 direction)
+float3 GITraceHitNormal(uint instance,uint primitive,float3x4 worldToObject,float3 direction)
 {
-    const uint instance=q.CommittedInstanceIndex();
-    const uint primitive=q.CommittedPrimitiveIndex();
     uint3 idx=GITraceMeshes[NonUniformResourceIndex(instance*3+1)].Load3(primitive*12);
     float3 a=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.x*36));
     float3 b=asfloat(GITraceMeshes[NonUniformResourceIndex(instance*3)].Load3(idx.y*36));
@@ -98,7 +96,7 @@ float3 GITraceHitNormal(RayQuery<RAY_FLAG_NONE> q, float3 direction)
     // The cross product is an object-space geometric normal, not a row
     // of the instance matrix. Row multiplication by world-to-object
     // applies the inverse transpose, including non-uniform scale.
-    float3 n=mul(cross(b-a,c-a),(float3x3)q.CommittedWorldToObject3x4());
+    float3 n=mul(cross(b-a,c-a),(float3x3)worldToObject);
     float len2=dot(n,n);
     if(!isfinite(len2)||len2<1e-16f)return -direction;
     n*=rsqrt(len2);
@@ -205,7 +203,7 @@ float3 GITraceSurfaceRadianceCore(float3 origin, float3 direction, float3 sunDir
     if (!q.CommittedTriangleFrontFace() && mat.emission.w == 0.0f){
         hitDistance=-max(hitDistance,.0001f);return missFill;
     }
-    normal = GITraceHitNormal(q, direction);
+    normal=GITraceHitNormal(instance,q.CommittedPrimitiveIndex(),q.CommittedWorldToObject3x4(),direction);
     if (dot(normal, direction) > 0.0f) normal = -normal;
     float3 hit = origin + direction * q.CommittedRayT();
     surfacePoint = hit + normal * 0.012f;

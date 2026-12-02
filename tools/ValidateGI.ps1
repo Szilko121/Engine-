@@ -29,7 +29,7 @@ function Capture([string]$scene,[string]$label,[string]$options,[int]$expectedRa
     if($output -notmatch '\[DX12 validation\]\s+0\s+errors?' -or $output -match '(?im)\[ERROR\]|\[DX12 validation\]\s+[1-9][0-9]*\s+errors?'){throw "$label GPU validation failed"}
     if($expectedRays -gt 0 -and $output -notmatch '\[Local GI\] 2048 ray-traced probes initialized'){throw "$label local GI volume did not initialize"}
     if($expectedRays -eq 0 -and $output -match '\[Local GI\] 2048 ray-traced probes initialized'){throw "$label GI initialized despite disabled override"}
-    if($expectedRays -gt 0 -and $label -notlike 'debug-*' -and $output -notmatch '\[GI\] Screen-space gather pipeline ready'){throw "$label screen GI pipeline did not initialize"}
+    if($expectedRays -gt 0 -and $label -notlike 'debug-*' -and $output -notmatch '\[GI\] Screen-space gather pipeline ready \(half-resolution trace \+ bilateral resolve\)'){throw "$label screen GI pipeline did not initialize"}
     Write-Host "$label passed"
 }
 if(!$CoastalOnly){

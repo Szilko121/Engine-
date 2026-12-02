@@ -34,3 +34,17 @@ This patch implements original SzEngine HLSL/C++ against its existing DX12 API.
 - Windows/DXC/DXR execution unavailable in this source-editing session.
   ValidateGI.ps1 uses the existing scene path and requires the screen pipeline
   log. A passing GPU validation does not establish photorealistic correctness.
+
+## Half-resolution screen gather and bilateral resolve
+
+The next change separates ray tracing/temporal accumulation from the full
+resolution composite. History and normal/depth validation targets are
+ceil(width/2) by ceil(height/2); 2 cosine rays are traced per tile instead of
+per full-resolution pixel. A 3x3 depth-plane/normal/spatial filter reconstructs
+full resolution GI and falls back to forward probe lighting on rejected
+neighbors. Separate immutable per-frame descriptor tables bind previous and
+current histories. There is still a full-resolution colour pass, and the
+positive-only residual remains an approximation. At 1920x1080 this reduces
+the screen gather's maximum primary ray count from 4,147,200 to 1,036,800;
+the probe pass adds 65,536 primary rays, and shadow/bounce rays are additional.
+These are mathematical counts, not measured GPU timings.

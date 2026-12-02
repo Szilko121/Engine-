@@ -22,7 +22,8 @@ constexpr UINT ProbeX=16,ProbeY=8,ProbeZ=16,ProbeCount=ProbeX*ProbeY*ProbeZ;
 constexpr UINT MeshDescriptors=32768,ProbeStride=10;
 constexpr UINT ScreenSrvCount=10,ScreenRtvCount=5;
 constexpr UINT ScreenBase=32+MeshDescriptors*DX12Context::FrameCount;
-constexpr UINT HeapSize=ScreenBase+ScreenSrvCount*DX12Context::FrameCount;
+constexpr UINT HeapSize=ScreenBase+2*ScreenSrvCount*DX12Context::FrameCount;
+constexpr UINT ScreenTable(UINT frame,UINT pass){return ScreenBase+(frame*2+pass)*ScreenSrvCount;}
 void Check(HRESULT hr,const char* text){if(FAILED(hr))throw std::runtime_error(text);}
 void Barrier(ID3D12GraphicsCommandList* cmd,ID3D12Resource* resource,D3D12_RESOURCE_STATES before,D3D12_RESOURCE_STATES after){
     if(before==after)return;
@@ -91,7 +92,7 @@ struct DX12DDGI::Impl {
     };
     std::unordered_map<UINT,std::unique_ptr<View>> views;
     ComPtr<ID3D12RootSignature> root,screenRoot,screenRootMs;
-    ComPtr<ID3D12PipelineState> pso,screenPso,screenPsoMs;
+    ComPtr<ID3D12PipelineState> pso,screenPso,screenPsoMs,compositePso,compositePsoMs;
     bool screenTried=false;
     void InitializeProbePass(ID3D12Device* device){
         if(pso)return;
@@ -138,14 +139,16 @@ struct DX12DDGI::Impl {
         if(screenTried)return false;
         screenTried=true;
         auto vs=CompileShaderFile(MYENGINE_SHADER_DIR L"/GIScreen.hlsl",L"ScreenVS",L"vs_6_5");
-        auto loadPixelShader=[&](int mode){
+        auto loadPixelShader=[&](int mode,const wchar_t* entry){
             std::string source=ReadShaderSource("GIScreen.hlsl");
             source="#define GI_MSAA_READ "+std::to_string(mode)+"\n"+source;
-            return CompileShader(source.c_str(),L"ScreenPS",L"ps_6_5");
+            return CompileShader(source.c_str(),entry,L"ps_6_5");
         };
-        auto ps=loadPixelShader(0);
-        auto psMs=loadPixelShader(1);
-        if(!vs||!ps||!psMs){std::cerr<<"[GI] Screen gather shader compilation failed\n";return false;}
+        auto ps=loadPixelShader(0,L"ScreenPS");
+        auto psMs=loadPixelShader(1,L"ScreenPS");
+        auto composite=loadPixelShader(0,L"CompositePS");
+        auto compositeMs=loadPixelShader(1,L"CompositePS");
+        if(!vs||!ps||!psMs||!composite||!compositeMs){std::cerr<<"[GI] Screen gather shader compilation failed\n";return false;}
         D3D12_DESCRIPTOR_RANGE ranges[4]{};
         ranges[0]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,5,0,0,0};
         ranges[1]={D3D12_DESCRIPTOR_RANGE_TYPE_SRV,1,20,0,5};
@@ -186,10 +189,9 @@ struct DX12DDGI::Impl {
         if(!buildSignature(false,screenRoot)||!buildSignature(true,screenRootMs))return false;
         D3D12_GRAPHICS_PIPELINE_STATE_DESC pipeline{};
         pipeline.PrimitiveTopologyType=D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-        pipeline.NumRenderTargets=3;
+        pipeline.NumRenderTargets=2;
         pipeline.RTVFormats[0]=DX12Context::SceneColorFormat;
         pipeline.RTVFormats[1]=DX12Context::SceneColorFormat;
-        pipeline.RTVFormats[2]=DX12Context::SceneColorFormat;
         pipeline.SampleMask=UINT_MAX;
         pipeline.SampleDesc.Count=1;
         pipeline.BlendState=DefaultBlend();
@@ -205,7 +207,15 @@ struct DX12DDGI::Impl {
         pipeline.PS={psMs->GetBufferPointer(),psMs->GetBufferSize()};
         if(FAILED(device->CreateGraphicsPipelineState(&pipeline,IID_PPV_ARGS(&screenPsoMs)))){
             std::cerr<<"[GI] Screen gather MSAA PSO failed\n";return false;}
-        std::cout<<"[GI] Screen-space gather pipeline ready\n";
+        pipeline.NumRenderTargets=1;
+        pipeline.RTVFormats[1]=DXGI_FORMAT_UNKNOWN;
+        pipeline.pRootSignature=screenRoot.Get();
+        pipeline.PS={composite->GetBufferPointer(),composite->GetBufferSize()};
+        if(FAILED(device->CreateGraphicsPipelineState(&pipeline,IID_PPV_ARGS(&compositePso))))return false;
+        pipeline.pRootSignature=screenRootMs.Get();
+        pipeline.PS={compositeMs->GetBufferPointer(),compositeMs->GetBufferSize()};
+        if(FAILED(device->CreateGraphicsPipelineState(&pipeline,IID_PPV_ARGS(&compositePsoMs))))return false;
+        std::cout<<"[GI] Screen-space gather pipeline ready (half-resolution trace + bilateral resolve)\n";
         return true;
     }
     void CreateScreenResources(ID3D12Device* device,View& v,UINT width,UINT height){
@@ -214,7 +224,7 @@ struct DX12DDGI::Impl {
         heapDesc.Type=D3D12_DESCRIPTOR_HEAP_TYPE_RTV;heapDesc.NumDescriptors=ScreenRtvCount;heapDesc.Flags=D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
         Check(device->CreateDescriptorHeap(&heapDesc,IID_PPV_ARGS(&v.rtv)),"GI screen RTV heap failed");
         D3D12_RESOURCE_DESC texture{};texture.Dimension=D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-        texture.Width=width;texture.Height=height;texture.DepthOrArraySize=1;texture.MipLevels=1;
+        texture.Width=(width+1)/2;texture.Height=(height+1)/2;texture.DepthOrArraySize=1;texture.MipLevels=1;
         texture.Format=DX12Context::SceneColorFormat;texture.SampleDesc.Count=1;
         texture.Flags=D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
         D3D12_HEAP_PROPERTIES memory{D3D12_HEAP_TYPE_DEFAULT};
@@ -226,6 +236,7 @@ struct DX12DDGI::Impl {
         for(auto& normal:v.normalHistory)
             Check(device->CreateCommittedResource(&memory,D3D12_HEAP_FLAG_NONE,&texture,
                 D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,&clear,IID_PPV_ARGS(&normal)),"GI normal history allocation failed");
+        texture.Width=width;texture.Height=height;
         Check(device->CreateCommittedResource(&memory,D3D12_HEAP_FLAG_NONE,&texture,
             D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,&clear,IID_PPV_ARGS(&v.colour)),
             "GI screen output allocation failed");
@@ -246,9 +257,9 @@ struct DX12DDGI::Impl {
         std::cout<<"[GI] Screen-space gather targets "<<width<<"x"<<height<<"\n";
     }
     static constexpr DXGI_FORMAT ScreenGeometryFormat = DXGI_FORMAT_R32G32B32A32_FLOAT;
-    void RefreshScreenSources(ID3D12Device* device,View& v,UINT frame,const DX12DDGI::ScreenInputs& in){
+    void RefreshScreenSources(ID3D12Device* device,View& v,UINT frame,UINT pass,const DX12DDGI::ScreenInputs& in){
         v.screenSamples=in.msaaSamples;
-        auto cpu=[&](UINT slot){return v.CPU(ScreenBase+frame*ScreenSrvCount+slot);};
+        auto cpu=[&](UINT slot){return v.CPU(ScreenTable(frame,pass)+slot);};
         const bool ms=in.msaaSamples>1;
         auto create=[&](ID3D12Resource* resource,DXGI_FORMAT format,UINT slot,bool multisample){
             D3D12_SHADER_RESOURCE_VIEW_DESC d{};d.Format=format;
@@ -420,21 +431,25 @@ bool DX12DDGI::CompositeGI(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,U
         impl->CreateScreenResources(device,v,targetWidth,targetHeight);
     }
     const bool resetHistory=!v.screenValid||v.lastScreenUpdate+1!=v.updates||v.screenSamples!=in.msaaSamples||in.reset>.5f;
-    impl->RefreshScreenSources(device,v,frame,in);
-    auto srvCpu=[&](UINT slot){return v.CPU(ScreenBase+frame*ScreenSrvCount+slot);};
+    impl->RefreshScreenSources(device,v,frame,0,in);
+    impl->RefreshScreenSources(device,v,frame,1,in);
+    auto srvCpu=[&](UINT pass,UINT slot){return v.CPU(ScreenTable(frame,pass)+slot);};
     const UINT read=v.screenWrite,write=1-v.screenWrite;
     D3D12_SHADER_RESOURCE_VIEW_DESC hd{};
     hd.Format=DX12Context::SceneColorFormat;
     hd.Shader4ComponentMapping=D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
     hd.ViewDimension=D3D12_SRV_DIMENSION_TEXTURE2D;hd.Texture2D.MipLevels=1;
-    device->CreateShaderResourceView(v.history[read].Get(),&hd,srvCpu(4));
-    device->CreateShaderResourceView(v.normalHistory[read].Get(),&hd,srvCpu(9));
+    device->CreateShaderResourceView(v.history[read].Get(),&hd,srvCpu(0,4));
+    device->CreateShaderResourceView(v.normalHistory[read].Get(),&hd,srvCpu(0,9));
+    device->CreateShaderResourceView(v.history[write].Get(),&hd,srvCpu(1,4));
+    device->CreateShaderResourceView(v.normalHistory[write].Get(),&hd,srvCpu(1,9));
     D3D12_SHADER_RESOURCE_VIEW_DESC pd{};
     pd.Format=DXGI_FORMAT_UNKNOWN;
     pd.ViewDimension=D3D12_SRV_DIMENSION_BUFFER;
     pd.Shader4ComponentMapping=D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
     pd.Buffer.NumElements=ProbeCount*ProbeStride;pd.Buffer.StructureByteStride=16;
-    device->CreateShaderResourceView(v.probes[v.front].Get(),&pd,srvCpu(5));
+    device->CreateShaderResourceView(v.probes[v.front].Get(),&pd,srvCpu(0,5));
+    device->CreateShaderResourceView(v.probes[v.front].Get(),&pd,srvCpu(1,5));
 
     ScreenGather gather{};
     gather.clipToWorld=in.clipToWorld;
@@ -446,34 +461,40 @@ bool DX12DDGI::CompositeGI(ID3D12Device* device,ID3D12GraphicsCommandList* cmd,U
     gather.viewportInfo={float(in.left),float(in.top),float(in.left+in.width),float(in.top+in.height)};
     if(v.uboMapped)std::memcpy(v.uboMapped+frame*256,&gather,sizeof(gather));
 
-    Barrier(cmd,v.colour.Get(),D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET);
+    auto bind=[&](UINT pass){
+        auto* heap=v.heap.Get();cmd->SetDescriptorHeaps(1,&heap);
+        cmd->SetGraphicsRootSignature(in.msaaSamples>1?impl->screenRootMs.Get():impl->screenRoot.Get());
+        cmd->SetGraphicsRootDescriptorTable(0,v.GPU(ScreenTable(frame,pass)));
+        cmd->SetGraphicsRootDescriptorTable(7,v.GPU(32+v.lastFrame*MeshDescriptors));
+        cmd->SetGraphicsRootShaderResourceView(1,in.tlas);
+        cmd->SetGraphicsRootShaderResourceView(2,in.materials);
+        cmd->SetGraphicsRootShaderResourceView(3,in.lights);
+        cmd->SetGraphicsRootShaderResourceView(4,in.atmosphere);
+        cmd->SetGraphicsRootShaderResourceView(5,v.metadata[v.lastFrame]->GetGPUVirtualAddress());
+        cmd->SetGraphicsRootConstantBufferView(6,v.ubo->GetGPUVirtualAddress()+frame*256);
+        cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    };
     Barrier(cmd,v.history[write].Get(),D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET);
     Barrier(cmd,v.normalHistory[write].Get(),D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET);
-    const D3D12_CPU_DESCRIPTOR_HANDLE targets[]={v.colourRtv,v.historyRtv[write],v.normalRtv[write]};
-    cmd->OMSetRenderTargets(3,targets,FALSE,nullptr);
-    // CopyIntoSceneOutput copies the entire resource; pixels outside the
-    // actual scene viewport must also be initialized by the pass-through.
-    D3D12_VIEWPORT viewport{0,0,float(targetWidth),float(targetHeight),0.0f,1.0f};
-    const D3D12_RECT scissor{0,0,LONG(targetWidth),LONG(targetHeight)};
-    cmd->RSSetViewports(1,&viewport);cmd->RSSetScissorRects(1,&scissor);
+    const D3D12_CPU_DESCRIPTOR_HANDLE targets[]={v.historyRtv[write],v.normalRtv[write]};
+    cmd->OMSetRenderTargets(2,targets,FALSE,nullptr);
+    const UINT lowWidth=(targetWidth+1)/2,lowHeight=(targetHeight+1)/2;
+    D3D12_VIEWPORT lowViewport{0,0,float(lowWidth),float(lowHeight),0,1};
+    D3D12_RECT lowScissor{0,0,LONG(lowWidth),LONG(lowHeight)};
+    cmd->RSSetViewports(1,&lowViewport);cmd->RSSetScissorRects(1,&lowScissor);
     cmd->SetPipelineState(in.msaaSamples>1?impl->screenPsoMs.Get():impl->screenPso.Get());
-    auto* heap=v.heap.Get();cmd->SetDescriptorHeaps(1,&heap);
-    cmd->SetGraphicsRootSignature(in.msaaSamples>1?impl->screenRootMs.Get():impl->screenRoot.Get());
-    cmd->SetGraphicsRootDescriptorTable(0,v.GPU(ScreenBase+frame*ScreenSrvCount));
-    cmd->SetGraphicsRootDescriptorTable(7,v.GPU(32+v.lastFrame*MeshDescriptors));
-    cmd->SetGraphicsRootShaderResourceView(1,in.tlas);
-    cmd->SetGraphicsRootShaderResourceView(2,in.materials);
-    cmd->SetGraphicsRootShaderResourceView(3,in.lights);
-    cmd->SetGraphicsRootShaderResourceView(4,in.atmosphere);
-    cmd->SetGraphicsRootShaderResourceView(5,v.metadata[v.lastFrame]->GetGPUVirtualAddress());
-    cmd->SetGraphicsRootConstantBufferView(6,v.ubo->GetGPUVirtualAddress()+frame*256);
-    cmd->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    cmd->DrawInstanced(3,1,0,0);
-    // The colour target stays in RENDER_TARGET state: DX12Context::
-    // CopyIntoSceneOutput transitions it for the caller. The history is read
-    // as SRV by the next frame, so it returns to PIXEL_SHADER_RESOURCE.
+    bind(0);cmd->DrawInstanced(3,1,0,0);
     Barrier(cmd,v.history[write].Get(),D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     Barrier(cmd,v.normalHistory[write].Get(),D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+
+    Barrier(cmd,v.colour.Get(),D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET);
+    cmd->OMSetRenderTargets(1,&v.colourRtv,FALSE,nullptr);
+    D3D12_VIEWPORT viewport{0,0,float(targetWidth),float(targetHeight),0,1};
+    D3D12_RECT scissor{0,0,LONG(targetWidth),LONG(targetHeight)};
+    cmd->RSSetViewports(1,&viewport);cmd->RSSetScissorRects(1,&scissor);
+    cmd->SetPipelineState(in.msaaSamples>1?impl->compositePsoMs.Get():impl->compositePso.Get());
+    bind(1);cmd->DrawInstanced(3,1,0,0);
+    // CopyIntoSceneOutput consumes the full-resolution colour in RT state.
     v.screenWrite=write;v.screenValid=true;v.lastScreenUpdate=v.updates;
     return true;
 }
