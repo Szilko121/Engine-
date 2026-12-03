@@ -1,5 +1,6 @@
 #include "SzEditor/EditorApp.h"
 #include "../../../src/Core/Application.hpp"
+#include "../../../src/Scene/MaterialAsset.hpp"
 #include "../../../src/Renderer/Graph/KepkockaGraf.hpp"
 #include <unordered_map>
 #include <shellapi.h>
@@ -81,6 +82,13 @@ int EditorApp::Run(const EditorOptions& o) {
     m_asyncCapture=o.asyncCapture;
     try {
         Initialize(o);
+        if (!o.exportWindowsDirectory.empty()) {
+            if (m_playerBuild || o.startupScene.empty())
+                throw std::runtime_error("--export-windows requires the editor and an explicit --scene");
+            const bool ok = ExportWindowsTo(fs::absolute(o.exportWindowsDirectory), false);
+            Shutdown();
+            return ok ? 0 : 6;
+        }
         while (m_window.PumpMessages()) {
             if (m_window.CloseRequested()) { m_window.ClearCloseRequest(); Guard([this] { m_window.Quit(); }); }
             if (m_window.IsMinimized()) { Sleep(30); continue; }
@@ -227,7 +235,7 @@ void EditorApp::Initialize(const EditorOptions& o) {
     m_initialized = true;
         return;
     }
-    if(!m_automationRun) LoadPrefs();
+    if(!m_automationRun && o.exportWindowsDirectory.empty()) LoadPrefs();
     if(o.vsyncExplicit) m_vsync=o.vsync;
     if (o.toneMapping >= 0) m_ctx.toneMapping = o.toneMapping;
     if (o.atmosphereMode >= 0) m_ctx.physicalAtmosphere = o.atmosphereMode==1;
@@ -825,6 +833,20 @@ void EditorApp::MainMenu() {
             m_ctx.scenePath = m_ctx.assets.AbsPath("Assets/Scenes/BMW 2002 - Palm Showcase.szscene");
             SaveScene();
         });
+        if (ImGui::MenuItem("Reflection Room Reference", nullptr, false, c.hasProject)) Guard([this] {
+            OpenSceneFile(m_ctx.assets.AbsPath("Assets/Scenes/Reflection Room Reference.szscene"));
+        });
+        if (ImGui::MenuItem("Open Reflection Room Reference Photo", nullptr, false, c.hasProject)) Guard([this] {
+            const auto directory = m_ctx.project.root / "References";
+            const auto photo = directory / "Reflection Room Reference.jpg";
+            if (!fs::is_regular_file(photo)) {
+                SZ_ERROR("Editor", "Reflection room reference photo is missing: {}", PathToUtf8(photo));
+                return;
+            }
+            const auto result = reinterpret_cast<INT_PTR>(ShellExecuteW(
+                m_window.Handle(), L"open", photo.c_str(), nullptr, directory.c_str(), SW_SHOWNORMAL));
+            if (result <= 32) SZ_ERROR("Editor", "Could not open the reflection room reference photo ({})", result);
+        });
         if (ImGui::MenuItem("New Scene", "Ctrl+N")) Guard([this] { NewScene(); });
         if (ImGui::MenuItem("Open Scene...", "Ctrl+O", false, c.hasProject)) Guard([this] { if (auto p = dialogs::OpenFile(m_window.Handle(), L"Open Scene", L"SzEngine scene (*.szscene)", L"*.szscene")) OpenSceneFile(*p); });
         ImGui::Separator();
@@ -1201,16 +1223,20 @@ void EditorApp::Modals() {
 // ------------------------------------------------------------------ scene / project actions
 void EditorApp::ExportWindows(bool launch) {
     auto parent = dialogs::PickFolder(m_window.Handle(), L"Windows build output folder");
-    if (!parent) return;
+    if (parent) (void)ExportWindowsTo(*parent, launch);
+}
+
+bool EditorApp::ExportWindowsTo(const fs::path& parent, bool launch) {
     std::string gameName = m_ctx.project.name;
     for (char& ch : gameName)
         if (!(ch >= 'a' && ch <= 'z') && !(ch >= 'A' && ch <= 'Z') && !(ch >= '0' && ch <= '9')) ch = '_';
     if (gameName.empty()) gameName = "SzGame";
     const auto executableName = PathFromUtf8(gameName + ".exe");
-    const auto target = *parent / PathFromUtf8(gameName + "_Windows");
+    const auto target = parent / PathFromUtf8(gameName + "_Windows");
     const auto staging = target/"PackageStaging";
     bool createdOutput = false;
     try {
+        fs::create_directories(parent);
         const auto relative = fs::weakly_canonical(target).lexically_relative(fs::weakly_canonical(m_ctx.project.root/"Assets"));
         if (!relative.empty() && *relative.begin() != "..")
             throw std::runtime_error("Choose a build folder outside the project Assets folder.");
@@ -1234,13 +1260,37 @@ void EditorApp::ExportWindows(bool launch) {
         fs::create_directory(staging/"SzData/Renderer");
         copy(source/"assets"/"BMWSunset","SzData/Renderer/BMWSunset");
         copy(source/"assets"/"Materials","SzData/Renderer/Materials");
-        const auto assetsRoot = m_ctx.project.root/"Assets";
+        const auto assetsRoot = fs::weakly_canonical(m_ctx.project.root/"Assets");
+        const auto assetDestination = [&](const fs::path& original) -> fs::path {
+            const auto checked = fs::weakly_canonical(original).lexically_relative(assetsRoot);
+            if (checked.empty() || *checked.begin() == ".." || checked.has_root_path()) return {};
+            return fs::path("SzData/Assets") / original.lexically_normal().lexically_relative(assetsRoot);
+        };
         for (const auto& entry : fs::recursive_directory_iterator(assetsRoot)) {
             if (!entry.is_regular_file() || (entry.path().extension() != ".mat" && entry.path().extension() != ".szmesh")) continue;
-            const auto assetRelative = entry.path().lexically_relative(assetsRoot);
-            const auto destination = fs::path("SzData/Assets")/assetRelative;
+            const auto destination = assetDestination(entry.path());
+            if (destination.empty()) continue;
             fs::create_directories((staging/destination).parent_path());
             copy(entry.path(),destination);
+            if (entry.path().extension() != ".mat") continue;
+            MyEngine::MaterialAsset material;
+            material.File=entry.path();
+            if (!MyEngine::ReadMaterialAsset(material)) continue;
+            for (const auto* ref : {&material.surfacePack, &material.albedoTexture, &material.normalTexture,
+                 &material.roughnessTexture, &material.metallicTexture, &material.occlusionTexture,
+                 &material.coatNormalTexture, &material.detailNormalTexture, &material.detailAlbedoTexture}) {
+                if (ref->empty()) continue;
+                const fs::path relativeMap=PathFromUtf8(*ref);
+                if (relativeMap.has_root_path()) continue;
+                const fs::path sourceMap=(entry.path().parent_path()/relativeMap).lexically_normal();
+                const auto extension = ToLowerAscii(PathToUtf8(sourceMap.extension()));
+                if (extension != ".png" && extension != ".jpg" && extension != ".jpeg" && extension != ".tif" &&
+                    extension != ".tiff" && extension != ".bmp" && extension != ".dds" && extension != ".bgra") continue;
+                const fs::path destMap=assetDestination(sourceMap);
+                if (destMap.empty() || !fs::is_regular_file(sourceMap) || fs::exists(staging/destMap)) continue;
+                fs::create_directories((staging/destMap).parent_path());
+                copy(sourceMap,destMap);
+            }
         }
         if (fs::exists(m_ctx.project.root/"Library"/"Scripts")) {
             fs::create_directory(staging/"SzData/Modules");
@@ -1259,10 +1309,12 @@ void EditorApp::ExportWindows(bool launch) {
             auto code = reinterpret_cast<INT_PTR>(ShellExecuteW(m_window.Handle(),L"open",(target/executableName).c_str(),nullptr,target.c_str(),SW_SHOWNORMAL));
             if (code <= 32) throw std::runtime_error("Could not launch Game.exe");
         }
+        return true;
     } catch (const std::exception& e) {
         std::error_code ignored;
         if (createdOutput) fs::remove_all(staging,ignored);
         SZ_ERROR("Build","{}",e.what());
+        return false;
     }
 }
 
@@ -1305,6 +1357,7 @@ bool EditorApp::OpenSceneFile(const fs::path& abs) {
     else if (m_sceneView && m_ctx.scene->name == "BMW 2002 - Sunset Reference") m_sceneView->UseBMWSunsetReferenceCamera();
     else if (m_sceneView && m_ctx.scene->name == "BMW 2002 - Palm Showcase") m_sceneView->UsePalmShowcaseCamera();
     else if (m_sceneView && m_ctx.scene->name == "RTXGI DDGI Color Bounce") m_sceneView->UseGITestCamera();
+    else if (m_sceneView && m_ctx.scene->name == "Reflection Room Reference") m_sceneView->UseReflectionRoomCamera();
     m_ctx.undo.Clear(); m_ctx.selection.Clear();
     SZ_INFO("Editor", "Opened scene '{}' ({} objects)", PathToUtf8(abs.filename()), m_ctx.scene->Count());
     return true;

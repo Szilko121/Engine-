@@ -1,6 +1,7 @@
 #pragma once
 // Linux stand-in for the real renderer header (declares only what EditorContext needs).
 #include "SzScene/Scene.h"
+#include "SzRenderer/DDGIPreviewSettings.h"
 namespace sz {
 namespace rhi { class Device; }
 struct LineVertex { float x, y, z; u32 color; };

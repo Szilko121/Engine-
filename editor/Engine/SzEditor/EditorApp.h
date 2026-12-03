@@ -14,6 +14,7 @@ struct EditorOptions {
     bool openBMW = false, openGTADemo = false, openPalmShowcase = false, startPlaying = false;
     fs::path capturePath;
     fs::path startupScene;
+    fs::path exportWindowsDirectory;
     bool captureViewport=false;
     int captureSequence=0;
     bool asyncCapture=false;
@@ -58,6 +59,7 @@ private:
     fs::path m_runtimeCache;
     bool m_playerBuild = false;
     void ExportWindows(bool launch);
+    bool ExportWindowsTo(const fs::path& parent, bool launch);
     bool m_captureFailed = false;
     bool m_captureViewport = false;
     bool m_asyncCapture=false;

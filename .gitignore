@@ -19,3 +19,8 @@
 .env.*
 *.key
 *.pem
+
+# Generated Reflection Room assets.
+/Projects/My Project/Assets/Reflection Reference/*.png
+/Projects/My Project/Assets/Reflection Reference/*.szmesh
+/Projects/My Project/Assets/Reflection Reference/*.tmp

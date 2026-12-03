@@ -27,6 +27,10 @@ if errorlevel 1 (
     goto :failed_in_project
 )
 
+echo Preparing Reflection Room materials on first run...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\PrepareReflectionRoom.ps1"
+if errorlevel 1 echo [WARNING] Reflection Room textures unavailable. Rerun tools\PrepareReflectionRoom.ps1 before opening the demo.
+
 echo [3/3] Launching SzEngine Next...
 if not exist "build\vs2022\bin\Release\SzEngine Next.exe" (
     echo [ERROR] SzEngine Next.exe was not found after the build.
