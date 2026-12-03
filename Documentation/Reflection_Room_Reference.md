@@ -18,7 +18,7 @@ sources and is not full ray-traced specular.
 `tools/BuildReflectionRoom.ps1` prepares assets, builds the editor, exports
 the current demo scene via `--export-windows` and verifies the resulting
 player and content vault exist. It then starts the player unless
-`-NoLaunch` is set. Requires Git LFS assets, CMake, VS 2022 and the Windows SDK.
+`-NoLaunch` is set. Requires CMake, VS 2022 and the Windows SDK.
 The directory printed as PLAYER contains the EXE, DXC DLLs and SzContent;
 keep them together. Existing exports are not overwritten. The editor's
 export now copies map dependencies inside project Assets without reaching
@@ -71,3 +71,32 @@ physical atmosphere with the native reflection pass. This is screen-space
 clear-coat replacement, not a planar probe or a baked reflection.
 The fixed camera uses f/8, 1/125 s, ISO 100, -0.40 EV compensation and a
 6000 K white balance; its framing and lens FOV are unchanged.
+
+## If checkout or preparation runs out of disk space
+
+The room does not require the 4K hornbeam or the other large demo LFS assets.
+For a fresh, **unmodified** room clone whose first checkout failed, run this
+from that clone's root in PowerShell. This reuses the already downloaded Git
+objects rather than cloning again:
+
+```powershell
+$env:GIT_LFS_SKIP_SMUDGE = '1'
+git restore --source=HEAD --staged --worktree -- .
+git pull --ff-only
+Remove-Item Env:GIT_LFS_SKIP_SMUDGE
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\BuildReflectionRoom.ps1
+```
+
+Check that each Git command succeeds before continuing. Do not use the restore
+command in a checkout with uncommitted changes. Do not run `git lfs pull` for
+a room-only trial. Without LFS assets, other demos such as the BMW or forest
+may look incomplete.
+
+The build script checks available space before model extraction, and does not
+bake the separate GI Window Room textures unless `-IncludeGIWindowRoom` is set.
+With all paths on one drive, leave at least 7 GiB free before a game export;
+leave extra if using a full, hydrated checkout. The editor-only trial is
+`-EditorOnly`. To direct large build intermediates and the export to a drive
+with space, use e.g. `-BuildDirectory D:\SzEngineBuild -OutputDirectory D:\SzEngineExports`.
+The source drive still needs space for generated scene files, and Windows
+may also need free space on the system drive for temporary files.

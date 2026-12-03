@@ -8,13 +8,22 @@ foreach ($mesh in 'BevelPanel','PlankFloor') {
     if (Test-Path -LiteralPath $model -PathType Leaf) { continue }
     $archive = Join-Path $folder "$mesh.szmesh.gz"
     if (!(Test-Path -LiteralPath $archive -PathType Leaf)) { throw "Required model archive not present: $archive" }
-    $inputFile = [IO.File]::OpenRead($archive)
-    $stream = [IO.Compression.GZipStream]::new($inputFile, [IO.Compression.CompressionMode]::Decompress)
+    $temporary = "$model.tmp"
     try {
-        $outputFile = [IO.File]::Create("$model.tmp")
-        try { $stream.CopyTo($outputFile) } finally { $outputFile.Dispose() }
-    } finally { $stream.Dispose(); $inputFile.Dispose() }
-    [IO.File]::Move("$model.tmp", $model)
+        $inputFile = [IO.File]::OpenRead($archive)
+        try {
+            $stream = [IO.Compression.GZipStream]::new($inputFile, [IO.Compression.CompressionMode]::Decompress)
+            try {
+                $outputFile = [IO.File]::Create($temporary)
+                try { $stream.CopyTo($outputFile) } finally { $outputFile.Dispose() }
+            } finally { $stream.Dispose() }
+        } finally { $inputFile.Dispose() }
+        [IO.File]::Move($temporary, $model)
+    } finally {
+        if ([IO.File]::Exists($temporary)) {
+            Remove-Item -LiteralPath $temporary -ErrorAction SilentlyContinue
+        }
+    }
 }
 $names = foreach ($p in 'OakFloor_V2','Walnut_V2','Cladding_V2','Graphite_V2') { foreach($s in 'BaseColor','Normal_DX','Roughness') { "$($p)_$s.png" } }
 if (@($names | Where-Object { !(Test-Path -LiteralPath (Join-Path $folder $_) -PathType Leaf) }).Count -eq 0) { return }
@@ -96,13 +105,19 @@ public static class SzReflectionMaterials {
   static void Save(string dir,string filename,byte[] pixels){
     string file=Path.Combine(dir,filename),tmp=file+".tmp";
     if(File.Exists(file))return;
-    using(var bitmap=new Bitmap(N,N,PixelFormat.Format24bppRgb)){
-      var data=bitmap.LockBits(new Rectangle(0,0,N,N),ImageLockMode.WriteOnly,PixelFormat.Format24bppRgb);
-      try { for(int y=0;y<N;y++) Marshal.Copy(pixels,y*N*3,IntPtr.Add(data.Scan0,y*data.Stride),N*3); }
-      finally { bitmap.UnlockBits(data); }
-      bitmap.Save(tmp,ImageFormat.Png);
+    try {
+      using(var bitmap=new Bitmap(N,N,PixelFormat.Format24bppRgb)){
+        var data=bitmap.LockBits(new Rectangle(0,0,N,N),ImageLockMode.WriteOnly,PixelFormat.Format24bppRgb);
+        try { for(int y=0;y<N;y++) Marshal.Copy(pixels,y*N*3,IntPtr.Add(data.Scan0,y*data.Stride),N*3); }
+        finally { bitmap.UnlockBits(data); }
+        bitmap.Save(tmp,ImageFormat.Png);
+      }
+      File.Move(tmp,file);
+    } finally {
+      if(File.Exists(tmp)) {
+        try { File.Delete(tmp); } catch(IOException) {} catch(UnauthorizedAccessException) {}
+      }
     }
-    File.Move(tmp,file);
   }
 }
 '@
